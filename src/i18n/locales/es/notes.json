@@ -1,0 +1,54 @@
+{
+  "notes": {
+    "toolbar": {
+      "heading": "Encabezado",
+      "h1": "Encabezado 1",
+      "h2": "Encabezado 2",
+      "h3": "Encabezado 3",
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "code": "Código en línea",
+      "link": "Enlace",
+      "bullet": "Lista con viñetas",
+      "ordered": "Lista numerada",
+      "task": "Lista de tareas",
+      "codeBlock": "Bloque de código",
+      "more": "Más formato",
+      "preview": "Vista previa",
+      "edit": "Editar"
+    },
+    "editor": {
+      "placeholder": "Escribe notas en Markdown. Escribe / para ver bloques"
+    },
+    "slash": {
+      "h1": "Encabezado 1",
+      "h2": "Encabezado 2",
+      "h3": "Encabezado 3",
+      "bullet": "Lista con viñetas",
+      "numbered": "Lista numerada",
+      "todo": "Lista de tareas",
+      "code": "Bloque de código",
+      "table": "Tabla",
+      "divider": "Separador",
+      "link": "Enlace"
+    },
+    "empty": {
+      "title": "Todavía no hay notas",
+      "start": "Empezar a escribir"
+    },
+    "code": {
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "sendToTerminal": "Enviar a la terminal"
+    },
+    "panel": {
+      "noHost": "Las notas se adjuntan a hosts guardados",
+      "readOnly": "Solo lectura",
+      "conflict": "Las notas cambiaron en otro lado",
+      "reload": "Recargar",
+      "keepMine": "Quedarme con las mías",
+      "saveFailed": "No se pudieron guardar las notas: {{error}}",
+      "retry": "Reintentar"
+    }
+  }
+}

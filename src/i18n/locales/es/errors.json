@@ -1,0 +1,36 @@
+{
+  "errors": {
+    "permission-denied": "Permiso denegado",
+    "not-found": "No existe ese archivo o directorio",
+    "already-exists": "Ya existe un archivo o una carpeta con ese nombre",
+    "storage-full": "No queda espacio en disco ni cuota",
+    "read-only-filesystem": "El sistema de archivos es de solo lectura",
+    "connection-refused": "El host rechazó la conexión. Revisa la dirección y el puerto, y que el servicio esté en ejecución",
+    "host-unreachable": "No se puede alcanzar el host. Revisa la dirección y tu conexión de red",
+    "timed-out": "La operación agotó el tiempo de espera",
+    "connection-lost": "Se perdió la conexión",
+    "transfer-verify-failed": "La copia no coincidió con el original, así que se descartó. Reintenta para copiarla de nuevo",
+    "transfer-source-changed": "El archivo siguió cambiando mientras se copiaba. Reintenta cuando termine de escribirse",
+    "port-in-use": "El puerto {{port}} y los siguientes ya están en uso (se probaron {{attempts}})",
+    "remote-forward-denied": "El servidor rechazó el reenvío remoto: el puerto puede estar en uso allí, o el reenvío no está permitido",
+    "ssh-key-rejected": "Se rechazó la autenticación con clave pública",
+    "ssh-password-rejected": "Se rechazó la autenticación con contraseña. Revisa el usuario y la contraseña",
+    "ssh-password-expired": "El servidor pide una contraseña nueva. Entra una vez desde una terminal y cámbiala ahí",
+    "ssh-prompt-unanswerable": "El servidor preguntó \"{{prompt}}\", y eso no se puede responder automáticamente",
+    "ssh-no-usable-auth-method": "No hay un método de autenticación usable. El servidor solo acepta: {{methods}}",
+    "ssh-auth-timeout": "La autenticación agotó el tiempo de espera después de {{seconds}} s. El servidor aceptó la conexión, pero nunca respondió. Algunos servidores SSH viejos se traban aquí; prueba la opción \"Algoritmos heredados\" del host, u otro método de autenticación.",
+    "login-rejected": "El servidor rechazó el usuario o la contraseña",
+    "resource-locked": "El archivo está bloqueado en el servidor. Puede que alguien más lo tenga abierto",
+    "vault-locked": "$t(common.error.vaultLocked)",
+    "vault-unreadable": "$t(common.error.vaultUnreadable)",
+    "vault-sign-in-required": "Las bóvedas de equipo necesitan una conexión activa con el servidor. Inicia sesión para continuar.",
+    "vault-read-only": "No tienes permiso de escritura en esta bóveda. Pide a un administrador un rol que permita hacer cambios.",
+    "vault-role-read-only": "No tienes permiso de escritura en esta bóveda (tu rol: {{role}}). Solo los propietarios, administradores y editores pueden hacer cambios.",
+    "vault-permissions-unavailable": "No se pudieron verificar los permisos de la bóveda porque el llavero no está disponible. Inténtalo de nuevo.",
+    "vault-permissions-corrupted": "Los datos de permisos de la bóveda están dañados. Vuelve a iniciar sesión para actualizar el acceso."
+  },
+  "errorAt": {
+    "proxy": "Proxy {{proxy}}: {{cause}}",
+    "jumpHost": "Host de salto {{jumpHost}}: {{cause}}"
+  }
+}

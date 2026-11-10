@@ -1,0 +1,209 @@
+import { create } from "zustand";
+import type { PortForwardingRule, PortForwardingRuleFormData } from "@/types";
+import * as api from "@/services/portForwardingRules";
+import { reportAuditMutation } from "@/services/auditMutations";
+import { isTeamVaultId, upsertById, findTeamEntry, setTeamMapEntry, clearTeamMapEntry, upsertInTeamMap, removeFromTeamMap } from "@/stores/teamVaultMap";
+import { removeTeamVaultObject, saveTeamVaultObject } from "@/services/teamObjectPersistence";
+
+function toFormData(rule: PortForwardingRule, vaultId = rule.vault_id): PortForwardingRuleFormData {
+  return {
+    name: rule.name,
+    local_port: rule.local_port,
+    remote_port: rule.remote_port,
+    remote_host: rule.remote_host,
+    tunnel_type: rule.tunnel_type,
+    bind_host: rule.bind_host,
+    target_host: rule.target_host,
+    description: rule.description,
+    connection_ids: rule.connection_ids,
+    folder_id: rule.folder_id,
+    vault_id: vaultId,
+  };
+}
+
+function clock(prev: PortForwardingRule, key: string): string {
+  return prev.clocks[key] ?? prev.updated_at;
+}
+
+interface PortForwardingStore {
+  rules: PortForwardingRule[];
+  loading: boolean;
+  teamRules: Record<string, PortForwardingRule[]>;
+  loadRules: () => Promise<void>;
+  setTeamRules: (teamId: string, items: PortForwardingRule[]) => void;
+  clearTeamRules: (teamId?: string) => void;
+  /** `id` is migration-only: it keeps a rule's id when it moves into a team vault. */
+  createRule: (data: PortForwardingRuleFormData, id?: string) => Promise<PortForwardingRule>;
+  updateRule: (id: string, data: PortForwardingRuleFormData) => Promise<void>;
+  deleteRule: (id: string) => Promise<void>;
+  duplicateRule: (id: string) => Promise<PortForwardingRule>;
+  moveRuleFolder: (id: string, folderId: string | null) => Promise<void>;
+}
+
+export const usePortForwardingStore = create<PortForwardingStore>((set, get) => ({
+  rules: [],
+  loading: false,
+  teamRules: {},
+
+  loadRules: async () => {
+    set({ loading: true });
+    const rules = await api.listPfRules();
+    set({ rules, loading: false });
+  },
+
+  setTeamRules: (teamId, items) =>
+    set((s) => ({ teamRules: setTeamMapEntry(s.teamRules, teamId, items) })),
+
+  clearTeamRules: (teamId) =>
+    set((s) => ({ teamRules: clearTeamMapEntry(s.teamRules, teamId) })),
+
+  createRule: async (data, id) => {
+    if (isTeamVaultId(data.vault_id)) {
+      const now = new Date().toISOString();
+      const rule: PortForwardingRule = {
+        id: id ?? crypto.randomUUID(),
+        name: data.name,
+        local_port: data.local_port,
+        remote_port: data.remote_port,
+        remote_host: data.remote_host,
+        tunnel_type: data.tunnel_type,
+        bind_host: data.bind_host,
+        target_host: data.target_host,
+        description: data.description,
+        connection_ids: data.connection_ids,
+        folder_id: data.folder_id,
+        vault_id: data.vault_id,
+        created_at: now,
+        updated_at: now,
+        clocks: {
+          name: now,
+          local_port: now,
+          remote_port: now,
+          remote_host: now,
+          tunnel_type: now,
+          bind_host: now,
+          target_host: now,
+          description: now,
+          connection_ids: now,
+          folder_id: now,
+          vault_id: now,
+        },
+      };
+      const vaultId = data.vault_id;
+      await saveTeamVaultObject(vaultId, "port_forwarding_rule", rule);
+      set((s) => ({ teamRules: upsertInTeamMap(s.teamRules, vaultId, rule) }));
+      reportAuditMutation("port_forward", "created", { id: rule.id, name: rule.name, vault_id: rule.vault_id }, { tunnel_type: rule.tunnel_type });
+      return rule;
+    }
+
+    const rule = await api.createPfRule(data);
+    const rules = await api.listPfRules();
+    set({ rules });
+    reportAuditMutation("port_forward", "created", { id: rule.id, name: rule.name, vault_id: rule.vault_id }, { tunnel_type: rule.tunnel_type });
+    return rule;
+  },
+
+  updateRule: async (id, data) => {
+    const teamEntry = findTeamEntry(get().teamRules, id);
+    if (teamEntry) {
+      const { teamId, item: prev } = teamEntry;
+      if (!isTeamVaultId(data.vault_id)) {
+        // Adopt, not create: the rule only exists server-side and its id is
+        // referenced by sync prefs and undo entries.
+        await api.adoptPfRule(id, data);
+        await removeTeamVaultObject(teamId, id);
+        set((s) => ({ teamRules: removeFromTeamMap(s.teamRules, teamId, id) }));
+        const rules = await api.listPfRules();
+        set({ rules });
+        return;
+      }
+      const now = new Date().toISOString();
+      const nextTeamId = data.vault_id;
+      const updated: PortForwardingRule = {
+        ...prev,
+        ...data,
+        vault_id: nextTeamId,
+        updated_at: now,
+        deleted_at: undefined,
+        clocks: {
+          ...prev.clocks,
+          name: prev.name !== data.name ? now : clock(prev, "name"),
+          local_port: prev.local_port !== data.local_port ? now : clock(prev, "local_port"),
+          remote_port: prev.remote_port !== data.remote_port ? now : clock(prev, "remote_port"),
+          remote_host: prev.remote_host !== data.remote_host ? now : clock(prev, "remote_host"),
+          tunnel_type: prev.tunnel_type !== data.tunnel_type ? now : clock(prev, "tunnel_type"),
+          bind_host: prev.bind_host !== data.bind_host ? now : clock(prev, "bind_host"),
+          target_host: prev.target_host !== data.target_host ? now : clock(prev, "target_host"),
+          description: prev.description !== data.description ? now : clock(prev, "description"),
+          connection_ids: JSON.stringify(prev.connection_ids) !== JSON.stringify(data.connection_ids) ? now : clock(prev, "connection_ids"),
+          folder_id: prev.folder_id !== data.folder_id ? now : clock(prev, "folder_id"),
+          vault_id: prev.vault_id !== nextTeamId ? now : clock(prev, "vault_id"),
+        },
+      };
+      await saveTeamVaultObject(nextTeamId, "port_forwarding_rule", updated);
+      if (nextTeamId !== teamId) await removeTeamVaultObject(teamId, id);
+      set((s) => {
+        const next = { ...s.teamRules };
+        next[teamId] = (next[teamId] ?? []).filter((r) => r.id !== id);
+        next[nextTeamId] = upsertById(next[nextTeamId] ?? [], updated);
+        return { teamRules: next };
+      });
+      reportAuditMutation("port_forward", "updated", { id: updated.id, name: updated.name, vault_id: updated.vault_id }, { tunnel_type: updated.tunnel_type });
+      return;
+    }
+
+    if (isTeamVaultId(data.vault_id)) {
+      await api.deletePfRule(id);
+      // Keep the id: sync prefs and undo entries reference it.
+      const rule = await get().createRule(data, id);
+      set((s) => ({ rules: s.rules.filter((r) => r.id !== id) }));
+      void rule;
+      return;
+    }
+
+    await api.updatePfRule(id, data);
+    const rules = await api.listPfRules();
+    set({ rules });
+    reportAuditMutation("port_forward", "updated", { id, name: data.name, vault_id: data.vault_id }, { tunnel_type: data.tunnel_type });
+  },
+
+  deleteRule: async (id) => {
+    const teamEntry = findTeamEntry(get().teamRules, id);
+    if (teamEntry) {
+      await removeTeamVaultObject(teamEntry.teamId, id);
+      set((s) => ({ teamRules: removeFromTeamMap(s.teamRules, teamEntry.teamId, id) }));
+      reportAuditMutation("port_forward", "deleted", { id: teamEntry.item.id, name: teamEntry.item.name, vault_id: teamEntry.item.vault_id }, { tunnel_type: teamEntry.item.tunnel_type });
+      return;
+    }
+
+    const prev = get().rules.find((r) => r.id === id);
+    await api.deletePfRule(id);
+    const rules = await api.listPfRules();
+    set({ rules });
+    if (prev) reportAuditMutation("port_forward", "deleted", { id: prev.id, name: prev.name, vault_id: prev.vault_id }, { tunnel_type: prev.tunnel_type });
+  },
+
+  duplicateRule: async (id) => {
+    const teamEntry = findTeamEntry(get().teamRules, id);
+    if (teamEntry) {
+      return get().createRule({ ...toFormData(teamEntry.item), name: `${teamEntry.item.name} (copy)` });
+    }
+
+    const rule = await api.duplicatePfRule(id);
+    const rules = await api.listPfRules();
+    set({ rules });
+    return rule;
+  },
+
+  moveRuleFolder: async (id, folderId) => {
+    const teamEntry = findTeamEntry(get().teamRules, id);
+    if (teamEntry) {
+      await get().updateRule(id, { ...toFormData(teamEntry.item), folder_id: folderId ?? undefined });
+      return;
+    }
+
+    await api.movePfRuleFolder(id, folderId);
+    const rules = await api.listPfRules();
+    set({ rules });
+  },
+}));

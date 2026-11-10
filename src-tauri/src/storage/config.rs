@@ -1,0 +1,1497 @@
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::fs;
+use std::path::PathBuf;
+use std::sync::OnceLock;
+
+/// Overrides the base config directory. Set once at startup on platforms where
+/// `dirs::config_dir()` doesn't resolve to writable, app-scoped storage — most
+/// importantly Android, where it falls back to an unwritable cwd ("/"). When
+/// set, `config_dir()` uses this instead. See `set_config_dir`.
+static CONFIG_DIR_OVERRIDE: OnceLock<PathBuf> = OnceLock::new();
+
+/// Pin the base config directory (e.g. to Tauri's `app_data_dir()` on Android).
+/// Must be called before any storage access; later calls are ignored.
+#[cfg(target_os = "android")]
+pub fn set_config_dir(dir: PathBuf) {
+    let _ = CONFIG_DIR_OVERRIDE.set(dir);
+}
+
+fn default_folder_object_type() -> String {
+    "connection".to_string()
+}
+fn default_personal() -> String {
+    "personal".to_string()
+}
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum AuthType {
+    #[default]
+    Password,
+    Key,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ConnectionType {
+    #[default]
+    Ssh,
+    Serial,
+    Ftp,
+    Webdav,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ProxyMode {
+    Direct,
+    System,
+    Socks5,
+    Http,
+    Https,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ProxyOverride {
+    pub mode: ProxyMode,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub port: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct JumpHost {
+    pub id: String,
+    pub connection_id: String,
+    // Snapshot fields, optional. Host/port/username/credentials are resolved
+    // dynamically from `connection_id` at use time; these remain only as a
+    // fallback for deleted connections or jump hosts imported from external
+    // formats that have no managed connection.
+    #[serde(default)]
+    pub host: Option<String>,
+    #[serde(default)]
+    pub port: Option<u16>,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub identity_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EnvVar {
+    pub id: String,
+    pub key: String,
+    pub value: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Folder {
+    pub id: String,
+    pub name: String,
+    pub created_at: String,
+    #[serde(default)]
+    pub parent_folder_id: Option<String>,
+    #[serde(default = "default_folder_object_type")]
+    pub object_type: String,
+    #[serde(default = "default_personal")]
+    pub vault_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pinned: Option<bool>,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+    /// Per-field LWW clocks: field_name → RFC3339 timestamp of last write.
+    /// "__deleted__" key tracks when the entity was soft-deleted.
+    pub clocks: HashMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct FolderFormData {
+    pub name: String,
+    #[serde(default)]
+    pub parent_folder_id: Option<String>,
+    #[serde(default = "default_folder_object_type")]
+    pub object_type: String,
+    #[serde(default)]
+    pub vault_id: Option<String>,
+    #[serde(default)]
+    pub pinned: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Connection {
+    pub id: String,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub host: String,
+    #[serde(default)]
+    pub port: u16,
+    #[serde(default)]
+    pub username: String,
+    #[serde(default)]
+    pub auth_type: AuthType,
+    pub tags: Vec<String>,
+    pub created_at: String,
+    pub last_used_at: Option<String>,
+    #[serde(default)]
+    pub distro: Option<String>,
+    #[serde(default)]
+    pub icon: Option<String>,
+    #[serde(default)]
+    pub identity_id: Option<String>,
+    #[serde(default)]
+    pub key_id: Option<String>,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    #[serde(default = "default_personal")]
+    pub vault_id: String,
+    #[serde(default)]
+    pub jump_hosts: Vec<JumpHost>,
+    #[serde(default)]
+    pub env_vars: Vec<EnvVar>,
+    #[serde(default)]
+    pub agent_forwarding: bool,
+    /// Allow weak legacy SSH algorithms (e.g. legacy Cisco IOS) for this host.
+    #[serde(default)]
+    pub legacy_algorithms: bool,
+    #[serde(default)]
+    pub pre_command: Option<String>,
+    #[serde(default)]
+    pub post_command: Option<String>,
+    #[serde(default)]
+    pub pre_snippet_id: Option<String>,
+    #[serde(default)]
+    pub post_snippet_id: Option<String>,
+    #[serde(default)]
+    pub ask_vars_each_time: bool,
+    #[serde(default)]
+    pub terminal_encoding: Option<String>,
+    #[serde(default)]
+    pub pinned: bool,
+    #[serde(default)]
+    pub ping_disabled: bool,
+    /// Per-host shell-integration override. None inherits the global toggle;
+    /// Some(true) forces it on, Some(false) off. Mirrors `persist_session`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shell_integration: Option<bool>,
+    /// Per-host keepalive preset; None inherits the global setting.
+    #[serde(default)]
+    pub keepalive_preset: Option<String>,
+    /// Per-host session persistence override. None inherits the global setting.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub persist_session: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proxy: Option<ProxyOverride>,
+    #[serde(default)]
+    pub connection_type: ConnectionType,
+    #[serde(default)]
+    pub serial_port: Option<String>,
+    #[serde(default)]
+    pub serial_baud: Option<u32>,
+    #[serde(default)]
+    pub serial_data_bits: Option<u8>,
+    #[serde(default)]
+    pub serial_parity: Option<String>,
+    #[serde(default)]
+    pub serial_stop_bits: Option<u8>,
+    #[serde(default)]
+    pub serial_flow_control: Option<String>,
+    pub serial_auto_reconnect: Option<bool>,
+    /// FTP only: use explicit FTPS (AUTH TLS) instead of plain FTP.
+    #[serde(default)]
+    pub ftp_secure: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub webdav_url: Option<String>,
+    /// Free-form user notes for this host (reminders, maintenance windows, …).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+    pub clocks: HashMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ConnectionFormData {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub host: String,
+    #[serde(default)]
+    pub port: u16,
+    #[serde(default)]
+    pub username: String,
+    #[serde(default)]
+    pub auth_type: AuthType,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub identity_id: Option<String>,
+    #[serde(default)]
+    pub key_id: Option<String>,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    /// None = keep existing vault on update, defaults to "personal" on create
+    #[serde(default)]
+    pub vault_id: Option<String>,
+    #[serde(default)]
+    pub jump_hosts: Vec<JumpHost>,
+    #[serde(default)]
+    pub env_vars: Vec<EnvVar>,
+    #[serde(default)]
+    pub agent_forwarding: bool,
+    #[serde(default)]
+    pub legacy_algorithms: bool,
+    #[serde(default)]
+    pub pre_command: Option<String>,
+    #[serde(default)]
+    pub post_command: Option<String>,
+    #[serde(default)]
+    pub pre_snippet_id: Option<String>,
+    #[serde(default)]
+    pub post_snippet_id: Option<String>,
+    #[serde(default)]
+    pub ask_vars_each_time: bool,
+    #[serde(default)]
+    pub terminal_encoding: Option<String>,
+    #[serde(default)]
+    pub distro: Option<String>,
+    #[serde(default)]
+    pub icon: Option<String>,
+    #[serde(default)]
+    pub pinned: bool,
+    #[serde(default)]
+    pub ping_disabled: bool,
+    #[serde(default)]
+    pub shell_integration: Option<bool>,
+    #[serde(default)]
+    pub keepalive_preset: Option<String>,
+    #[serde(default)]
+    pub persist_session: Option<bool>,
+    #[serde(default)]
+    pub proxy: Option<ProxyOverride>,
+    #[serde(default)]
+    pub connection_type: ConnectionType,
+    #[serde(default)]
+    pub serial_port: Option<String>,
+    #[serde(default)]
+    pub serial_baud: Option<u32>,
+    #[serde(default)]
+    pub serial_data_bits: Option<u8>,
+    #[serde(default)]
+    pub serial_parity: Option<String>,
+    #[serde(default)]
+    pub serial_stop_bits: Option<u8>,
+    #[serde(default)]
+    pub serial_flow_control: Option<String>,
+    pub serial_auto_reconnect: Option<bool>,
+    #[serde(default)]
+    pub ftp_secure: bool,
+    #[serde(default)]
+    pub webdav_url: Option<String>,
+    #[serde(default)]
+    pub notes: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Identity {
+    pub id: String,
+    #[serde(default)]
+    pub name: Option<String>,
+    pub username: String,
+    #[serde(default)]
+    pub key_id: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    pub created_at: String,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    #[serde(default = "default_personal")]
+    pub vault_id: String,
+    #[serde(default)]
+    pub pinned: bool,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+    pub clocks: HashMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct IdentityFormData {
+    #[serde(default)]
+    pub name: Option<String>,
+    pub username: String,
+    #[serde(default)]
+    pub key_id: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    #[serde(default)]
+    pub vault_id: Option<String>,
+    #[serde(default)]
+    pub pinned: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SshKey {
+    pub id: String,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub key_type: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    pub created_at: String,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    #[serde(default = "default_personal")]
+    pub vault_id: String,
+    #[serde(default)]
+    pub pinned: bool,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+    pub clocks: HashMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SshKeyFormData {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub key_type: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    #[serde(default)]
+    pub vault_id: Option<String>,
+    #[serde(default)]
+    pub pinned: bool,
+}
+
+// ─── Backward-compat migration ───────────────────────────────────────────────
+
+/// Migrate an entity JSON object from the old `vault_ids: [...]` format
+/// to the new `vault_id: "..."` format.  No-op if already migrated.
+fn migrate_vault_id(obj: &mut serde_json::Map<String, serde_json::Value>) {
+    if obj.contains_key("vault_id") {
+        obj.remove("vault_ids");
+        return;
+    }
+    let vault_id = obj
+        .remove("vault_ids")
+        .and_then(|v| match v {
+            serde_json::Value::Array(arr) => arr
+                .into_iter()
+                .next()
+                .and_then(|e| e.as_str().map(str::to_string)),
+            serde_json::Value::String(s) => Some(s),
+            _ => None,
+        })
+        .unwrap_or_else(|| "personal".to_string());
+    obj.insert("vault_id".to_string(), serde_json::Value::String(vault_id));
+}
+
+/// Fold the old disable-only flag into the tri-state `shell_integration`.
+/// `shell_integration_disabled: true` means force-off, so it becomes
+/// `shell_integration: false`; legacy `false` meant "follow global", which is
+/// absence. An existing `shell_integration` always wins, so this is idempotent.
+fn migrate_shell_integration(obj: &mut serde_json::Map<String, serde_json::Value>) {
+    let legacy = obj.remove("shell_integration_disabled");
+    if obj.contains_key("shell_integration") {
+        return;
+    }
+    if legacy == Some(serde_json::Value::Bool(true)) {
+        obj.insert(
+            "shell_integration".to_string(),
+            serde_json::Value::Bool(false),
+        );
+    }
+}
+
+/// Drop legacy/invalid `auth_type`/`connection_type` strings so `#[serde(default)]`
+/// supplies a valid enum variant instead of the record failing to deserialize
+/// (which would silently drop it). New code only ever writes valid variants.
+fn migrate_enum_fields(obj: &mut serde_json::Map<String, serde_json::Value>) {
+    drop_unless_valid::<AuthType>(obj, "auth_type");
+    drop_unless_valid::<ConnectionType>(obj, "connection_type");
+}
+
+fn drop_unless_valid<T: serde::de::DeserializeOwned>(
+    obj: &mut serde_json::Map<String, serde_json::Value>,
+    key: &str,
+) {
+    if obj
+        .get(key)
+        .is_some_and(|v| serde_json::from_value::<T>(v.clone()).is_err())
+    {
+        obj.remove(key);
+    }
+}
+
+fn parse_with_migration<T: serde::de::DeserializeOwned>(data: &str) -> Result<Vec<T>, String> {
+    let raw: Vec<serde_json::Value> = serde_json::from_str(data).map_err(|e| e.to_string())?;
+    Ok(raw
+        .into_iter()
+        .filter_map(|mut v| {
+            if let serde_json::Value::Object(ref mut map) = v {
+                migrate_vault_id(map);
+                migrate_shell_integration(map);
+                migrate_enum_fields(map);
+            }
+            serde_json::from_value(v).ok()
+        })
+        .collect())
+}
+
+// ─── File helpers ────────────────────────────────────────────────────────────
+
+#[cfg(not(test))]
+fn default_config_dir() -> PathBuf {
+    dirs::config_dir()
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("romix")
+}
+
+// Per test thread: libtest runs each test on its own thread, and the TempDir is removed when it exits.
+#[cfg(test)]
+fn default_config_dir() -> PathBuf {
+    thread_local! {
+        static DIR: tempfile::TempDir = tempfile::tempdir().expect("test config dir");
+    }
+    DIR.with(|d| d.path().to_path_buf())
+}
+
+pub fn config_dir() -> PathBuf {
+    let dir = match CONFIG_DIR_OVERRIDE.get() {
+        Some(base) => base.clone(),
+        None => default_config_dir(),
+    };
+    fs::create_dir_all(&dir).ok();
+    dir
+}
+
+fn connections_file() -> PathBuf {
+    config_dir().join("connections.json")
+}
+fn identities_file() -> PathBuf {
+    config_dir().join("identities.json")
+}
+fn keys_file() -> PathBuf {
+    config_dir().join("ssh_keys.json")
+}
+fn folders_file() -> PathBuf {
+    config_dir().join("folders.json")
+}
+pub fn known_hosts_file() -> PathBuf {
+    config_dir().join("known_hosts.json")
+}
+
+// ─── Generic JSON load/save ──────────────────────────────────────────────────
+
+/// Renames a corrupt file aside so a later save can't overwrite the only copy.
+fn side_band_corrupt_file(path: &std::path::Path) {
+    let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+        return;
+    };
+    let ts = chrono::Utc::now().format("%Y%m%d%H%M%S%3f");
+    let corrupt = path.with_file_name(format!("{name}.corrupt-{ts}"));
+    let _ = fs::rename(path, corrupt);
+}
+
+/// `T::default()` if `path` is absent; `Err` (never a silent empty value) if it
+/// exists but can't be read or parsed.
+fn load_json<T: serde::de::DeserializeOwned + Default>(path: PathBuf) -> Result<T, String> {
+    if !path.exists() {
+        return Ok(T::default());
+    }
+    let data =
+        fs::read_to_string(&path).map_err(|e| format!("failed to read {}: {e}", path.display()))?;
+    serde_json::from_str(&data).map_err(|e| {
+        side_band_corrupt_file(&path);
+        format!("failed to parse {}: {e}", path.display())
+    })
+}
+
+/// Like [`load_json`] but applies the `vault_ids` → `vault_id` migration to
+/// each record (see [`parse_with_migration`]).
+fn load_json_migrated<T: serde::de::DeserializeOwned>(path: PathBuf) -> Result<Vec<T>, String> {
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let data =
+        fs::read_to_string(&path).map_err(|e| format!("failed to read {}: {e}", path.display()))?;
+    parse_with_migration(&data).map_err(|e| {
+        side_band_corrupt_file(&path);
+        format!("failed to parse {}: {e}", path.display())
+    })
+}
+
+/// Pretty-print `value` as JSON and write it to `path`.
+fn save_json<T: Serialize + ?Sized>(path: PathBuf, value: &T) -> Result<(), String> {
+    let data = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
+    fs::write(path, data).map_err(|e| e.to_string())
+}
+
+pub fn load_connections() -> Result<Vec<Connection>, String> {
+    load_json_migrated(connections_file())
+}
+
+pub fn save_connections(connections: &[Connection]) -> Result<(), String> {
+    save_json(connections_file(), connections)
+}
+
+pub fn load_identities() -> Result<Vec<Identity>, String> {
+    load_json_migrated(identities_file())
+}
+
+pub fn save_identities(identities: &[Identity]) -> Result<(), String> {
+    save_json(identities_file(), identities)
+}
+
+pub fn load_keys() -> Result<Vec<SshKey>, String> {
+    load_json_migrated(keys_file())
+}
+
+pub fn save_keys(keys: &[SshKey]) -> Result<(), String> {
+    save_json(keys_file(), keys)
+}
+
+pub fn load_folders() -> Result<Vec<Folder>, String> {
+    load_json(folders_file())
+}
+
+pub fn save_folders(folders: &[Folder]) -> Result<(), String> {
+    save_json(folders_file(), folders)
+}
+
+// ─── Vault records ───────────────────────────────────────────────────────────
+
+fn vaults_file() -> PathBuf {
+    config_dir().join("vaults.json")
+}
+
+/// Vault records live beside the objects that name them, not in the webview's
+/// localStorage. Those storage areas are scoped to the bundle identifier, so a
+/// rebrand that changes it loses every non-personal vault while `connections.json`
+/// survives — and the objects become an "unknown vault" nothing can rename.
+pub fn load_vaults() -> Result<serde_json::Value, String> {
+    load_json(vaults_file())
+}
+
+pub fn save_vaults(section: &serde_json::Value) -> Result<(), String> {
+    save_json(vaults_file(), section)
+}
+
+// ─── Known Hosts ─────────────────────────────────────────────────────────────
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct KnownHost {
+    pub id: String,
+    pub host: String,
+    pub port: u16,
+    pub fingerprint: String,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default = "default_personal")]
+    pub vault_id: String,
+    pub created_at: String,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+    #[serde(default)]
+    pub clocks: HashMap<String, String>,
+}
+
+pub fn load_known_hosts() -> Result<Vec<KnownHost>, String> {
+    load_json(known_hosts_file())
+}
+
+pub fn save_known_hosts(entries: &[KnownHost]) -> Result<(), String> {
+    save_json(known_hosts_file(), entries)
+}
+
+// ─── Snippets ────────────────────────────────────────────────────────────────
+
+/// Only ever read: the legacy transfer step shape, migrated away on load.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TransferDirection {
+    Upload,
+    Download,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TransferEndpoint {
+    Local,
+    Remote,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TransferMode {
+    Copy,
+    Move,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TransferConflict {
+    Overwrite,
+    Skip,
+    Fail,
+}
+
+fn default_transfer_mode() -> TransferMode {
+    TransferMode::Copy
+}
+
+fn default_transfer_conflict() -> TransferConflict {
+    TransferConflict::Overwrite
+}
+
+/// The symmetric transfer step the app produces. Deserializing goes through
+/// [`TransferStepRaw`] so the legacy `{direction,local_path,remote_path}` shape
+/// still loads; it is rewritten to from/to on the way in and never written back.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(from = "TransferStepRaw")]
+pub struct TransferStep {
+    pub from: TransferEndpoint,
+    pub to: TransferEndpoint,
+    pub from_path: String,
+    pub to_path: String,
+    pub is_dir: bool,
+    pub mode: TransferMode,
+    pub on_conflict: TransferConflict,
+}
+
+#[derive(Deserialize)]
+struct TransferStepRaw {
+    from: Option<TransferEndpoint>,
+    to: Option<TransferEndpoint>,
+    from_path: Option<String>,
+    to_path: Option<String>,
+    #[serde(default)]
+    is_dir: bool,
+    #[serde(default = "default_transfer_mode")]
+    mode: TransferMode,
+    #[serde(default = "default_transfer_conflict")]
+    on_conflict: TransferConflict,
+    direction: Option<TransferDirection>,
+    local_path: Option<String>,
+    remote_path: Option<String>,
+}
+
+impl From<TransferStepRaw> for TransferStep {
+    fn from(raw: TransferStepRaw) -> Self {
+        let upload = raw.direction != Some(TransferDirection::Download);
+        let (legacy_from, legacy_to) = if upload {
+            (raw.local_path.clone(), raw.remote_path.clone())
+        } else {
+            (raw.remote_path.clone(), raw.local_path.clone())
+        };
+        let (legacy_from_end, legacy_to_end) = if upload {
+            (TransferEndpoint::Local, TransferEndpoint::Remote)
+        } else {
+            (TransferEndpoint::Remote, TransferEndpoint::Local)
+        };
+        Self {
+            from: raw.from.unwrap_or(legacy_from_end),
+            to: raw.to.unwrap_or(legacy_to_end),
+            from_path: raw.from_path.or(legacy_from).unwrap_or_default(),
+            to_path: raw.to_path.or(legacy_to).unwrap_or_default(),
+            is_dir: raw.is_dir,
+            mode: raw.mode,
+            on_conflict: raw.on_conflict,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum SnippetStep {
+    Script { content: String },
+    Transfer(TransferStep),
+    Snippet { snippet_id: String },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Snippet {
+    pub id: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content: Option<String>,
+    #[serde(default)]
+    pub steps: Vec<SnippetStep>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    #[serde(default)]
+    pub favorite: bool,
+    #[serde(default)]
+    pub only_for_connection_tags: Vec<String>,
+    #[serde(default)]
+    pub only_for_distros: Vec<String>,
+    pub created_at: String,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+    #[serde(default = "default_personal")]
+    pub vault_id: String,
+    pub clocks: HashMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SnippetFormData {
+    pub name: String,
+    #[serde(default)]
+    pub steps: Vec<SnippetStep>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    #[serde(default)]
+    pub favorite: bool,
+    #[serde(default)]
+    pub only_for_connection_tags: Vec<String>,
+    #[serde(default)]
+    pub only_for_distros: Vec<String>,
+    #[serde(default)]
+    pub vault_id: Option<String>,
+}
+
+// ─── Port Forwarding Rules ────────────────────────────────────────────────────
+
+fn default_localhost() -> String {
+    "127.0.0.1".to_string()
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum TunnelType {
+    #[default]
+    Local,
+    Remote,
+    Dynamic,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PortForwardingRule {
+    pub id: String,
+    pub name: String,
+    pub local_port: u16,
+    pub remote_port: u16,
+    #[serde(default = "default_localhost")]
+    pub remote_host: String,
+    #[serde(default)]
+    pub tunnel_type: TunnelType,
+    /// Remote tunnels: server-side bind address (default 127.0.0.1)
+    #[serde(default = "default_localhost")]
+    pub bind_host: String,
+    /// Remote tunnels: local target host reached from this machine (default 127.0.0.1)
+    #[serde(default = "default_localhost")]
+    pub target_host: String,
+    #[serde(default)]
+    pub description: Option<String>,
+    /// Which SSH connections this rule applies to (empty = all)
+    #[serde(default)]
+    pub connection_ids: Vec<String>,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    #[serde(default = "default_personal")]
+    pub vault_id: String,
+    pub created_at: String,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+    pub clocks: HashMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct PortForwardingRuleFormData {
+    pub name: String,
+    pub local_port: u16,
+    pub remote_port: u16,
+    #[serde(default = "default_localhost")]
+    pub remote_host: String,
+    #[serde(default)]
+    pub tunnel_type: TunnelType,
+    #[serde(default = "default_localhost")]
+    pub bind_host: String,
+    #[serde(default = "default_localhost")]
+    pub target_host: String,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub connection_ids: Vec<String>,
+    #[serde(default)]
+    pub folder_id: Option<String>,
+    #[serde(default)]
+    pub vault_id: Option<String>,
+}
+
+fn port_forwarding_rules_file() -> PathBuf {
+    config_dir().join("port_forwarding_rules.json")
+}
+
+pub fn load_port_forwarding_rules() -> Result<Vec<PortForwardingRule>, String> {
+    load_json_migrated(port_forwarding_rules_file())
+}
+
+pub fn save_port_forwarding_rules(rules: &[PortForwardingRule]) -> Result<(), String> {
+    save_json(port_forwarding_rules_file(), rules)
+}
+
+type SuppressedPorts = BTreeMap<String, BTreeSet<u16>>;
+
+// Device-local on purpose: absent from the sync file lists.
+fn pf_suppressed_ports_file() -> PathBuf {
+    config_dir().join("pf_suppressed_ports.json")
+}
+
+pub fn load_pf_suppressed_ports(connection_id: &str) -> Result<BTreeSet<u16>, String> {
+    let mut all: SuppressedPorts = load_json(pf_suppressed_ports_file())?;
+    Ok(all.remove(connection_id).unwrap_or_default())
+}
+
+pub fn set_pf_port_suppressed(
+    connection_id: &str,
+    port: u16,
+    suppressed: bool,
+) -> Result<(), String> {
+    static WRITE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = WRITE.lock().unwrap_or_else(|e| e.into_inner());
+    let mut all: SuppressedPorts = load_json(pf_suppressed_ports_file())?;
+    let ports = all.entry(connection_id.to_string()).or_default();
+    let changed = if suppressed {
+        ports.insert(port)
+    } else {
+        ports.remove(&port)
+    };
+    if !changed {
+        return Ok(());
+    }
+    if ports.is_empty() {
+        all.remove(connection_id);
+    }
+    save_json(pf_suppressed_ports_file(), &all)
+}
+
+fn snippets_file() -> PathBuf {
+    config_dir().join("snippets.json")
+}
+
+fn migrate_snippet_steps(s: &mut Snippet) {
+    if s.content.is_none() {
+        return;
+    }
+    // Legacy record carrying `content`: fold it into steps if none exist yet.
+    let content = s.content.take().unwrap_or_default();
+    if s.steps.is_empty() {
+        s.steps = vec![SnippetStep::Script { content }];
+    }
+    if let Some(c) = s.clocks.remove("content") {
+        s.clocks.entry("steps".to_string()).or_insert(c);
+    }
+}
+
+pub fn load_snippets() -> Result<Vec<Snippet>, String> {
+    let mut snippets: Vec<Snippet> = load_json_migrated(snippets_file())?;
+    let needs = snippets.iter().any(|s| s.content.is_some());
+    for s in snippets.iter_mut() {
+        migrate_snippet_steps(s);
+    }
+    if needs {
+        let _ = save_snippets(&snippets);
+    }
+    Ok(snippets)
+}
+
+pub fn save_snippets(snippets: &[Snippet]) -> Result<(), String> {
+    save_json(snippets_file(), snippets)
+}
+
+// ─── Snippet folders ──────────────────────────────────────────────────────────
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SnippetFolder {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub parent_id: Option<String>,
+    #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
+    pub icon: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
+    pub deleted_at: Option<String>,
+    #[serde(default = "default_personal")]
+    pub vault_id: String,
+    pub clocks: HashMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SnippetFolderFormData {
+    pub name: String,
+    #[serde(default)]
+    pub parent_id: Option<String>,
+    #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
+    pub icon: Option<String>,
+    #[serde(default)]
+    pub vault_id: Option<String>,
+}
+
+fn snippet_folders_file() -> PathBuf {
+    config_dir().join("snippet_folders.json")
+}
+
+pub fn load_snippet_folders() -> Result<Vec<SnippetFolder>, String> {
+    load_json_migrated(snippet_folders_file())
+}
+
+pub fn save_snippet_folders(folders: &[SnippetFolder]) -> Result<(), String> {
+    save_json(snippet_folders_file(), folders)
+}
+
+#[cfg(test)]
+#[allow(clippy::disallowed_methods)]
+mod tests {
+    use super::*;
+    use serde::de::DeserializeOwned;
+
+    /// Asserts that `value` survives a JSON serialize → deserialize → serialize
+    /// cycle unchanged. Compares `serde_json::Value`s (not strings) so that
+    /// `HashMap` clock ordering does not make the assertion flaky.
+    fn assert_json_round_trip<T: Serialize + DeserializeOwned>(value: &T) {
+        let v1 = serde_json::to_value(value).expect("serialize");
+        let back: T = serde_json::from_value(v1.clone()).expect("deserialize");
+        let v2 = serde_json::to_value(&back).expect("re-serialize");
+        assert_eq!(v1, v2);
+    }
+
+    #[test]
+    fn shell_integration_migration_folds_the_legacy_disable_flag() {
+        let cases = [
+            // legacy force-off -> tri-state off
+            (r#"{"shell_integration_disabled":true}"#, Some(false)),
+            // legacy false meant "follow global" -> inherit
+            (r#"{"shell_integration_disabled":false}"#, None),
+            (r#"{}"#, None),
+            // already migrated, and the new field wins over a stale legacy one
+            (r#"{"shell_integration":true}"#, Some(true)),
+            (
+                r#"{"shell_integration":true,"shell_integration_disabled":true}"#,
+                Some(true),
+            ),
+        ];
+        for (input, want) in cases {
+            let mut obj = match serde_json::from_str(input).expect("json") {
+                serde_json::Value::Object(m) => m,
+                _ => unreachable!(),
+            };
+            migrate_shell_integration(&mut obj);
+            let got = obj.get("shell_integration").and_then(|v| v.as_bool());
+            assert_eq!(got, want, "input {input}");
+            assert!(
+                !obj.contains_key("shell_integration_disabled"),
+                "legacy key must not survive: {input}"
+            );
+        }
+    }
+
+    #[test]
+    fn transfer_step_accepts_the_shape_the_app_sends() {
+        let json = r#"{"kind":"transfer","from":"remote","to":"local",
+            "from_path":"/srv/app.log","to_path":"/tmp/app.log","is_dir":false,
+            "mode":"move","on_conflict":"skip"}"#;
+        let step: SnippetStep = serde_json::from_str(json).expect("deserialize");
+        let SnippetStep::Transfer(t) = step else {
+            panic!("wrong variant");
+        };
+        assert_eq!(t.from, TransferEndpoint::Remote);
+        assert_eq!(t.to, TransferEndpoint::Local);
+        assert_eq!(t.from_path, "/srv/app.log");
+        assert_eq!(t.to_path, "/tmp/app.log");
+        assert_eq!(t.mode, TransferMode::Move);
+        assert_eq!(t.on_conflict, TransferConflict::Skip);
+    }
+
+    #[test]
+    fn transfer_step_migrates_the_legacy_direction_shape() {
+        let cases = [
+            (
+                r#"{"kind":"transfer","direction":"upload","local_path":"/l","remote_path":"/r","is_dir":true}"#,
+                TransferEndpoint::Local,
+                TransferEndpoint::Remote,
+                "/l",
+                "/r",
+                true,
+            ),
+            (
+                r#"{"kind":"transfer","direction":"download","local_path":"/l","remote_path":"/r","is_dir":false}"#,
+                TransferEndpoint::Remote,
+                TransferEndpoint::Local,
+                "/r",
+                "/l",
+                false,
+            ),
+        ];
+        for (json, from, to, from_path, to_path, is_dir) in cases {
+            let step: SnippetStep = serde_json::from_str(json).expect("deserialize");
+            let SnippetStep::Transfer(t) = step else {
+                panic!("wrong variant");
+            };
+            assert_eq!((t.from, t.to), (from, to), "{json}");
+            assert_eq!((&t.from_path[..], &t.to_path[..]), (from_path, to_path));
+            assert_eq!(t.is_dir, is_dir);
+            // a legacy step had no mode/conflict: it copied and overwrote
+            assert_eq!(t.mode, TransferMode::Copy);
+            assert_eq!(t.on_conflict, TransferConflict::Overwrite);
+        }
+    }
+
+    #[test]
+    fn transfer_step_writes_back_only_the_new_shape() {
+        let step: SnippetStep = serde_json::from_str(
+            r#"{"kind":"transfer","direction":"upload","local_path":"/l","remote_path":"/r"}"#,
+        )
+        .expect("deserialize");
+        let v = serde_json::to_value(&step).expect("serialize");
+        assert_eq!(v["kind"], "transfer");
+        assert_eq!(v["from_path"], "/l");
+        assert!(v.get("direction").is_none());
+        assert!(v.get("local_path").is_none());
+        assert_json_round_trip(&step);
+    }
+
+    fn clocks() -> HashMap<String, String> {
+        let mut c = HashMap::new();
+        c.insert("name".to_string(), "2026-01-01T00:00:00Z".to_string());
+        c.insert("host".to_string(), "2026-01-02T00:00:00Z".to_string());
+        c
+    }
+
+    fn sample_connection() -> Connection {
+        Connection {
+            id: "conn-1".into(),
+            name: Some("web".into()),
+            host: "example.com".into(),
+            port: 22,
+            username: "root".into(),
+            auth_type: AuthType::Key,
+            tags: vec!["prod".into(), "eu".into()],
+            created_at: "2026-01-01T00:00:00Z".into(),
+            last_used_at: Some("2026-01-05T00:00:00Z".into()),
+            distro: Some("ubuntu".into()),
+            icon: Some("server".into()),
+            identity_id: Some("id-1".into()),
+            key_id: Some("key-1".into()),
+            folder_id: Some("folder-1".into()),
+            vault_id: "team".into(),
+            jump_hosts: vec![JumpHost {
+                id: "jh-1".into(),
+                connection_id: "c-9".into(),
+                host: Some("bastion".into()),
+                port: Some(2222),
+                username: Some("jump".into()),
+                identity_id: Some("id-2".into()),
+            }],
+            env_vars: vec![EnvVar {
+                id: "ev-1".into(),
+                key: "TERM".into(),
+                value: "xterm".into(),
+            }],
+            agent_forwarding: true,
+            legacy_algorithms: false,
+            pre_command: Some("echo hi".into()),
+            post_command: Some("echo bye".into()),
+            pre_snippet_id: None,
+            post_snippet_id: None,
+            ask_vars_each_time: false,
+            terminal_encoding: Some("utf-8".into()),
+            pinned: true,
+            ping_disabled: false,
+            shell_integration: None,
+            keepalive_preset: None,
+            persist_session: None,
+            proxy: None,
+            connection_type: ConnectionType::Ssh,
+            serial_port: Some("/dev/ttyU0".into()),
+            serial_baud: Some(9600),
+            serial_data_bits: Some(8),
+            serial_parity: Some("none".into()),
+            serial_stop_bits: Some(1),
+            serial_flow_control: Some("none".into()),
+            serial_auto_reconnect: Some(true),
+            ftp_secure: false,
+            webdav_url: None,
+            notes: Some("maintenance window: Sat".into()),
+            updated_at: "2026-01-02T00:00:00Z".into(),
+            deleted_at: None,
+            clocks: clocks(),
+        }
+    }
+
+    fn sample_identity() -> Identity {
+        Identity {
+            id: "id-1".into(),
+            name: Some("admin".into()),
+            username: "root".into(),
+            key_id: Some("key-1".into()),
+            tags: vec!["prod".into()],
+            created_at: "2026-01-01T00:00:00Z".into(),
+            folder_id: Some("folder-1".into()),
+            vault_id: "team".into(),
+            pinned: true,
+            updated_at: "2026-01-02T00:00:00Z".into(),
+            deleted_at: None,
+            clocks: clocks(),
+        }
+    }
+
+    fn sample_folder() -> Folder {
+        Folder {
+            id: "folder-1".into(),
+            name: "Servers".into(),
+            created_at: "2026-01-01T00:00:00Z".into(),
+            parent_folder_id: Some("root".into()),
+            object_type: "connection".into(),
+            vault_id: "team".into(),
+            pinned: Some(true),
+            updated_at: "2026-01-02T00:00:00Z".into(),
+            deleted_at: None,
+            clocks: clocks(),
+        }
+    }
+
+    #[test]
+    fn connection_serde_round_trip() {
+        assert_json_round_trip(&sample_connection());
+    }
+
+    #[test]
+    fn identity_serde_round_trip() {
+        assert_json_round_trip(&sample_identity());
+    }
+
+    #[test]
+    fn folder_serde_round_trip() {
+        assert_json_round_trip(&sample_folder());
+    }
+
+    #[test]
+    fn deleted_connection_serde_round_trip() {
+        let mut c = sample_connection();
+        c.deleted_at = Some("2026-02-01T00:00:00Z".into());
+        c.clocks
+            .insert("__deleted__".into(), "2026-02-01T00:00:00Z".into());
+        assert_json_round_trip(&c);
+    }
+
+    // ── migrate_vault_id ────────────────────────────────────────────────────
+    /// Runs `migrate_vault_id` over `input`'s object and returns the result.
+    fn migrate(input: serde_json::Value) -> serde_json::Map<String, serde_json::Value> {
+        let mut map = input.as_object().expect("object").clone();
+        migrate_vault_id(&mut map);
+        map
+    }
+
+    #[test]
+    fn migrate_keeps_existing_vault_id_and_drops_vault_ids() {
+        let out = migrate(serde_json::json!({ "vault_id": "keep", "vault_ids": ["x"] }));
+        assert_eq!(out.get("vault_id").unwrap(), "keep");
+        assert!(!out.contains_key("vault_ids"));
+    }
+
+    #[test]
+    fn migrate_takes_first_element_of_vault_ids_array() {
+        let out = migrate(serde_json::json!({ "vault_ids": ["team", "other"] }));
+        assert_eq!(out.get("vault_id").unwrap(), "team");
+        assert!(!out.contains_key("vault_ids"));
+    }
+
+    #[test]
+    fn migrate_accepts_vault_ids_as_bare_string() {
+        let out = migrate(serde_json::json!({ "vault_ids": "solo" }));
+        assert_eq!(out.get("vault_id").unwrap(), "solo");
+    }
+
+    #[test]
+    fn migrate_defaults_to_personal_for_empty_array() {
+        let out = migrate(serde_json::json!({ "vault_ids": [] }));
+        assert_eq!(out.get("vault_id").unwrap(), "personal");
+    }
+
+    #[test]
+    fn migrate_defaults_to_personal_when_absent() {
+        let out = migrate(serde_json::json!({ "other": 1 }));
+        assert_eq!(out.get("vault_id").unwrap(), "personal");
+    }
+
+    #[test]
+    fn migrate_defaults_to_personal_for_wrong_type() {
+        let out = migrate(serde_json::json!({ "vault_ids": 42 }));
+        assert_eq!(out.get("vault_id").unwrap(), "personal");
+    }
+
+    // ── migrate_enum_fields ─────────────────────────────────────────────────
+    fn migrate_enums(input: serde_json::Value) -> serde_json::Map<String, serde_json::Value> {
+        let mut map = input.as_object().expect("object").clone();
+        migrate_enum_fields(&mut map);
+        map
+    }
+
+    #[test]
+    fn migrate_enum_keeps_valid_values() {
+        let out =
+            migrate_enums(serde_json::json!({ "auth_type": "key", "connection_type": "serial" }));
+        assert_eq!(out.get("auth_type").unwrap(), "key");
+        assert_eq!(out.get("connection_type").unwrap(), "serial");
+
+        // FTP is a valid connection_type and must survive a load round-trip.
+        let ftp = migrate_enums(serde_json::json!({ "connection_type": "ftp" }));
+        assert_eq!(ftp.get("connection_type").unwrap(), "ftp");
+
+        let webdav = migrate_enums(serde_json::json!({ "connection_type": "webdav" }));
+        assert_eq!(webdav.get("connection_type").unwrap(), "webdav");
+    }
+
+    #[test]
+    fn saved_webdav_connection_survives_load() {
+        let mut json = serde_json::to_value(sample_connection()).unwrap();
+        json["connection_type"] = "webdav".into();
+        json["webdav_url"] = "https://h/dav/".into();
+        let data = serde_json::to_string(&vec![json]).unwrap();
+        let loaded = parse_with_migration::<Connection>(&data).unwrap();
+        assert_eq!(loaded.len(), 1);
+        assert_eq!(loaded[0].connection_type, ConnectionType::Webdav);
+        assert_eq!(loaded[0].webdav_url.as_deref(), Some("https://h/dav/"));
+    }
+
+    #[test]
+    fn migrate_enum_drops_invalid_values_so_defaults_apply() {
+        // Legacy empty/unknown strings must be removed, not deserialized — else the
+        // whole connection record would be silently dropped on load.
+        let out =
+            migrate_enums(serde_json::json!({ "auth_type": "", "connection_type": "telnet" }));
+        assert!(!out.contains_key("auth_type"));
+        assert!(!out.contains_key("connection_type"));
+    }
+
+    // ── parse_with_migration ────────────────────────────────────────────────
+    #[derive(serde::Deserialize, Debug, PartialEq)]
+    struct Mini {
+        id: String,
+    }
+
+    #[derive(serde::Deserialize, Debug, PartialEq)]
+    struct WithVault {
+        id: String,
+        vault_id: String,
+    }
+
+    #[test]
+    fn parse_reads_valid_array() {
+        let got: Vec<Mini> = parse_with_migration(r#"[{"id":"a"},{"id":"b"}]"#).unwrap();
+        assert_eq!(got, vec![Mini { id: "a".into() }, Mini { id: "b".into() }]);
+    }
+
+    #[test]
+    fn parse_applies_migration_to_each_record() {
+        let got: Vec<WithVault> =
+            parse_with_migration(r#"[{"id":"a","vault_ids":["team","x"]}]"#).unwrap();
+        assert_eq!(
+            got,
+            vec![WithVault {
+                id: "a".into(),
+                vault_id: "team".into(),
+            }]
+        );
+    }
+
+    #[test]
+    fn parse_errors_on_malformed_json() {
+        let got: Result<Vec<Mini>, String> = parse_with_migration("not valid json {");
+        assert!(got.is_err());
+    }
+
+    #[test]
+    fn parse_errors_when_top_level_is_not_an_array() {
+        let got: Result<Vec<Mini>, String> = parse_with_migration(r#"{"id":"a"}"#);
+        assert!(got.is_err());
+    }
+
+    #[test]
+    fn parse_silently_drops_records_that_fail_to_deserialize() {
+        // Pinned current behavior: a bad record is filtered out, not surfaced.
+        let got: Vec<Mini> = parse_with_migration(r#"[{"id":"a"},{"nope":"b"}]"#).unwrap();
+        assert_eq!(got, vec![Mini { id: "a".into() }]);
+    }
+
+    #[test]
+    fn pf_suppressed_ports_are_kept_per_connection() {
+        assert!(load_pf_suppressed_ports("c1").unwrap().is_empty());
+        set_pf_port_suppressed("c1", 5236, true).unwrap();
+        set_pf_port_suppressed("c1", 8080, true).unwrap();
+        set_pf_port_suppressed("c2", 3000, true).unwrap();
+        assert_eq!(
+            load_pf_suppressed_ports("c1").unwrap(),
+            BTreeSet::from([5236, 8080])
+        );
+
+        set_pf_port_suppressed("c1", 8080, false).unwrap();
+        set_pf_port_suppressed("c2", 3000, false).unwrap();
+        assert_eq!(
+            load_pf_suppressed_ports("c1").unwrap(),
+            BTreeSet::from([5236])
+        );
+        let on_disk = std::fs::read_to_string(pf_suppressed_ports_file()).unwrap();
+        assert!(!on_disk.contains("c2"));
+    }
+
+    // ── End-to-end persistence (golden master for the load/save layer) ───────
+    #[test]
+    fn persistence_round_trip_and_on_disk_migration() {
+        // A missing file loads as empty, not an error.
+        assert!(load_identities().unwrap().is_empty());
+
+        // save → load preserves the record.
+        save_connections(&[sample_connection()]).expect("save");
+        let loaded = load_connections().unwrap();
+        assert_eq!(loaded.len(), 1);
+        assert_eq!(loaded[0].id, "conn-1");
+        assert_eq!(loaded[0].vault_id, "team");
+
+        // Legacy `vault_ids` on disk is migrated to `vault_id` on load.
+        let legacy = r#"[{"id":"c2","tags":[],"created_at":"t","last_used_at":null,
+            "updated_at":"t","deleted_at":null,"clocks":{},"vault_ids":["legacy-team","x"]}]"#;
+        std::fs::write(config_dir().join("connections.json"), legacy).unwrap();
+        let migrated = load_connections().unwrap();
+        assert_eq!(migrated.len(), 1);
+        assert_eq!(migrated[0].vault_id, "legacy-team");
+    }
+
+    #[test]
+    fn vault_records_round_trip_beside_the_objects() {
+        let section = serde_json::json!({
+            "v1": { "name": "GJ", "updatedAt": "2026-09-22T20:32:59.682Z" }
+        });
+
+        save_vaults(&section).expect("save vaults");
+
+        assert_eq!(load_vaults().unwrap(), section);
+        assert!(
+            config_dir().join("vaults.json").exists(),
+            "vault records belong beside connections.json"
+        );
+    }
+
+    #[test]
+    fn a_missing_vault_file_loads_as_null() {
+        assert_eq!(load_vaults().unwrap(), serde_json::Value::Null);
+    }
+
+    // ── #250: a corrupt entity file must error, not silently look empty ──────
+
+    #[test]
+    fn load_json_migrated_is_empty_for_a_missing_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let items: Vec<KnownHost> =
+            load_json_migrated(dir.path().join("connections.json")).unwrap();
+        assert!(items.is_empty());
+    }
+
+    #[test]
+    fn load_json_migrated_errors_on_a_corrupt_file_instead_of_returning_empty() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("connections.json");
+        fs::write(&path, "not json").unwrap();
+
+        let result: Result<Vec<KnownHost>, String> = load_json_migrated(path.clone());
+        assert!(result.is_err());
+
+        // The bad file is renamed aside, not left for the next save to overwrite.
+        assert!(!path.exists());
+        let siblings: Vec<_> = fs::read_dir(dir.path())
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .collect();
+        assert_eq!(siblings.len(), 1);
+        let corrupt_name = siblings[0].file_name().to_string_lossy().into_owned();
+        assert!(
+            corrupt_name.starts_with("connections.json.corrupt-"),
+            "{corrupt_name}"
+        );
+        assert_eq!(fs::read_to_string(siblings[0].path()).unwrap(), "not json");
+    }
+
+    #[test]
+    fn load_json_errors_on_a_corrupt_file_instead_of_returning_default() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("folders.json");
+        fs::write(&path, "not json").unwrap();
+
+        let result: Result<Vec<Folder>, String> = load_json(path.clone());
+        assert!(result.is_err());
+        assert!(!path.exists());
+    }
+}
+
+#[cfg(test)]
+mod snippet_steps_tests {
+    use super::*;
+
+    #[test]
+    fn legacy_content_becomes_single_script_step() {
+        let json = r#"{"id":"a","name":"n","content":"echo hi","created_at":"t","updated_at":"t","deleted_at":null,"vault_id":"personal","clocks":{"content":"t"}}"#;
+        let mut s: Snippet = serde_json::from_str(json).unwrap();
+        migrate_snippet_steps(&mut s);
+        assert_eq!(s.steps.len(), 1);
+        match &s.steps[0] {
+            SnippetStep::Script { content } => assert_eq!(content, "echo hi"),
+            _ => panic!("expected script step"),
+        }
+        assert!(s.content.is_none());
+        assert!(s.clocks.contains_key("steps"));
+        assert!(!s.clocks.contains_key("content"));
+    }
+
+    #[test]
+    fn snippet_with_steps_is_left_alone() {
+        let json = r#"{"id":"a","name":"n","steps":[{"kind":"script","content":"x"}],"created_at":"t","updated_at":"t","deleted_at":null,"vault_id":"personal","clocks":{"steps":"t"}}"#;
+        let mut s: Snippet = serde_json::from_str(json).unwrap();
+        migrate_snippet_steps(&mut s);
+        assert_eq!(s.steps.len(), 1);
+    }
+
+    #[test]
+    fn empty_steps_without_content_is_left_empty() {
+        let json = r#"{"id":"a","name":"n","steps":[],"created_at":"t","updated_at":"t","deleted_at":null,"vault_id":"personal","clocks":{"name":"t"}}"#;
+        let mut s: Snippet = serde_json::from_str(json).unwrap();
+        migrate_snippet_steps(&mut s);
+        assert!(s.steps.is_empty());
+        assert!(!s.clocks.contains_key("steps"));
+        assert!(!s.clocks.contains_key("content"));
+    }
+
+    #[test]
+    fn content_dropped_when_steps_already_present() {
+        let json = r#"{"id":"a","name":"n","content":"legacy","steps":[{"kind":"script","content":"real"}],"created_at":"t","updated_at":"t","deleted_at":null,"vault_id":"personal","clocks":{"steps":"t"}}"#;
+        let mut s: Snippet = serde_json::from_str(json).unwrap();
+        migrate_snippet_steps(&mut s);
+        assert!(s.content.is_none());
+        assert_eq!(s.steps.len(), 1);
+        match &s.steps[0] {
+            SnippetStep::Script { content } => assert_eq!(content, "real"),
+            _ => panic!("expected script step"),
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "knownHosts": {
+    "tlsBadge": "TLS",
+    "caVerified": "Autorité de certification",
+    "toolbar": {
+      "deleteSelected": "Supprimer la sélection",
+      "deleteButton": "SUPPRIMER"
+    },
+    "page": {
+      "noSearchResults": "Aucun hôte connu ne correspond à votre recherche",
+      "emptyState": "Aucun hôte connu pour l'instant — ils apparaissent lorsque vous vous connectez à un serveur",
+      "confirmDelete": {
+        "title_one": "Supprimer l'hôte connu ?",
+        "title_other": "Supprimer {{count}} hôtes connus ?",
+        "message": "Cela supprimera la ou les empreintes de confiance. La prochaine connexion à ces hôtes sera traitée comme nouvelle."
+      }
+    }
+  }
+}

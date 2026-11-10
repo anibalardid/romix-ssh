@@ -1,0 +1,19 @@
+{
+  "knownHosts": {
+    "tlsBadge": "TLS",
+    "caVerified": "Autorità di certificazione",
+    "toolbar": {
+      "deleteSelected": "Elimina selezionati",
+      "deleteButton": "ELIMINA"
+    },
+    "page": {
+      "noSearchResults": "Nessun host noto corrisponde alla ricerca",
+      "emptyState": "Nessun host noto ancora — appaiono quando ti colleghi a un server",
+      "confirmDelete": {
+        "title_one": "Eliminare host noto?",
+        "title_other": "Eliminare {{count}} host noti?",
+        "message": "Verranno rimossi i fingerprint attendibili. La prossima connessione a questi host sarà trattata come nuova."
+      }
+    }
+  }
+}

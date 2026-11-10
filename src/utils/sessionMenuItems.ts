@@ -1,0 +1,73 @@
+import type { TFunction } from "i18next";
+import type { ContextMenuItem } from "@/components/shared/ContextMenu";
+import { canDuplicateSession, duplicateSession } from "@/services/duplicateSession";
+import { useSessionStore } from "@/stores/sessionStore";
+import { getShortcutHint } from "@/stores/shortcutStore";
+import type { TerminalSession } from "@/types";
+
+/** Entries shared by the tab context menu and the pane header menu, close last. */
+export function sessionMenuItems({
+  session,
+  t,
+  closeLabel,
+  onClose,
+  onRename,
+  extras = [],
+}: {
+  session: TerminalSession;
+  t: TFunction;
+  closeLabel: string;
+  onClose: () => void;
+  /** Start the inline editor. The name is typed on the tab or pane header
+   * itself, so the caller owns the editing state. */
+  onRename: () => void;
+  /** Caller-specific entries, inserted between reconnect and close. */
+  extras?: ContextMenuItem[];
+}): ContextMenuItem[] {
+  const items: ContextMenuItem[] = [
+    { label: t("panes.header.rename"), icon: "lucide:pencil", onClick: onRename },
+  ];
+
+  if (canDuplicateSession(session)) {
+    items.push(
+      {
+        label: t("panes.header.duplicate"),
+        icon: "lucide:copy-plus",
+        onClick: () => { duplicateSession(session.id, "tab"); },
+      },
+      {
+        label: t("panes.header.duplicateSplitVertical"),
+        icon: "lucide:columns-2",
+        shortcut: getShortcutHint("split-vertical"),
+        onClick: () => { duplicateSession(session.id, "right"); },
+      },
+      {
+        label: t("panes.header.duplicateSplitHorizontal"),
+        icon: "lucide:rows-3",
+        shortcut: getShortcutHint("split-horizontal"),
+        onClick: () => { duplicateSession(session.id, "bottom"); },
+      },
+    );
+  }
+
+  items.push(
+    { label: t("panes.header.reconnect"), icon: "lucide:rotate-cw", onClick: () => void useSessionStore.getState().reconnect(session.id) },
+    ...extras,
+    { label: closeLabel, icon: "lucide:x", danger: true, onClick: onClose },
+  );
+
+  return items;
+}
+
+export function pinListExtra(t: TFunction, pinned: boolean, onToggle: () => void): ContextMenuItem {
+  return {
+    label: t(pinned ? "layout.titleBar.stack.unpin" : "layout.titleBar.stack.pin"),
+    icon: pinned ? "lucide:pin-off" : "lucide:pin",
+    onClick: onToggle,
+  };
+}
+
+export function newSessionOnHostItem(t: TFunction, session: TerminalSession, host: string): Required<Pick<ContextMenuItem, "label" | "icon" | "onClick">> | null {
+  if (!canDuplicateSession(session)) return null;
+  return { label: t("layout.titleBar.stack.newSessionOn", { host }), icon: "lucide:plus", onClick: () => { duplicateSession(session.id, "tab"); } };
+}

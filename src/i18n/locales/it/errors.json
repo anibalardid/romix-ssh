@@ -1,0 +1,36 @@
+{
+  "errors": {
+    "permission-denied": "Permesso negato",
+    "not-found": "File o directory inesistente",
+    "already-exists": "Esiste già un file o una cartella con questo nome",
+    "storage-full": "Spazio su disco o quota insufficiente",
+    "read-only-filesystem": "Il file system è in sola lettura",
+    "connection-refused": "L'host ha rifiutato la connessione — controlla l'indirizzo e la porta e che il servizio sia in esecuzione",
+    "host-unreachable": "L'host non è raggiungibile — controlla l'indirizzo e la connessione di rete",
+    "timed-out": "Operazione scaduta",
+    "connection-lost": "La connessione è stata persa",
+    "transfer-verify-failed": "La copia non corrispondeva all'originale, quindi è stata scartata — riprova a copiarla",
+    "transfer-source-changed": "Il file continuava a cambiare durante la copia — riprova quando avrà finito di essere scritto",
+    "port-in-use": "La porta {{port}} e le porte successive sono già in uso ({{attempts}} tentativi)",
+    "remote-forward-denied": "Il server ha rifiutato l'inoltro remoto — la porta potrebbe essere già in uso lì, o l'inoltro non è consentito",
+    "ssh-key-rejected": "Autenticazione con chiave pubblica rifiutata",
+    "ssh-password-rejected": "Autenticazione con password rifiutata — controlla nome utente e password",
+    "ssh-password-expired": "Il server richiede una nuova password — accedi una volta da un terminale e cambiala lì",
+    "ssh-prompt-unanswerable": "Il server ha chiesto \"{{prompt}}\", a cui non è possibile rispondere automaticamente",
+    "ssh-no-usable-auth-method": "Nessun metodo di autenticazione utilizzabile — il server accetta solo: {{methods}}",
+    "ssh-auth-timeout": "Autenticazione scaduta dopo {{seconds}}s — il server ha accettato la connessione ma non ha mai risposto. Alcuni server SSH più vecchi si bloccano qui; prova l'opzione \"Algoritmi legacy\" dell'host, o un altro metodo di autenticazione.",
+    "login-rejected": "Il server ha rifiutato nome utente o password",
+    "resource-locked": "Il file è bloccato sul server — qualcun altro potrebbe averlo aperto",
+    "vault-locked": "$t(common.error.vaultLocked)",
+    "vault-unreadable": "$t(common.error.vaultUnreadable)",
+    "vault-sign-in-required": "Le casseforti di team richiedono una connessione attiva al server. Accedi per continuare.",
+    "vault-read-only": "Non hai accesso in scrittura a questa cassaforte. Chiedi a un gestore della cassaforte un ruolo che consenta di apportare modifiche.",
+    "vault-role-read-only": "Non hai accesso in scrittura a questa cassaforte (il tuo ruolo: {{role}}). Solo proprietari, gestori ed editori possono apportare modifiche.",
+    "vault-permissions-unavailable": "Impossibile verificare i permessi della cassaforte perché il portachiavi non è disponibile. Riprova.",
+    "vault-permissions-corrupted": "I dati dei permessi della cassaforte sono corrotti. Accedi di nuovo per aggiornare l'accesso."
+  },
+  "errorAt": {
+    "proxy": "Proxy {{proxy}}: {{cause}}",
+    "jumpHost": "Host di salto {{jumpHost}}: {{cause}}"
+  }
+}

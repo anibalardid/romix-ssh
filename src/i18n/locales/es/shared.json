@@ -1,0 +1,135 @@
+{
+  "shared": {
+    "errorBanner": {
+      "dismiss": "cerrar"
+    },
+    "trialExpiredModal": {
+      "title": "Tu prueba de Pro terminó",
+      "subtitle": "Estas tres dejan de funcionar hoy:",
+      "freeNote": "La bóveda local, los registros de auditoría y la sincronización con GitHub Gist siguen gratis, para siempre.",
+      "teamsPrompt": "¿Trabajas con otras personas? Prueba Teams gratis por {{days}} días (se pide una tarjeta).",
+      "upgradeButton": "Pasar a Pro",
+      "laterButton": "Quizá después"
+    },
+    "createVaultModal": {
+      "title": "Nueva bóveda",
+      "subtitle": "Las bóvedas organizan tus credenciales",
+      "nameLabel": "Nombre de la bóveda",
+      "namePlaceholder": "p. ej. Trabajo, Personal, Staging…",
+      "createButton": "Crear bóveda"
+    },
+    "vaultCascadeModal": {
+      "headingMove": "Mover elementos vinculados a",
+      "headingCopy": "Copiar elementos vinculados a",
+      "fallbackDescriptionMoved": "Estos elementos vinculados están en otra bóveda y también se van a mover:",
+      "fallbackDescriptionCopied": "Estos elementos vinculados están en otra bóveda y también se van a copiar:",
+      "confirmMove": "Mover todo",
+      "confirmCopy": "Copiar todo",
+      "typeLabel": {
+        "identity": "Identidad",
+        "key": "Clave SSH"
+      }
+    },
+    "formSelect": {
+      "title": "Seleccionar"
+    },
+    "folderSelector": {
+      "noFolder": "Sin carpeta",
+      "namePlaceholder": "Nombre de la carpeta",
+      "newFolder": "Nueva carpeta"
+    },
+    "tagSelector": {
+      "placeholder": "Agregar etiquetas…",
+      "removeTag": "Quitar etiqueta {{tag}}"
+    },
+    "portInput": {
+      "placeholder": "/dev/ttyUSB0 o COM3"
+    },
+    "avatarStack": {
+      "participantCount_one": "{{count}} participante",
+      "participantCount_other": "{{count}} participantes"
+    },
+    "presence": {
+      "hasControl": "Tiene el control"
+    },
+    "panel": {
+      "saveState": {
+        "dirty": "Editando...",
+        "saving": "Guardando...",
+        "saved": "Guardado"
+      }
+    },
+    "vaultPicker": {
+      "memberBadge": "miembro"
+    },
+    "pickers": {
+      "thisComputer": "Esta computadora"
+    },
+    "sessionPicker": {
+      "insertTitle": "Insertar en...",
+      "executeTitle": "Ejecutar en...",
+      "insertConfirm_one": "Insertar en {{count}} destino",
+      "insertConfirm_other": "Insertar en {{count}} destinos",
+      "executeConfirm_one": "Ejecutar en {{count}} destino",
+      "executeConfirm_other": "Ejecutar en {{count}} destinos",
+      "noActiveSessions": "No hay sesiones activas",
+      "activeSessionsHeader": "Sesiones activas",
+      "openNewConnectionHeader": "Abrir una conexión nueva",
+      "localShellFallbackName": "Shell local",
+      "sshSessionSub": "Sesión SSH",
+      "noRemoteHostsFound": "No se encontraron hosts remotos",
+      "noHostsFound": "No se encontraron hosts"
+    },
+    "hostPicker": {
+      "selectHostTitle": "Seleccionar host",
+      "filterPlaceholder": "Filtrar hosts...",
+      "localMachineName": "Equipo local",
+      "wslSub": "WSL",
+      "noHostsConfigured": "No hay hosts configurados",
+      "noHostsMatch": "Ningún host coincide"
+    },
+    "sort": {
+      "nameAsc": "A → Z",
+      "nameDesc": "Z → A",
+      "newest": "Más recientes primero",
+      "oldest": "Más antiguos primero"
+    },
+    "tagFilter": {
+      "filterByTag": "Filtrar por etiqueta",
+      "emptyTitle": "Agregar etiquetas",
+      "emptyDescription": "Las etiquetas ayudan a filtrar los hosts. Puedes agregar una al editar un host.",
+      "searchPlaceholder": "Filtrar etiquetas...",
+      "clearSelection": "Quitar selección ({{count}})",
+      "noTagsMatch": "Ninguna etiqueta coincide con \"{{search}}\"",
+      "deleteTagTitle": "¿Eliminar la etiqueta \"{{tag}}\"?",
+      "deleteTagBody_one": "Se va a quitar la etiqueta de {{count}} host. Los hosts no se eliminan.",
+      "deleteTagBody_other": "Se va a quitar la etiqueta de {{count}} hosts. Los hosts no se eliminan.",
+      "renameTagTitle": "Renombrar etiqueta",
+      "deleteTagButtonTitle": "Eliminar etiqueta"
+    },
+    "vaultUnavailable": {
+      "note": "No se pudo leer la bóveda, así que los secretos guardados no se muestran aquí. Deja un campo vacío para conservar lo guardado; si escribes un valor nuevo, lo reemplaza."
+    },
+    "storedSecrets": {
+      "forbidden": "Tu rol en esta bóveda no puede ver los secretos guardados, así que estos campos quedan en blanco. La conexión sigue funcionando: se usa la credencial guardada sin mostrarla."
+    },
+    "teamCredentials": {
+      "unavailable": "No se pudieron cargar las credenciales de esta bóveda de equipo, así que los hosts que necesitan una contraseña, clave o frase de contraseña guardada no van a conectar. Pide a un administrador de la bóveda que dé a tu rol acceso a los secretos."
+    },
+    "vaultBackups": {
+      "title": "Respaldos de la bóveda",
+      "description": "Archivos de bóveda apartados cuando no se pudieron abrir. Restaurar uno lo vuelve a poner como tu bóveda y conserva la actual como un respaldo nuevo. No se borra nada.",
+      "empty": "No hay respaldos de bóveda en este dispositivo.",
+      "restore": "Restaurar",
+      "confirm": "Restaurar este respaldo",
+      "cancel": "Cancelar",
+      "warn": "Este respaldo pasa a ser tu bóveda. Se abre con la contraseña maestra que estaba en uso cuando se creó, así que se cerrará la sesión y tendrás que desbloquearla.",
+      "warnReadable": "Tu bóveda actual se puede leer. Restaurar la reemplaza: se conserva como un respaldo nuevo, se cerrará la sesión y tendrás que desbloquear con la contraseña del archivo restaurado.",
+      "restoredToast": "Respaldo restaurado. La bóveda anterior se conservó como {{file}}.",
+      "restoredToastNoPrevious": "Respaldo restaurado."
+    },
+    "tunnelStatus": {
+      "noRemoteListener": "Nada está escuchando en el puerto remoto"
+    }
+  }
+}

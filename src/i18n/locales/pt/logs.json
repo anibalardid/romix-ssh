@@ -1,0 +1,147 @@
+{
+  "logs": {
+    "gate": {
+      "noVaultSelected": {
+        "title": "Nenhum cofre selecionado",
+        "description": "Selecione um único cofre para ver os registos de auditoria."
+      },
+      "restricted": {
+        "title": "Acesso restrito",
+        "description": "Precisa da permissão Ver registo de auditoria para aceder a esta página."
+      }
+    },
+    "filters": {
+      "searchPlaceholder": "Filtrar registos...",
+      "allActors": "Todos os intervenientes",
+      "fromDate": "Desde",
+      "toDate": "Até",
+      "dateRangeSeparator": "até",
+      "reset": "Repor",
+      "actionOptions": {
+        "all": "Todas as ações",
+        "memberInvited": "Membro convidado",
+        "memberJoined": "Membro entrou",
+        "memberRemoved": "Membro removido",
+        "memberRoleChanged": "Função alterada",
+        "memberPermissionsChanged": "Permissões alteradas",
+        "connectionCreated": "Host criado",
+        "connectionUpdated": "Host atualizado",
+        "connectionDeleted": "Host eliminado",
+        "identityCreated": "Identidade criada",
+        "identityUpdated": "Identidade atualizada",
+        "identityDeleted": "Identidade eliminada",
+        "keyCreated": "Chave criada",
+        "keyUpdated": "Chave atualizada",
+        "keyDeleted": "Chave eliminada",
+        "snippetCreated": "Snippet criado",
+        "snippetUpdated": "Snippet atualizado",
+        "snippetDeleted": "Snippet eliminado",
+        "folderCreated": "Pasta criada",
+        "folderUpdated": "Pasta atualizada",
+        "folderDeleted": "Pasta eliminada",
+        "portForwardCreated": "Reencaminhamento de porta criado",
+        "portForwardUpdated": "Reencaminhamento de porta atualizado",
+        "portForwardDeleted": "Reencaminhamento de porta eliminado",
+        "vaultRenamed": "Cofre renomeado",
+        "vaultKeyRotated": "Chave trocada",
+        "roleCreated": "Função criada",
+        "roleUpdated": "Função atualizada",
+        "roleDeleted": "Função eliminada",
+        "connectionStarted": "Ligação iniciada",
+        "connectionEnded": "Ligação terminada",
+        "secretViewed": "Segredo revelado",
+        "sessionStarted": "Sessão iniciada",
+        "sessionEnded": "Sessão terminada",
+        "sessionJoined": "Sessão a que se juntou"
+      }
+    },
+    "timeRange": {
+      "lastDay": "Últimas 24 horas",
+      "lastWeek": "Última semana",
+      "lastMonth": "Últimos 30 dias",
+      "all": "Todo o tempo",
+      "custom": "Intervalo personalizado"
+    },
+    "layout": {
+      "timeline": "Linha temporal",
+      "horizontal": "Visual",
+      "list": "Lista"
+    },
+    "export": {
+      "button": "Exportar",
+      "failed": "A exportação falhou"
+    },
+    "badges": {
+      "client": "cliente",
+      "clientTooltip": "Reportado pela aplicação cliente — não autoritativo"
+    },
+    "eventLabels": {
+      "memberInvited": "convidou {{name}}",
+      "memberJoined": "entrou na equipa como {{role}}",
+      "memberRemoved": "removeu {{name}}",
+      "memberRoleChanged": "alterou a função de {{name}}",
+      "memberPermissionsChanged": "alterou as permissões de {{name}}",
+      "vaultCreated": "criou o cofre \"{{name}}\"",
+      "vaultDeleted": "eliminou o cofre \"{{name}}\"",
+      "vaultRenamed": "renomeou o cofre para \"{{name}}\"",
+      "vaultKeyRotated": "trocou a chave do cofre \"{{name}}\"",
+      "roleCreated": "criou a função \"{{name}}\"",
+      "roleUpdated": "atualizou a função \"{{name}}\"",
+      "roleDeleted": "eliminou a função \"{{name}}\"",
+      "permissionGranted": "concedeu permissão em {{name}}",
+      "permissionRevoked": "revogou permissão em {{name}}",
+      "connectionCreated": "criou o host \"{{name}}\"",
+      "connectionUpdated": "atualizou o host \"{{name}}\"",
+      "connectionDeleted": "eliminou o host \"{{name}}\"",
+      "connectionStarted": "ligou-se a {{name}}",
+      "connectionEnded": "desligou-se de {{name}}",
+      "identityCreated": "criou a identidade \"{{name}}\"",
+      "identityUpdated": "atualizou a identidade \"{{name}}\"",
+      "identityDeleted": "eliminou a identidade \"{{name}}\"",
+      "keyCreated": "criou a chave \"{{name}}\"",
+      "keyUpdated": "atualizou a chave \"{{name}}\"",
+      "keyDeleted": "eliminou a chave \"{{name}}\"",
+      "snippetCreated": "criou o snippet \"{{name}}\"",
+      "snippetUpdated": "atualizou o snippet \"{{name}}\"",
+      "snippetDeleted": "eliminou o snippet \"{{name}}\"",
+      "folderCreated": "criou a pasta \"{{name}}\"",
+      "folderUpdated": "atualizou a pasta \"{{name}}\"",
+      "folderDeleted": "eliminou a pasta \"{{name}}\"",
+      "portForwardCreated": "criou o reencaminhamento de porta \"{{name}}\"",
+      "portForwardUpdated": "atualizou o reencaminhamento de porta \"{{name}}\"",
+      "portForwardDeleted": "eliminou o reencaminhamento de porta \"{{name}}\"",
+      "secretViewed": "revelou o segredo \"{{name}}\"",
+      "sessionStarted": "iniciou uma sessão de terminal",
+      "sessionEnded": "terminou uma sessão de terminal",
+      "sessionJoined": "entrou numa sessão de terminal",
+      "sessionLeft": "saiu de uma sessão de terminal",
+      "fallbackUser": "um utilizador",
+      "fallbackMember": "um membro",
+      "fallbackRole": "membro",
+      "fallbackResource": "um recurso",
+      "fallbackHost": "um host"
+    },
+    "timeline": {
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "weekOf": "Semana {{date}}"
+    },
+    "list": {
+      "columns": {
+        "actor": "Interveniente",
+        "action": "Ação",
+        "target": "Destino",
+        "time": "Hora"
+      }
+    },
+    "pagination": {
+      "prev": "Anterior",
+      "next": "Seguinte",
+      "pageOf": "Página {{page}} / {{totalPages}}"
+    },
+    "emptyState": "Nenhum evento corresponde aos seus filtros.",
+    "error": {
+      "retry": "Tentar novamente"
+    }
+  }
+}

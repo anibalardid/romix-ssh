@@ -1,0 +1,107 @@
+{
+  "productName": "RoMix",
+  "mainBinaryName": "RoMix",
+  "version": "2.0.0",
+  "identifier": "com.romix.app",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "RoMix",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "decorations": false,
+        "center": true,
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost blob: data: https://api.iconify.design https://raw.githubusercontent.com ws: wss:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$CONFIG/romix/plugins/**"
+        ]
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": false,
+    "category": "DeveloperTool",
+    "targets": [
+      "nsis",
+      "msi",
+      "deb",
+      "rpm",
+      "appimage",
+      "app",
+      "dmg"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "signingIdentity": "-"
+    },
+    "iOS": {
+      "minimumSystemVersion": "15.0",
+      "bundleVersion": "10"
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libsecret-1-0"
+        ]
+      },
+      "rpm": {
+        "depends": [
+          "libsecret"
+        ]
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "romix"
+        ]
+      },
+      "mobile": [
+        {
+          "scheme": [
+            "romix"
+          ]
+        },
+        {
+          "scheme": [
+            "https"
+          ],
+          "host": "romix.app",
+          "path": [
+            "/open",
+            "/open/"
+          ]
+        }
+      ]
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDUxRDA4QkIxNzE3MDY4OEIKUldTTGFIQnhzWXZRVWNKR2w5LzRMS0cxZkF0RGs1KzdSUU1aVzdRM2lGZGozWjNHMkh6NXdvREwK",
+      "endpoints": [
+        "https://updater.romix.app/v1/{{target}}/{{arch}}/{{current_version}}"
+      ]
+    }
+  }
+}

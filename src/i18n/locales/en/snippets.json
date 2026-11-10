@@ -1,0 +1,282 @@
+{
+  "snippets": {
+    "sequence": {
+      "summary": {
+        "success": "Snippet ran on {{count}} target(s)",
+        "partial": "{{count}} ok — {{details}}",
+        "failed": "failed"
+      },
+      "connectFailed": "could not open a terminal session",
+      "flatten": {
+        "tooDeep": "Snippet nesting too deep at \"{{name}}\"",
+        "tooManySteps": "Snippet expanded too many steps",
+        "cycle": "Snippet cycle detected in \"{{name}}\"",
+        "missingRef": "Snippet step references a missing snippet ({{id}})"
+      },
+      "error": {
+        "needsTerminal": "Script step requires an open terminal session for this target",
+        "noSftp": "No SFTP connection for transfer step",
+        "destExists": "Destination already exists: {{path}}"
+      },
+      "resumeFailed": "Snippet failed: {{error}}"
+    },
+    "toolbar": {
+      "filterPlaceholder": "Filter snippets...",
+      "gridLabel": "Grid",
+      "listLabel": "List",
+      "sortNameAsc": "A → Z",
+      "sortNameDesc": "Z → A",
+      "sortNewest": "Newest first",
+      "sortOldest": "Oldest first",
+      "newSnippet": "New Snippet",
+      "newSnippetOptions": "New snippet options",
+      "newFolder": "New Folder"
+    },
+    "card": {
+      "duplicate": "Duplicate",
+      "unpin": "Unpin",
+      "pin": "Pin",
+      "unpinForMe": "Unpin for me",
+      "showInMyView": "Show in my view",
+      "hideForMe": "Hide for me",
+      "pinForMe": "Pin for me",
+      "unpinForTeam": "Unpin for team",
+      "pinForTeam": "Pin for team",
+      "enableCloudSync": "Enable cloud sync",
+      "disableCloudSync": "Disable cloud sync",
+      "export": "Export",
+      "star": "Star",
+      "unstar": "Unstar",
+      "insert": "Insert",
+      "execute": "Execute",
+      "noContent": "No content"
+    },
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "My snippet",
+      "contentLabel": "Content",
+      "variablesLabel": "Variables:",
+      "autoBadge": "auto",
+      "syntaxHintType": "Type",
+      "syntaxHintForAutocomplete": "for autocomplete.",
+      "syntaxHintCustomPrompts": "Custom prompts:",
+      "syntaxHintTypesList": "— text · number · password · boolean ·",
+      "descriptionLabel": "Description (optional)",
+      "descriptionPlaceholder": "What does this snippet do?",
+      "tagsLabel": "Tags",
+      "folderLabel": "Folder",
+      "starred": "Starred",
+      "starThisSnippet": "Star this snippet",
+      "generalSection": "General",
+      "contextualFiltersSection": "Contextual Filters",
+      "contextualFiltersHint": "Leave empty to show for all connections. Non-matching snippets are greyed out, not hidden.",
+      "onlyForConnectionTags": "Only for connection tags",
+      "connectionTagsPlaceholder": "e.g. production",
+      "onlyForDistros": "Only for distros",
+      "distrosPlaceholder": "e.g. ubuntu, debian",
+      "removeTagAriaLabel": "Remove tag {{tag}}",
+      "dynamicVars": {
+        "connectionHost": "Active SSH hostname / IP",
+        "connectionUsername": "Active SSH username",
+        "connectionName": "Active connection name",
+        "date": "Today — YYYY-MM-DD",
+        "datetime": "Date + time — YYYY-MM-DD HH:MM:SS",
+        "timestamp": "Unix timestamp",
+        "clipboard": "Current clipboard contents"
+      }
+    },
+    "step": {
+      "kind": {
+        "script": "Script",
+        "transfer": "Transfer",
+        "snippet": "Call snippet"
+      },
+      "endpoint": {
+        "local": "Local",
+        "remote": "Remote"
+      },
+      "from": "From",
+      "to": "To",
+      "mode": {
+        "copy": "Copy",
+        "move": "Move"
+      },
+      "conflict": {
+        "label": "If exists",
+        "overwrite": "Overwrite",
+        "skip": "Skip",
+        "fail": "Fail"
+      },
+      "remotePicker": {
+        "title": "Browse remote path",
+        "pickHost": "Choose a host to browse",
+        "selectHostTitle": "Select a host",
+        "back": "Back",
+        "connecting": "Connecting…",
+        "select": "Select",
+        "selectFolder": "Use this folder"
+      },
+      "file": "File",
+      "folder": "Folder",
+      "localPath": "Local path",
+      "remotePath": "Remote path",
+      "browse": "Browse",
+      "dragToReorder": "Drag to reorder",
+      "selectSnippet": "Select a snippet...",
+      "addScript": "+ Script",
+      "addTransfer": "+ Transfer",
+      "addSnippet": "+ Call snippet",
+      "addStep": "Add step",
+      "moveUp": "Move step up",
+      "moveDown": "Move step down",
+      "remove": "Remove step"
+    },
+    "page": {
+      "emptyState": {
+        "title": "No snippets yet",
+        "subtitle": "Save reusable terminal commands with dynamic variables.",
+        "cta": "Create your first snippet"
+      },
+      "pinned": "Pinned",
+      "folders": "Folders",
+      "snippetsSection": "Snippets",
+      "other": "Other",
+      "allSnippets": "All Snippets",
+      "folderEmpty": "This folder is empty",
+      "addSnippet": "Add Snippet",
+      "noSearchResults": "No snippets match \"{{search}}\"",
+      "clearSearch": "Clear search",
+      "ejectMoveTo": "Move to {{name}}",
+      "ejectRemoveFromFolder": "Remove from folder",
+      "recent": {
+        "title": "Recent",
+        "clear": "Clear",
+        "showLess": "Show less",
+        "showMore": "Show {{count}} more",
+        "deletedSnippet": "Deleted snippet",
+        "unknownTarget": "Unknown",
+        "targetMore": "{{name}} +{{count}} more",
+        "modeRun": "run",
+        "modeInsert": "insert",
+        "replay": "Replay"
+      },
+      "bulk": {
+        "duplicateSnippets": "Duplicate {{count}} snippets",
+        "moveItemsTo_one": "Move {{count}} item to",
+        "moveItemsTo_other": "Move {{count}} items to",
+        "copyItemsTo_one": "Copy {{count}} item to",
+        "copyItemsTo_other": "Copy {{count}} items to",
+        "enableCloudSync": "Enable cloud sync ({{count}})",
+        "disableCloudSync": "Disable cloud sync ({{count}})",
+        "exportSnippets_one": "Export {{count}} snippet",
+        "exportSnippets_other": "Export {{count}} snippets",
+        "deleteSnippets": "Delete {{count}} snippets"
+      },
+      "confirmDelete": {
+        "title_one": "Delete {{count}} item",
+        "title_other": "Delete {{count}} items",
+        "message_one": "Are you sure you want to delete {{count}} item? This cannot be undone.",
+        "message_other": "Are you sure you want to delete {{count}} items? This cannot be undone.",
+        "folderCascade_one": "{{count}} snippet filed in the selected folders will be deleted too.",
+        "folderCascade_other": "{{count}} snippets filed in the selected folders will be deleted too."
+      },
+      "confirmDeleteFolder": {
+        "title": "Delete \"{{name}}\"?",
+        "message_one": "This will delete the folder, its subfolders, and the {{count}} snippet inside. This cannot be undone.",
+        "message_other": "This will delete the folder, its subfolders, and the {{count}} snippets inside. This cannot be undone.",
+        "messageEmpty": "This will delete the folder and everything inside it. This cannot be undone.",
+        "confirmLabel": "Delete folder"
+      },
+      "relativeTime": {
+        "justNow": "just now",
+        "secondsAgo": "{{count}}s ago",
+        "minutesAgo": "{{count}}m ago",
+        "hoursAgo": "{{count}}h ago",
+        "daysAgo": "{{count}}d ago"
+      }
+    },
+    "aliases": {
+      "title": "Aliases",
+      "subtitle": "Save shell aliases and send them to selected hosts.",
+      "newButton": "New alias",
+      "newTitle": "New alias",
+      "editTitle": "Edit alias",
+      "nameLabel": "Alias",
+      "namePlaceholder": "ll",
+      "commandLabel": "Command",
+      "commandPlaceholder": "ls -lah",
+      "hostsLabel": "Apply to hosts",
+      "selectAllHosts": "Select all",
+      "clearHosts": "Clear",
+      "noHosts": "No SSH hosts available.",
+      "hostCount_zero": "No hosts selected",
+      "hostCount_one": "1 host selected",
+      "hostCount_other": "{{count}} hosts selected",
+      "definitionHint": "Use name=command. RoMix sends it as a shell alias.",
+      "searchPlaceholder": "Search aliases…",
+      "emptyTitle": "No aliases yet",
+      "emptyBody": "Save a command shortcut such as ll=ls -lah.",
+      "noResults": "No aliases match your search.",
+      "confirmDelete": "Delete the alias \"{{name}}\"?"
+    },
+    "community": {
+      "shareTitle": "Share to community",
+      "shareIntro": "This is what would be submitted. Nothing is uploaded — you open a pull request and a maintainer reviews it.",
+      "shareCopy": "Copy JSON",
+      "shareCopied": "Copied",
+      "shareOpenGithub": "Open GitHub",
+      "shareGuidelines": "Read the contribution guidelines",
+      "shareAuthor": "Your name or handle",
+      "shareDescription": "Short description",
+      "secretsTitle": "Check these before sharing",
+      "secretsIntro": "These look like they might be yours, not everyone's:",
+      "secretKind_privateKey": "Private key",
+      "secretKind_credential": "Password or key",
+      "secretKind_token": "Token",
+      "secretKind_host": "Host or address",
+      "secretsNone": "Nothing that looks like a secret.",
+      "shareFailed": "Can’t share this: {{error}}",
+      "tabMine": "My snippets",
+      "tabCommunity": "Community",
+      "packs": "Packs",
+      "snippets": "Snippets",
+      "searchPlaceholder": "Search community",
+      "snippetCount_one": "{{count}} snippet",
+      "snippetCount_other": "{{count}} snippets",
+      "by": "by {{author}}",
+      "updated": "Updated {{date}}",
+      "back": "Community",
+      "loading": "Loading catalogue…",
+      "offline": "Offline — showing the last saved copy",
+      "empty": "No community snippets yet.",
+      "noResults": "Nothing matches “{{search}}”.",
+      "retry": "Retry",
+      "loadFailed": "Couldn’t load the community catalogue.",
+      "install_one": "Install {{count}} snippet into {{vault}}",
+      "install_other": "Install {{count}} snippets into {{vault}}",
+      "installing": "Installing…",
+      "installed_one": "Installed {{count}} snippet",
+      "installed_other": "Installed {{count}} snippets",
+      "installFailed": "Install failed: {{error}}",
+      "autoIncluded": "Included because “{{name}}” calls it",
+      "steps": "Steps",
+      "stepScript": "Script",
+      "stepTransfer": "Transfer",
+      "stepSnippet": "Runs snippet",
+      "selectAll": "Select all",
+      "selectNone": "Clear",
+      "error": {
+        "unsupportedCatalog": "This snippet catalogue is in a format this version of RoMix doesn’t understand. Try updating the app."
+      }
+    },
+    "deepLinkInstall": {
+      "title": "Install these snippets?",
+      "body": "This link installs snippets from the RoMix community catalogue. Snippets are shell commands that run on your hosts when you use them.",
+      "summary": "{{name}} by {{author}} — {{count}} snippets",
+      "unknownAuthor": "an unnamed author",
+      "destination": "They will be added to the {{vault}} vault.",
+      "action": "Install",
+      "failed": "Could not install these snippets"
+    }
+  }
+}

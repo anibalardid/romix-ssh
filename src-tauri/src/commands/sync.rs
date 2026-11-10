@@ -1,0 +1,585 @@
+use chacha20poly1305::{
+    aead::{Aead, AeadCore, KeyInit, OsRng},
+    Key, XChaCha20Poly1305, XNonce,
+};
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+use std::fs;
+use std::path::Path;
+
+use crate::storage::config::config_dir;
+use crate::storage::secrets::SecretsStore;
+
+const BLOB_VERSION: u32 = 2;
+const NONCE_LEN: usize = 24;
+
+#[derive(Serialize, Deserialize)]
+struct BlobHeader {
+    version: u32,
+    account_id: String,
+    device_id: String,
+    created_at: String,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct BlobPayload {
+    /// All JSON files from config_dir(), keyed by filename (e.g. "connections.json")
+    files: HashMap<String, String>,
+    secrets: HashMap<String, String>,
+    /// Per-secret last-write timestamps (RFC3339). A key present here but absent
+    /// from `secrets` is a tombstone (deletion) that must keep propagating.
+    /// `#[serde(default)]` keeps older blobs (which lack this field) readable.
+    #[serde(default)]
+    secret_clocks: HashMap<String, String>,
+}
+
+fn decrypt_blob(enc_key: &[u8], blob: &[u8]) -> Result<BlobPayload, String> {
+    if enc_key.len() != 32 {
+        return Err("enc_key must be 32 bytes".to_string());
+    }
+    if blob.len() < 4 + NONCE_LEN {
+        return Err("Blob too short".to_string());
+    }
+    let header_len = u32::from_le_bytes(
+        blob[..4]
+            .try_into()
+            .map_err(|_| "Blob too short".to_string())?,
+    ) as usize;
+    if blob.len() < 4 + header_len + NONCE_LEN {
+        return Err("Blob malformed".to_string());
+    }
+    let nonce_start = 4 + header_len;
+    let nonce = XNonce::from_slice(&blob[nonce_start..nonce_start + NONCE_LEN]);
+    let ciphertext = &blob[nonce_start + NONCE_LEN..];
+    let key = Key::from_slice(enc_key);
+    let cipher = XChaCha20Poly1305::new(key);
+    let plaintext = cipher
+        .decrypt(nonce, ciphertext)
+        .map_err(|_| "Decryption failed — wrong key or corrupted blob".to_string())?;
+    serde_json::from_slice(&plaintext).map_err(|e| e.to_string())
+}
+
+/// Directory id the plugin layer reserves for its own bookkeeping files.
+const PLUGIN_META_ID: &str = "__meta__";
+const PLUGIN_META_PREFIX: &str = "plugins/__meta__/";
+const PLUGIN_DATA_PREFIX: &str = "plugin-data/";
+
+/// Map a bundle filename to the path it restores to, or `None` when the name is
+/// not one of the shapes the bundle produces. A blob is decrypted with the user's
+/// own key, but it still arrives over the network, so the leaf name is required to
+/// be a plain file — no separators, no `..` — and everything else is refused.
+fn restore_dest(dir: &std::path::Path, filename: &str) -> Option<std::path::PathBuf> {
+    fn plain_leaf(name: &str) -> Option<&str> {
+        let ok = !name.is_empty()
+            && name != "."
+            && name != ".."
+            && !name.contains('/')
+            && !name.contains('\\');
+        ok.then_some(name)
+    }
+
+    if let Some(sub) = filename.strip_prefix(PLUGIN_META_PREFIX) {
+        return Some(
+            dir.join("plugins")
+                .join(PLUGIN_META_ID)
+                .join(plain_leaf(sub)?),
+        );
+    }
+    if let Some(sub) = filename.strip_prefix(PLUGIN_DATA_PREFIX) {
+        return Some(dir.join("plugin-data").join(plain_leaf(sub)?));
+    }
+    Some(dir.join(plain_leaf(filename)?))
+}
+
+/// Remove sync-excluded objects from an outbound blob payload, in place.
+///
+/// For each `ENTITY_FILES` entry, drops array elements whose `"id"` is in
+/// `excluded`. For secrets, drops every key whose object-id segment (the 2nd
+/// `:`-delimited token) is excluded — from BOTH `secrets` and `clocks`, so the
+/// omission is never mistaken for a deletion tombstone by `mergeSecrets`.
+/// Non-entity files and non-excluded ids are left untouched.
+fn strip_excluded(
+    files: &mut HashMap<String, String>,
+    secrets: &mut HashMap<String, String>,
+    clocks: &mut HashMap<String, String>,
+    excluded: &HashSet<String>,
+) {
+    if excluded.is_empty() {
+        return;
+    }
+
+    for name in ENTITY_FILES {
+        let Some(content) = files.get(*name) else {
+            continue;
+        };
+        let Ok(serde_json::Value::Array(items)) =
+            serde_json::from_str::<serde_json::Value>(content)
+        else {
+            continue; // not a JSON array — leave as-is (defensive)
+        };
+        let kept: Vec<serde_json::Value> = items
+            .into_iter()
+            .filter(|it| {
+                let id = it.get("id").and_then(|v| v.as_str());
+                !matches!(id, Some(id) if excluded.contains(id))
+            })
+            .collect();
+        if let Ok(s) = serde_json::to_string(&serde_json::Value::Array(kept)) {
+            files.insert((*name).to_string(), s);
+        }
+    }
+
+    let is_excluded_secret = |key: &str| {
+        key.split(':')
+            .nth(1)
+            .map(|id| excluded.contains(id))
+            .unwrap_or(false)
+    };
+    secrets.retain(|k, _| !is_excluded_secret(k));
+    clocks.retain(|k, _| !is_excluded_secret(k));
+}
+
+/// Collect every `*.json` in `dir` into `files`, keyed by `prefix` + filename.
+/// Keys present in `skip` are omitted — that is how a device withholds a config
+/// file (e.g. `theme.json`) from the uploaded blob. A missing directory is not
+/// an error: not every install has plugins.
+fn collect_json_dir(
+    files: &mut HashMap<String, String>,
+    dir: &Path,
+    prefix: &str,
+    skip: &HashSet<String>,
+) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_file() || path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let (Some(name), Ok(content)) = (
+            path.file_name().and_then(|n| n.to_str()),
+            fs::read_to_string(&path),
+        ) else {
+            continue;
+        };
+        let key = format!("{prefix}{name}");
+        if skip.contains(&key) {
+            continue;
+        }
+        files.insert(key, content);
+    }
+}
+
+#[tauri::command]
+pub fn backup_export(
+    state: tauri::State<SecretsStore>,
+    enc_key: Vec<u8>,
+    account_id: String,
+    device_id: String,
+    excluded_ids: Option<Vec<String>>,
+    skip_files: Option<Vec<String>>,
+) -> Result<Vec<u8>, String> {
+    if enc_key.len() != 32 {
+        return Err("enc_key must be 32 bytes".to_string());
+    }
+
+    let header = BlobHeader {
+        version: BLOB_VERSION,
+        account_id,
+        device_id,
+        created_at: chrono::Utc::now().to_rfc3339(),
+    };
+    let header_json = serde_json::to_vec(&header).map_err(|e| e.to_string())?;
+
+    let mut files = HashMap::new();
+    let dir = config_dir();
+
+    let skip: HashSet<String> = skip_files.unwrap_or_default().into_iter().collect();
+
+    // Root JSON files (connections.json, identities.json, plugin-registry.json, …),
+    // each plugin's api.storage, and the installed-plugin list that lets a fresh
+    // device restore the user's plugin set — the reinstall itself happens
+    // client-side and stays hash-verified.
+    collect_json_dir(&mut files, &dir, "", &skip);
+    collect_json_dir(&mut files, &dir.join("plugin-data"), "plugin-data/", &skip);
+    collect_json_dir(
+        &mut files,
+        &dir.join("plugins").join(PLUGIN_META_ID),
+        PLUGIN_META_PREFIX,
+        &skip,
+    );
+    let data = state.export_all()?;
+    let mut secrets = data.secrets;
+    let mut clocks = data.clocks;
+    let excluded: HashSet<String> = excluded_ids.unwrap_or_default().into_iter().collect();
+    strip_excluded(&mut files, &mut secrets, &mut clocks, &excluded);
+    let payload = BlobPayload {
+        files,
+        secrets,
+        secret_clocks: clocks,
+    };
+    let payload_json = serde_json::to_vec(&payload).map_err(|e| e.to_string())?;
+
+    let key = Key::from_slice(&enc_key);
+    let cipher = XChaCha20Poly1305::new(key);
+    let nonce = XChaCha20Poly1305::generate_nonce(&mut OsRng);
+    let ciphertext = cipher
+        .encrypt(&nonce, payload_json.as_slice())
+        .map_err(|e| format!("Encryption failed: {e}"))?;
+
+    let header_len = header_json.len() as u32;
+    let mut blob = Vec::with_capacity(4 + header_json.len() + NONCE_LEN + ciphertext.len());
+    blob.extend_from_slice(&header_len.to_le_bytes());
+    blob.extend_from_slice(&header_json);
+    blob.extend_from_slice(&nonce);
+    blob.extend_from_slice(&ciphertext);
+
+    Ok(blob)
+}
+
+#[derive(Serialize)]
+pub struct ImportResult {
+    pub account_id: String,
+}
+
+#[tauri::command]
+pub fn backup_import(
+    state: tauri::State<SecretsStore>,
+    enc_key: Vec<u8>,
+    blob: Vec<u8>,
+) -> Result<ImportResult, String> {
+    if blob.len() < 4 + NONCE_LEN {
+        return Err("Blob too short".to_string());
+    }
+    let header_len = u32::from_le_bytes(
+        blob[..4]
+            .try_into()
+            .map_err(|_| "Blob too short".to_string())?,
+    ) as usize;
+    if blob.len() < 4 + header_len + NONCE_LEN {
+        return Err("Blob malformed".to_string());
+    }
+    let header: BlobHeader =
+        serde_json::from_slice(&blob[4..4 + header_len]).map_err(|e| e.to_string())?;
+
+    let payload = decrypt_blob(&enc_key, &blob)?;
+
+    let dir = config_dir();
+    for (filename, content) in payload.files {
+        let Some(dest) = restore_dest(&dir, &filename) else {
+            // Not a shape we write back (unknown subdirectory, or a name that
+            // would escape config_dir) — skip rather than fail the whole import.
+            continue;
+        };
+        if let Some(parent) = dest.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("Cannot create {}: {e}", parent.display()))?;
+        }
+        std::fs::write(&dest, content).map_err(|e| format!("Failed to restore {filename}: {e}"))?;
+    }
+    state.replace_all(payload.secrets, payload.secret_clocks)?;
+
+    Ok(ImportResult {
+        account_id: header.account_id,
+    })
+}
+
+// ─── CRDT sync helpers ────────────────────────────────────────────────────────
+
+/// All entity JSON files that participate in CRDT merge.
+/// To add a new entity type, add its filename here — nothing else changes in the sync layer.
+pub const ENTITY_FILES: &[&str] = &[
+    "connections.json",
+    "identities.json",
+    "ssh_keys.json",
+    "folders.json",
+    "snippets.json",
+    "snippet_folders.json",
+    "port_forwarding_rules.json",
+];
+
+/// Decrypt a remote blob and return its payload without writing anything to disk.
+/// Used by the TypeScript CRDT merge to inspect remote device state.
+#[tauri::command]
+pub fn backup_decrypt(enc_key: Vec<u8>, blob: Vec<u8>) -> Result<BlobPayload, String> {
+    decrypt_blob(&enc_key, &blob)
+}
+
+/// Export the current local entity state as a raw (unencrypted) payload.
+/// Returns the same structure as backup_decrypt so TypeScript can merge both sides uniformly.
+#[tauri::command]
+pub fn state_export_raw(state: tauri::State<SecretsStore>) -> Result<BlobPayload, String> {
+    let dir = config_dir();
+    let mut files = HashMap::new();
+    for name in ENTITY_FILES {
+        let content = fs::read_to_string(dir.join(name)).unwrap_or_else(|_| "[]".to_string());
+        files.insert(name.to_string(), content);
+    }
+    let data = state.export_all()?;
+    Ok(BlobPayload {
+        files,
+        secrets: data.secrets,
+        secret_clocks: data.clocks,
+    })
+}
+
+/// Write CRDT-merged entity arrays to disk.
+/// `files` maps filename → merged JSON array string (including tombstones).
+/// Only filenames listed in ENTITY_FILES are written; others are ignored.
+/// `secrets`/`secret_clocks` are the fully-merged authoritative secret set and
+/// their per-secret clocks; the store is replaced with them so deletions
+/// (tombstones present in `secret_clocks` but absent from `secrets`) take effect.
+#[tauri::command]
+pub fn state_import(
+    state: tauri::State<SecretsStore>,
+    files: HashMap<String, String>,
+    secrets: HashMap<String, String>,
+    secret_clocks: Option<HashMap<String, String>>,
+) -> Result<(), String> {
+    let dir = config_dir();
+    for (filename, content) in &files {
+        if ENTITY_FILES.contains(&filename.as_str()) {
+            fs::write(dir.join(filename), content)
+                .map_err(|e| format!("Failed to write {filename}: {e}"))?;
+        }
+    }
+    state.replace_all(secrets, secret_clocks.unwrap_or_default())?;
+    Ok(())
+}
+
+// ─── Theme preferences ────────────────────────────────────────────────────────
+
+#[tauri::command]
+pub fn theme_load() -> Option<String> {
+    std::fs::read_to_string(config_dir().join("theme.json")).ok()
+}
+
+#[tauri::command]
+pub fn theme_save(state: String) -> Result<(), String> {
+    std::fs::write(config_dir().join("theme.json"), state)
+        .map_err(|e| format!("theme_save failed: {e}"))
+}
+
+// ─── App settings ─────────────────────────────────────────────────────────────
+
+#[tauri::command]
+pub fn settings_load() -> Option<String> {
+    std::fs::read_to_string(config_dir().join("settings.json")).ok()
+}
+
+#[tauri::command]
+pub fn settings_save(state: String) -> Result<(), String> {
+    std::fs::write(config_dir().join("settings.json"), state)
+        .map_err(|e| format!("settings_save failed: {e}"))
+}
+
+// ─── Auto-update preference ─────────────────────────────────────────────────────
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Serialize, Deserialize)]
+struct UpdaterPrefs {
+    #[serde(default = "default_true")]
+    auto: bool,
+}
+
+/// Whether the background updater loop may run. Missing/unreadable file ⇒ enabled.
+pub fn updater_auto_enabled() -> bool {
+    match fs::read_to_string(config_dir().join("updater.json")) {
+        Ok(s) => serde_json::from_str::<UpdaterPrefs>(&s)
+            .map(|p| p.auto)
+            .unwrap_or(true),
+        Err(_) => true,
+    }
+}
+
+#[tauri::command]
+pub fn updater_get_auto() -> bool {
+    updater_auto_enabled()
+}
+
+#[tauri::command]
+pub fn updater_set_auto(enabled: bool) -> Result<(), String> {
+    let body = serde_json::to_string(&UpdaterPrefs { auto: enabled }).map_err(|e| e.to_string())?;
+    fs::write(config_dir().join("updater.json"), body)
+        .map_err(|e| format!("updater_set_auto failed: {e}"))
+}
+
+#[cfg(test)]
+#[allow(clippy::disallowed_methods)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn collect_json_dir_skips_named_files_and_prefixes_the_rest() {
+        let dir = std::env::temp_dir().join(format!("romix-skip-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("theme.json"), r#"{"activeThemeId":"romix"}"#).unwrap();
+        fs::write(dir.join("connections.json"), "[]").unwrap();
+        fs::write(dir.join("notes.txt"), "ignored").unwrap();
+
+        let mut files = HashMap::new();
+        let skip: HashSet<String> = ["theme.json".to_string()].into_iter().collect();
+        collect_json_dir(&mut files, &dir, "", &skip);
+
+        assert!(
+            !files.contains_key("theme.json"),
+            "skipped file must not be collected"
+        );
+        assert_eq!(
+            files.get("connections.json").map(String::as_str),
+            Some("[]")
+        );
+        assert!(!files.contains_key("notes.txt"), "non-json must be ignored");
+
+        let mut prefixed = HashMap::new();
+        collect_json_dir(&mut prefixed, &dir, "plugin-data/", &HashSet::new());
+        assert!(
+            prefixed.contains_key("plugin-data/theme.json"),
+            "prefix applies to the key"
+        );
+
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn collect_json_dir_skip_matches_the_prefixed_key_not_the_bare_filename() {
+        let dir = std::env::temp_dir().join(format!("romix-skip-key-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("theme.json"), r#"{"activeThemeId":"romix"}"#).unwrap();
+
+        let mut files = HashMap::new();
+        let skip: HashSet<String> = ["plugin-data/theme.json".to_string()].into_iter().collect();
+        collect_json_dir(&mut files, &dir, "plugin-data/", &skip);
+        assert!(
+            !files.contains_key("plugin-data/theme.json"),
+            "a skip entry for the prefixed key must skip the file"
+        );
+
+        let mut files = HashMap::new();
+        let skip: HashSet<String> = ["theme.json".to_string()].into_iter().collect();
+        collect_json_dir(&mut files, &dir, "plugin-data/", &skip);
+        assert!(
+            files.contains_key("plugin-data/theme.json"),
+            "a skip entry for the bare filename must not match a differently-prefixed key"
+        );
+
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn strip_excluded_removes_entity_and_its_secrets_from_both_maps() {
+        let mut files = HashMap::new();
+        files.insert(
+            "connections.json".to_string(),
+            r#"[{"id":"a"},{"id":"b"}]"#.to_string(),
+        );
+        // Non-entity file must be left completely untouched.
+        files.insert(
+            "settings.json".to_string(),
+            r#"{"theme":"dark"}"#.to_string(),
+        );
+
+        let mut secrets = HashMap::new();
+        secrets.insert("password:a".to_string(), "pw".to_string());
+        secrets.insert("key:a:private".to_string(), "kp".to_string());
+        secrets.insert("key:shared:private".to_string(), "sk".to_string());
+
+        let mut clocks = HashMap::new();
+        clocks.insert("password:a".to_string(), "t".to_string());
+        clocks.insert("key:shared:private".to_string(), "t".to_string());
+
+        let excluded: HashSet<String> = ["a".to_string()].into_iter().collect();
+        strip_excluded(&mut files, &mut secrets, &mut clocks, &excluded);
+
+        // Entity "a" removed, sibling "b" kept.
+        assert_eq!(files["connections.json"], r#"[{"id":"b"}]"#);
+        // Non-entity file untouched.
+        assert_eq!(files["settings.json"], r#"{"theme":"dark"}"#);
+        // Excluded object's secrets gone from BOTH maps (no tombstone).
+        assert!(!secrets.contains_key("password:a"));
+        assert!(!secrets.contains_key("key:a:private"));
+        assert!(!clocks.contains_key("password:a"));
+        // A secret belonging to a NON-excluded id survives.
+        assert!(secrets.contains_key("key:shared:private"));
+        assert!(clocks.contains_key("key:shared:private"));
+    }
+
+    #[test]
+    fn strip_excluded_withholds_the_global_proxy_password_by_its_id_segment() {
+        let mut files = HashMap::new();
+        let mut secrets: HashMap<String, String> = [
+            ("proxy_password:__global__", "g"),
+            ("proxy_password:h1", "h"),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect();
+        let mut clocks = secrets.clone();
+        let excluded: HashSet<String> = ["__global__".to_string()].into_iter().collect();
+        strip_excluded(&mut files, &mut secrets, &mut clocks, &excluded);
+        assert_eq!(
+            secrets.keys().collect::<Vec<_>>(),
+            vec!["proxy_password:h1"]
+        );
+        assert_eq!(clocks.keys().collect::<Vec<_>>(), vec!["proxy_password:h1"]);
+    }
+
+    #[test]
+    fn strip_excluded_empty_set_is_noop() {
+        let mut files = HashMap::new();
+        files.insert(
+            "connections.json".to_string(),
+            r#"[{"id":"a"}]"#.to_string(),
+        );
+        let mut secrets = HashMap::new();
+        let mut clocks = HashMap::new();
+        strip_excluded(&mut files, &mut secrets, &mut clocks, &HashSet::new());
+        assert_eq!(files["connections.json"], r#"[{"id":"a"}]"#);
+    }
+
+    #[test]
+    fn restore_dest_maps_each_bundle_shape_to_its_directory() {
+        let dir = std::path::Path::new("/cfg");
+        assert_eq!(
+            restore_dest(dir, "connections.json"),
+            Some(dir.join("connections.json"))
+        );
+        assert_eq!(
+            restore_dest(dir, "plugin-data/plugin-docker.json"),
+            Some(dir.join("plugin-data").join("plugin-docker.json"))
+        );
+        assert_eq!(
+            restore_dest(dir, "plugins/__meta__/installed-plugins.json"),
+            Some(
+                dir.join("plugins")
+                    .join("__meta__")
+                    .join("installed-plugins.json")
+            )
+        );
+    }
+
+    #[test]
+    fn restore_dest_refuses_names_that_escape_config_dir() {
+        let dir = std::path::Path::new("/cfg");
+        for name in [
+            "../evil.json",
+            "plugin-data/../../evil.json",
+            "plugins/__meta__/../../evil.json",
+            "plugins/__meta__/nested/evil.json",
+            "plugin-data/",
+            "plugins/__meta__/",
+        ] {
+            assert_eq!(restore_dest(dir, name), None, "should refuse {name}");
+        }
+    }
+
+    #[test]
+    fn restore_dest_ignores_unknown_subdirectories() {
+        let dir = std::path::Path::new("/cfg");
+        assert_eq!(restore_dest(dir, "plugins/plugin-docker/index.js"), None);
+    }
+}

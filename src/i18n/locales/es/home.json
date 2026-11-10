@@ -1,0 +1,46 @@
+{
+  "home": {
+    "greeting": {
+      "morning": "Buenos días",
+      "afternoon": "Buenas tardes",
+      "evening": "Buenas noches"
+    },
+    "search": {
+      "placeholder": "Buscar hosts, sesiones, fragmentos…"
+    },
+    "stat": {
+      "vaults": "bóvedas",
+      "hosts": "hosts",
+      "activeSessions": "sesiones activas",
+      "portForwards": "reenvíos de puerto"
+    },
+    "quickActions": {
+      "export": "Exportar",
+      "import": "Importar"
+    },
+    "recentHosts": {
+      "title": "Hosts recientes",
+      "seeAll": "Ver todos",
+      "prevPage": "Página anterior",
+      "nextPage": "Página siguiente",
+      "pageNumber": "Página {{number}}"
+    },
+    "allHosts": {
+      "back": "Atrás",
+      "title": "Todos los hosts",
+      "empty": "Todavía no hay hosts."
+    },
+    "hostCard": {
+      "pin": "Fijar",
+      "unpin": "Dejar de fijar",
+      "baud": "{{rate}} baudios"
+    },
+    "serialFallback": "Serie",
+    "vaultCard": {
+      "hostCount_one": "{{count}} host",
+      "hostCount_other": "{{count}} hosts",
+      "empty": "Todavía no hay hosts",
+      "more": "+{{count}} más"
+    }
+  }
+}

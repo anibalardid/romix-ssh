@@ -1,0 +1,54 @@
+{
+  "notes": {
+    "toolbar": {
+      "heading": "Intestazione",
+      "h1": "Intestazione 1",
+      "h2": "Intestazione 2",
+      "h3": "Intestazione 3",
+      "bold": "Grassetto",
+      "italic": "Corsivo",
+      "code": "Codice inline",
+      "link": "Link",
+      "bullet": "Elenco puntato",
+      "ordered": "Elenco numerato",
+      "task": "Lista di controllo",
+      "codeBlock": "Blocco di codice",
+      "more": "Altra formattazione",
+      "preview": "Anteprima",
+      "edit": "Modifica"
+    },
+    "editor": {
+      "placeholder": "Scrivi note in Markdown — digita / per i blocchi"
+    },
+    "slash": {
+      "h1": "Intestazione 1",
+      "h2": "Intestazione 2",
+      "h3": "Intestazione 3",
+      "bullet": "Elenco puntato",
+      "numbered": "Elenco numerato",
+      "todo": "Lista di controllo",
+      "code": "Blocco di codice",
+      "table": "Tabella",
+      "divider": "Divisore",
+      "link": "Link"
+    },
+    "empty": {
+      "title": "Nessuna nota ancora",
+      "start": "Inizia a scrivere"
+    },
+    "code": {
+      "copy": "Copia",
+      "copied": "Copiato",
+      "sendToTerminal": "Invia al terminale"
+    },
+    "panel": {
+      "noHost": "Le note sono collegate agli host salvati",
+      "readOnly": "Sola lettura",
+      "conflict": "Note modificate altrove",
+      "reload": "Ricarica",
+      "keepMine": "Mantieni le mie",
+      "saveFailed": "Impossibile salvare le note: {{error}}",
+      "retry": "Riprova"
+    }
+  }
+}

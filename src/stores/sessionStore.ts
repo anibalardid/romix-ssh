@@ -1,0 +1,1283 @@
+import { create } from "zustand";
+import i18n from "@/i18n";
+import type { Connection, TerminalSession, SerialConnectParams, SerialLine } from "@/types";
+
+/**
+ * Auth/username supplied through the connection overlay when a host is missing
+ * credentials. Mirrors the connection form's choices: an existing identity, an
+ * existing key, or inline password / private key material.
+ */
+export interface ConnectRetryOverride {
+  username?: string;
+  identityId?: string | null;
+  keyId?: string | null;
+  password?: string;
+  privateKey?: string;
+  passphrase?: string;
+}
+import { sshConnect, sshDisconnect, sshDisconnectForReconnect, sshDetectDistro, sshKillPersistent, sshListPersistent, sshSendInput } from "@/services/ssh";
+import { resolveKeepalive } from "@/utils/keepalive";
+import { normalizeTabTitle } from "@/utils/sessionLabel";
+import { getGlobalKeepalivePreset, resolvePersistSession } from "@/stores/connectivitySettingsStore";
+import { localConnect, localDisconnect } from "@/services/local";
+import { serialConnect, serialDisconnect, serialSetLine } from "@/services/serial";
+import { resolveConnectionCredentials, resolveJumpHosts } from "@/services/credentials";
+import { setEphemeralCredentials, clearEphemeralCredentials } from "@/services/ephemeralCredentials";
+import { storeSecret, getSecret } from "@/services/vault";
+import { vaultErrorCode, type VaultErrorCode } from "@/services/vaultErrors";
+import { useIdentityStore } from "@/stores/identityStore";
+import { auditContextForVaultId } from "@/services/auditContextResolver";
+import { reportAuditClientEvent, type ClientAuditAction } from "@/services/auditReporter";
+import { useConnectionStore, connectionToFormData } from "./connectionStore";
+import { findSavedHostMatch } from "./savedHostMatch";
+import { useUIStore } from "./uiStore";
+import { useTerminalSettingsStore } from "./terminalSettingsStore";
+import { getToggle } from "./toggleSettingsStore";
+import { useLayoutStore } from "./layoutStore";
+import { useTerminalCwdStore } from "./terminalCwdStore";
+import { usePanelSftpStore } from "./panelSftpStore";
+import { formatLocalShellTitle } from "@/utils/localShellTitle";
+import { encodeTerminalInput } from "@/utils/terminalEncoding";
+import { cancelBackoff, isSessionEnded, type ReconnectWait } from "./reconnectBackoffCore";
+import { usePersistentSessionPicker } from "./persistentSessionPicker";
+import { useMobileNavStore } from "./mobileNavStore";
+import { inlineCommandForBackend, resolveHostCommand } from "@/services/hostCommand";
+import { runHostCommand } from "@/services/hostCommandRun";
+import { isFileOnlyProtocol } from "@/utils/connectionType";
+import { applyAliasesToSession } from "@/services/aliasAutoApply";
+
+/** `background` opens without taking the active tab. `offerSessions: false`
+ * skips the live-session picker (agents, "open at path"). */
+export type OpenOptions = { background?: boolean; offerSessions?: boolean };
+
+interface SessionStore {
+  sessions: TerminalSession[];
+  activeSessionId: string | null;
+  connect: (connectionId: string, options?: OpenOptions) => Promise<string>;
+  /** Attach a tab to a multiplexer that is already alive on the host. */
+  resumePersistent: (connectionId: string, sessionId: string) => Promise<void>;
+  /** Destroy one remote RoMix session. Does not open a tab. */
+  killPersistent: (connectionId: string, sessionId: string) => Promise<void>;
+  /** connect() without the wait: the session appears now, connects in the background. */
+  beginSession: (connectionId: string, initialCwd?: string) => string;
+  connectMany: (connectionIds: string[]) => Promise<string[]>;
+  connectDirect: (connection: Connection) => Promise<void>;
+  connectLocal: () => Promise<void>;
+  connectLocalAt: (cwd: string) => Promise<void>;
+  beginLocalSession: (shell?: string, cwd?: string) => string;
+  connectAt: (connectionId: string, cwd: string) => Promise<void>;
+  connectSerial: (connectionId: string) => Promise<void>;
+  connectSerialEphemeral: (initialPort?: string) => Promise<void>;
+  connectSerialEphemeralFinalize: (sessionId: string, params: SerialConnectParams) => Promise<void>;
+  resetSerialEphemeral: (sessionId: string) => void;
+  /** Release the serial port while keeping the tab, its buffer and its
+   * config, so the user can hand the device to another tool and reopen (#192). */
+  closeSerialPort: (sessionId: string) => Promise<void>;
+  setSerialAutoReconnect: (sessionId: string, enabled: boolean) => Promise<void>;
+  setSerialLine: (sessionId: string, line: SerialLine, level: boolean) => Promise<void>;
+  disconnect: (sessionId: string, endRemote?: boolean) => Promise<void>;
+  setActive: (sessionId: string) => void;
+  markDisconnected: (sessionId: string) => void;
+  markConnecting: (sessionId: string) => void;
+  setReconnectWait: (sessionId: string, wait: ReconnectWait | undefined) => void;
+  removeSession: (sessionId: string) => void;
+  reconnect: (sessionId: string, options?: { restore?: boolean }) => Promise<void>;
+  /** Silent reconnect for the auto-backoff loop: performs the same connect as
+   * reconnect() but mutates no visible status, returning the outcome so the loop
+   * can hold a single steady "reconnecting" state and decide what to surface. */
+  reconnectAttempt: (sessionId: string, options?: { restore?: boolean }) => Promise<{ ok: boolean; errorMessage?: string; errorCode?: VaultErrorCode }>;
+  reconnectWithPassphrase: (sessionId: string, passphrase: string, save: boolean) => Promise<void>;
+  retryConnect: (sessionId: string, override: ConnectRetryOverride, save: boolean) => Promise<void>;
+  restoreSessions: (sessions: TerminalSession[], activeSessionId: string | null) => void;
+  markConnected: (sessionId: string) => void;
+  markError: (sessionId: string, message: string, code?: VaultErrorCode) => void;
+  /** Name a tab. A blank name clears it, so the tab falls back to the connection. */
+  renameSession: (sessionId: string, title: string | null) => void;
+}
+
+type SessionSetter = (fn: (s: { sessions: TerminalSession[]; activeSessionId: string | null }) => Partial<SessionStore>) => void;
+
+// Quick-connect (ephemeral) connections are never written to the connection
+// store, so retry/reconnect paths that look a connection up by id would
+// otherwise fail to find them. Registered on connectDirect, cleared on
+// removeSession.
+const ephemeralConnections = new Map<string, Connection>();
+
+/** Forget an ephemeral host: both its record and the auth cached against it. */
+function dropEphemeralConnection(connectionId: string): void {
+  ephemeralConnections.delete(connectionId);
+  clearEphemeralCredentials(connectionId);
+}
+
+function findConnection(connectionId: string): Connection | undefined {
+  const { connections, teamConnections } = useConnectionStore.getState();
+  return (
+    connections.find((c) => c.id === connectionId) ??
+    Object.values(teamConnections).flat().find((c) => c.id === connectionId) ??
+    ephemeralConnections.get(connectionId)
+  );
+}
+
+/** The saved, team or ephemeral connection a session was opened from. */
+export function connectionForSession(session: TerminalSession): Connection | undefined {
+  return session.connectionId ? findConnection(session.connectionId) : undefined;
+}
+
+function showTerminalView() {
+  const ui = useUIStore.getState();
+  ui.setHomeView(false);
+  ui.setSidebarOpen(false);
+  ui.setSftpPanelOpen(false);
+  ui.setActiveNav("terminal");
+  useMobileNavStore.getState().setTab("terminal");
+}
+
+function offerLiveSessions(connection: Connection | undefined, options?: OpenOptions): boolean {
+  if (!connection || options?.background || options?.offerSessions === false) return false;
+  if (connection.connection_type === "ftp" || connection.connection_type === "serial") return false;
+  return resolvePersistSession(connection.persist_session);
+}
+
+function reportConnectionAudit(connection: Connection, action: ClientAuditAction): void {
+  reportAuditClientEvent(auditContextForVaultId(connection.vault_id), action, {
+    target_type: "connection",
+    target_id: connection.id,
+    target_name: connection.name?.trim() || `${connection.username}@${connection.host}:${connection.port}`,
+  });
+}
+
+async function buildSshConnectOptions(
+  connection: Connection,
+  sessionId: string,
+): Promise<{
+  jumpHosts: Awaited<ReturnType<typeof resolveJumpHosts>> | undefined;
+  envVars: [string, string][] | undefined;
+  agentForwarding: boolean;
+  legacyAlgorithms: boolean;
+  preCommand: string | undefined;
+  autoForward: boolean;
+  shellIntegration: boolean;
+  keepaliveIntervalSecs: number;
+  keepaliveMax: number;
+  persist: boolean;
+  cols?: number;
+  rows?: number;
+}> {
+  const jumpHosts = await resolveJumpHosts(connection);
+  const envVars = connection.env_vars?.map((e): [string, string] => [e.key, e.value]) ?? [];
+  const { intervalSecs, max } = resolveKeepalive(connection.keepalive_preset ?? getGlobalKeepalivePreset());
+
+  let dims: { cols: number; rows: number } | Record<string, never> = {};
+  try {
+    const { getTerminalDims } = await import("@/hooks/useTerminal");
+    dims = getTerminalDims(sessionId) ?? {};
+  } catch {
+    dims = {};
+  }
+
+  return {
+    jumpHosts: jumpHosts.length > 0 ? jumpHosts : undefined,
+    envVars: envVars.length > 0 ? envVars : undefined,
+    agentForwarding: connection.agent_forwarding ?? false,
+    legacyAlgorithms: connection.legacy_algorithms ?? false,
+    preCommand: inlineCommandForBackend(connection, "pre"),
+    autoForward: getToggle("auto-forward"),
+    shellIntegration: connection.shell_integration ?? getToggle("shell-integration"),
+    keepaliveIntervalSecs: intervalSecs,
+    keepaliveMax: max,
+    persist: resolvePersistSession(connection.persist_session),
+    ...dims,
+  };
+}
+
+/**
+ * Append a session to the store. A background open (agent / MCP) must not steal
+ * the tab the user is working in, so it leaves both the active session and the
+ * split view untouched — unless there is no active session to preserve.
+ */
+function addSession(set: SessionSetter, session: TerminalSession, options: OpenOptions = {}) {
+  const focus = !options.background || useSessionStore.getState().activeSessionId === null;
+  set((s) => ({
+    sessions: [...s.sessions, session],
+    activeSessionId: focus ? session.id : s.activeSessionId,
+  }));
+  if (focus) useLayoutStore.getState().setSplitTabActive(false);
+}
+
+async function startSession(
+  set: SessionSetter,
+  connection: Connection,
+  sessionId: string,
+  password?: string,
+  privateKey?: string,
+  passphrase?: string,
+) {
+  createSshSession(set, connection, sessionId);
+  await connectSshSession(set, connection, sessionId, password, privateKey, passphrase);
+}
+
+function createSshSession(
+  set: SessionSetter,
+  connection: Connection,
+  sessionId: string,
+  options: OpenOptions = {},
+) {
+  const session: TerminalSession = {
+    id: sessionId,
+    connectionId: connection.id,
+    connectionName: connection.name?.trim() || `${connection.username}@${connection.host}:${connection.port}`,
+    status: "connecting",
+    persist: resolvePersistSession(connection.persist_session),
+    type: "ssh",
+    encoding: connection.terminal_encoding,
+  };
+
+  addSession(set, session, options);
+}
+
+/**
+ * Validate that a host has the minimum needed to attempt an SSH connection.
+ * Returns a sentinel error message (detected by the connection overlay to show
+ * the username / auth prompt) or null when the connection can proceed.
+ *
+ * `hasConfiguredAuth` lets a host that references a keychain identity or key be
+ * treated as having auth even if the secret momentarily resolves empty (e.g.
+ * identities not yet loaded). In that case we proceed and let the backend be the
+ * authority — it returns "No authentication method provided" if there's truly
+ * nothing, which surfaces the same prompt without false positives.
+ */
+function preflightConnect(
+  username: string | undefined,
+  password?: string,
+  privateKey?: string,
+  hasConfiguredAuth = false,
+): string | null {
+  if (!username || !username.trim()) return "No username provided";
+  if (!password && !privateKey && !hasConfiguredAuth) return "No authentication method provided";
+  return null;
+}
+
+/**
+ * Serialize connect attempts per session id. The backoff loop's in-flight
+ * attempt, a manual reconnect, and workspace restore can otherwise issue
+ * concurrent sshConnect for one session — and if the remote `screen` is briefly
+ * absent at that moment they race into duplicate (zombie) servers, since screen
+ * has no name-collision protection. Chaining makes the second caller wait, so it
+ * re-attaches the server the first created instead of spawning its own.
+ */
+const sessionConnectChains = new Map<string, Promise<unknown>>();
+function withSessionConnectLock<T>(sessionId: string, fn: () => Promise<T>): Promise<T> {
+  const prev = sessionConnectChains.get(sessionId) ?? Promise.resolve();
+  // Run fn after prev settles either way — a failed prior attempt must not wedge the chain.
+  const next = prev.then(fn, fn);
+  sessionConnectChains.set(sessionId, next);
+  const clear = () => {
+    if (sessionConnectChains.get(sessionId) === next) sessionConnectChains.delete(sessionId);
+  };
+  void next.then(clear, clear);
+  return next;
+}
+
+async function connectSshSession(
+  set: SessionSetter,
+  connection: Connection,
+  sessionId: string,
+  password?: string,
+  privateKey?: string,
+  passphrase?: string,
+  initialCwd?: string,
+) {
+  const hasConfiguredAuth = !!connection.identity_id || !!connection.key_id;
+  const preflightError = preflightConnect(connection.username, password, privateKey, hasConfiguredAuth);
+  if (preflightError) {
+    markSessionError(set, sessionId, preflightError);
+    throw new Error(preflightError);
+  }
+
+  const opts = await buildSshConnectOptions(connection, sessionId);
+
+  try {
+    await withSessionConnectLock(sessionId, () =>
+      sshConnect({
+        sessionId,
+        host: connection.host,
+        port: connection.port,
+        username: connection.username,
+        password,
+        privateKey,
+        passphrase,
+        connectionId: connection.id,
+        initialCwd,
+        ...opts,
+      }),
+    );
+    set((s) => ({
+      sessions: s.sessions.map((sess) =>
+        sess.id === sessionId ? { ...sess, status: "connected" as const, everConnected: true } : sess,
+      ),
+    }));
+
+    await applyAliasesToSession(connection.id, sessionId, "ssh", connection.terminal_encoding).catch(() => {});
+
+    useConnectionStore.getState().setLastUsed(connection.id).catch(() => {});
+    reportConnectionAudit(connection, "connection.started");
+    void runHostCommand(connection, "pre", sessionId, "ssh");
+
+    if (!connection.distro) {
+      sshDetectDistro(sessionId)
+        .then((distro) => useConnectionStore.getState().setDistro(connection.id, distro))
+        .catch(() => {});
+    }
+  } catch (err) {
+    markSessionError(set, sessionId, err);
+    throw err;
+  }
+}
+
+async function startSerialSession(
+  set: SessionSetter,
+  connection: Connection,
+  sessionId: string,
+  options: OpenOptions = {},
+) {
+  const serialParams = createSerialSession(set, connection, sessionId, options);
+  await connectSerialSession(set, connection, sessionId, serialParams);
+}
+
+function createSerialSession(
+  set: SessionSetter,
+  connection: Connection,
+  sessionId: string,
+  options: OpenOptions = {},
+) {
+  const serialParams: SerialConnectParams = {
+    sessionId,
+    port: connection.serial_port ?? "",
+    baud: connection.serial_baud ?? 115200,
+    dataBits: connection.serial_data_bits,
+    parity: connection.serial_parity,
+    stopBits: connection.serial_stop_bits,
+    flowControl: connection.serial_flow_control,
+  };
+
+  const session: TerminalSession = {
+    id: sessionId,
+    connectionId: connection.id,
+    connectionName: connection.name?.trim() || connection.serial_port || "Serial",
+    status: "connecting",
+    type: "serial",
+    serialConfig: serialParams,
+  };
+
+  addSession(set, session, options);
+
+  return serialParams;
+}
+
+async function connectSerialSession(
+  set: SessionSetter,
+  connection: Connection,
+  sessionId: string,
+  serialParams: SerialConnectParams,
+) {
+  try {
+    await openSerialPort(set, sessionId, serialParams, { status: "connected" });
+    useConnectionStore.getState().setLastUsed(connection.id).catch(() => {});
+    void runHostCommand(connection, "pre", sessionId, "serial");
+  } catch (err) {
+    markSessionError(set, sessionId, err);
+  }
+}
+
+/**
+ * Mark a session failed. `err` may be an Error or an already-built message.
+ * `onlyIfConnecting` spares a session whose status something else has settled.
+ * `code` is for callers holding a message rather than the original error.
+ */
+function markSessionError(
+  set: SessionSetter,
+  sessionId: string,
+  err: unknown,
+  { onlyIfConnecting = false, code }: { onlyIfConnecting?: boolean; code?: VaultErrorCode } = {},
+) {
+  const msg = err instanceof Error ? err.message : String(err);
+  const errorCode = code ?? vaultErrorCode(err) ?? undefined;
+  set((s) => ({
+    sessions: s.sessions.map((sess) =>
+      sess.id === sessionId && (!onlyIfConnecting || sess.status === "connecting")
+        ? { ...sess, status: "error" as const, errorMessage: msg, errorCode }
+        : sess,
+    ),
+  }));
+}
+
+function patchSession(set: SessionSetter, sessionId: string, patch: Partial<TerminalSession>) {
+  set((s) => ({
+    sessions: s.sessions.map((sess) => (sess.id === sessionId ? { ...sess, ...patch } : sess)),
+  }));
+}
+
+/** Every open resets DTR/RTS at the OS, so the lines are re-read from each one. */
+async function openSerialPort(
+  set: SessionSetter,
+  sessionId: string,
+  params: SerialConnectParams,
+  patch: Partial<TerminalSession> = {},
+) {
+  const serialLines = await serialConnect(params);
+  patchSession(set, sessionId, { ...patch, serialLines });
+}
+
+/** Mark a session connecting again, clearing any previous failure. */
+function markSessionConnecting(set: SessionSetter, sessionId: string) {
+  patchSession(set, sessionId, {
+    status: "connecting",
+    errorMessage: undefined,
+    errorCode: undefined,
+    reconnectWait: undefined,
+  });
+}
+
+function markSessionDisconnected(set: SessionSetter, sessionId: string) {
+  patchSession(set, sessionId, { status: "disconnected" });
+}
+
+// Auth/username supplied through the overlay, carried across the two-step prompt
+// flow (username first, then auth) for a single session. Cleared on success.
+const connectOverrides = new Map<string, ConnectRetryOverride>();
+
+function findIdentityById(id: string) {
+  const { identities, teamIdentities } = useIdentityStore.getState();
+  return [...identities, ...Object.values(teamIdentities).flat()].find((i) => i.id === id);
+}
+
+interface ResolvedRetryAuth {
+  username: string;
+  password?: string;
+  privateKey?: string;
+  passphrase?: string;
+}
+
+/**
+ * Resolve the effective credentials for a retry, layering the overlay-supplied
+ * override on top of whatever the host already has stored.
+ */
+async function resolveOverrideAuth(connection: Connection, override: ConnectRetryOverride): Promise<ResolvedRetryAuth> {
+  const base = await resolveConnectionCredentials(connection);
+  let username = override.username?.trim() || base.username || connection.username;
+  let password = base.password;
+  let privateKey = base.privateKey;
+  let passphrase = base.passphrase;
+
+  if (override.identityId) {
+    const identity = findIdentityById(override.identityId);
+    if (identity) {
+      username = identity.username;
+      password = (await getSecret(`identity:${override.identityId}:password`).catch(() => null)) ?? undefined;
+      privateKey = identity.key_id ? (await getSecret(`key:${identity.key_id}:private`).catch(() => null)) ?? undefined : undefined;
+      passphrase = identity.key_id ? (await getSecret(`key:${identity.key_id}:passphrase`).catch(() => null)) ?? undefined : undefined;
+    }
+  } else if (override.keyId) {
+    privateKey = (await getSecret(`key:${override.keyId}:private`).catch(() => null)) ?? undefined;
+    passphrase = (await getSecret(`key:${override.keyId}:passphrase`).catch(() => null)) ?? undefined;
+    password = undefined;
+  } else if (override.password !== undefined || override.privateKey !== undefined || override.passphrase !== undefined) {
+    password = override.password || undefined;
+    privateKey = override.privateKey || undefined;
+    passphrase = override.passphrase || undefined;
+  }
+
+  return { username, password, privateKey, passphrase };
+}
+
+/**
+ * Persist overlay-supplied auth/username back onto the host config so future
+ * connections succeed without prompting. Mirrors the connection form's save:
+ * identity/key references go on the record, inline secrets go to the vault.
+ */
+async function persistConnectAuth(connection: Connection, override: ConnectRetryOverride): Promise<void> {
+  const data = connectionToFormData(connection);
+
+  if (override.username?.trim() && !override.identityId) {
+    data.username = override.username.trim();
+  }
+
+  if (override.identityId) {
+    const identity = findIdentityById(override.identityId);
+    data.identity_id = override.identityId;
+    data.key_id = undefined;
+    data.auth_type = identity?.key_id ? "key" : "password";
+  } else if (override.keyId) {
+    data.identity_id = undefined;
+    data.key_id = override.keyId;
+    data.auth_type = "key";
+  } else if (override.privateKey?.trim()) {
+    data.identity_id = undefined;
+    data.key_id = undefined;
+    data.auth_type = "key";
+    await storeSecret(`key:${connection.id}`, override.privateKey.trim());
+    if (override.passphrase) {
+      await storeSecret(`passphrase:${connection.id}`, override.passphrase);
+    }
+  } else if (override.password) {
+    data.identity_id = undefined;
+    data.key_id = undefined;
+    data.auth_type = "password";
+    await storeSecret(`password:${connection.id}`, override.password);
+  }
+
+  await useConnectionStore.getState().updateConnection(connection.id, data);
+}
+
+/**
+ * Turn an ephemeral (quick-connect) connection into a saved host: reuse a
+ * matching Personal-vault host if one exists, otherwise create one, then
+ * persist the auth the user just entered. Returns the saved connection.
+ */
+async function materializeSavedConnection(
+  connection: Connection,
+  override: ConnectRetryOverride,
+): Promise<Connection> {
+  const username = override.username?.trim() || connection.username;
+  const { connections } = useConnectionStore.getState();
+  const match = findSavedHostMatch(connections, {
+    host: connection.host,
+    port: connection.port,
+    username,
+    vaultId: "personal",
+  });
+  const target =
+    match ??
+    (await useConnectionStore.getState().saveConnection({
+      name: connection.name,
+      host: connection.host,
+      port: connection.port,
+      username,
+      vault_id: "personal",
+      auth_type: "password", // placeholder; corrected below by persistConnectAuth
+      tags: [],
+    }));
+  await persistConnectAuth(target, override);
+  return target;
+}
+
+function beginConnection(set: SessionSetter, connectionId: string, initialCwd?: string): string {
+  const connection = findConnection(connectionId);
+  if (!connection) throw new Error(i18n.t("common.error.connectionNotFound"));
+
+  const sessionId = crypto.randomUUID();
+
+  // File-only hosts (FTP, WebDAV) have no terminal — open the file browser instead.
+  if (isFileOnlyProtocol(connection)) {
+    useUIStore.getState().openSftpWith(connectionId);
+    return sessionId;
+  }
+
+  if (connection.connection_type === "serial") {
+    const serialParams = createSerialSession(set, connection, sessionId);
+    void connectSerialSession(set, connection, sessionId, serialParams);
+    return sessionId;
+  }
+
+  createSshSession(set, connection, sessionId);
+  void resolveConnectionCredentials(connection)
+    .then((credentials) => {
+      const resolvedConnection = { ...connection, username: credentials.username };
+      return connectSshSession(set, resolvedConnection, sessionId, credentials.password, credentials.privateKey, credentials.passphrase, initialCwd);
+    })
+    .catch((err) => markSessionError(set, sessionId, err));
+
+  return sessionId;
+}
+
+async function connectConnection(
+  set: SessionSetter,
+  connectionId: string,
+  options: OpenOptions & { keepFailedSession?: boolean } = {},
+): Promise<string> {
+  const connection = findConnection(connectionId);
+  if (!connection) throw new Error(i18n.t("common.error.connectionNotFound"));
+
+  const sessionId = crypto.randomUUID();
+
+  // File-only hosts (FTP, WebDAV) have no terminal — open the file browser instead.
+  if (isFileOnlyProtocol(connection)) {
+    useUIStore.getState().openSftpWith(connectionId);
+    return sessionId;
+  }
+
+  if (connection.connection_type === "serial") {
+    await startSerialSession(set, connection, sessionId, options);
+    if (!options.background) showTerminalView();
+    return sessionId;
+  }
+
+  // Add the session synchronously before awaiting credentials so the TitleBar
+  // guard (sessions.length === 0 → redirect to hosts) doesn't fire during the
+  // async credential resolution window.
+  createSshSession(set, connection, sessionId, options);
+  if (!options.background) showTerminalView();
+
+  try {
+    const credentials = await resolveConnectionCredentials(connection);
+    const sessionConnection = { ...connection, username: credentials.username };
+    await connectSshSession(set, sessionConnection, sessionId, credentials.password, credentials.privateKey, credentials.passphrase);
+  } catch (err) {
+    // connectSshSession already marks the session as "error"; if the failure
+    // happened earlier (e.g. credential resolution), mark it here so the
+    // error overlay is shown rather than leaving the session stuck on "connecting".
+    markSessionError(set, sessionId, err, { onlyIfConnecting: true });
+    if (!options.keepFailedSession) throw err;
+  }
+  return sessionId;
+}
+
+export const useSessionStore = create<SessionStore>((set, get) => ({
+  sessions: [],
+  activeSessionId: null,
+
+  connect: async (connectionId, options) => {
+    const connection = findConnection(connectionId);
+    if (offerLiveSessions(connection, options) && connection) {
+      const picker = usePersistentSessionPicker.getState();
+      const generation = picker.begin(connection.id);
+      try {
+        const creds = await resolveConnectionCredentials(connection);
+        const listed = await sshListPersistent({
+          host: connection.host,
+          port: connection.port,
+          username: creds.username || connection.username,
+          password: creds.password,
+          privateKey: creds.privateKey,
+          passphrase: creds.passphrase,
+          legacyAlgorithms: connection.legacy_algorithms,
+        });
+        if (!usePersistentSessionPicker.getState().isCurrent(generation)) return "";
+        if (listed.length > 0) {
+          usePersistentSessionPicker.getState().ready(generation, listed);
+          return "";
+        }
+      } catch {
+        if (!usePersistentSessionPicker.getState().isCurrent(generation)) return "";
+      }
+      usePersistentSessionPicker.getState().close();
+    }
+    return connectConnection(set as SessionSetter, connectionId, options);
+  },
+
+  resumePersistent: async (connectionId, sessionId) => {
+    if (!/^[A-Za-z0-9_-]+$/.test(sessionId)) return;
+    const existing = get().sessions.find((s) => s.id === sessionId);
+    if (existing) {
+      get().setActive(sessionId);
+      showTerminalView();
+      return;
+    }
+    const connection = findConnection(connectionId);
+    if (!connection) throw new Error(i18n.t("common.error.connectionNotFound"));
+    createSshSession(set as SessionSetter, connection, sessionId);
+    set((s) => ({
+      sessions: s.sessions.map((sess) =>
+        sess.id === sessionId ? { ...sess, everConnected: true, persist: true } : sess,
+      ),
+    }));
+    showTerminalView();
+    await get().reconnect(sessionId, { restore: true });
+  },
+
+  killPersistent: async (connectionId, sessionId) => {
+    if (!/^[A-Za-z0-9_-]+$/.test(sessionId)) return;
+    const connection = findConnection(connectionId);
+    if (!connection) throw new Error(i18n.t("common.error.connectionNotFound"));
+    const creds = await resolveConnectionCredentials(connection);
+    await sshKillPersistent({
+      host: connection.host,
+      port: connection.port,
+      username: creds.username || connection.username,
+      password: creds.password,
+      privateKey: creds.privateKey,
+      passphrase: creds.passphrase,
+      sessionId,
+      legacyAlgorithms: connection.legacy_algorithms,
+    });
+    const open = get().sessions.find((s) => s.id === sessionId);
+    if (open) get().removeSession(sessionId);
+  },
+
+  beginSession: (connectionId, initialCwd) => beginConnection(set as SessionSetter, connectionId, initialCwd),
+
+  connectMany: async (connectionIds) => {
+    const uniqueIds = [...new Set(connectionIds)];
+    const sessionIds = uniqueIds.map((id) => beginConnection(set as SessionSetter, id));
+    if (sessionIds.length === 0) throw new Error(i18n.t("common.error.noConnectionsSelected"));
+    return sessionIds;
+  },
+
+  connectDirect: async (connection) => {
+    const sessionId = crypto.randomUUID();
+    ephemeralConnections.set(connection.id, connection);
+    await startSession(set as SessionSetter, connection, sessionId);
+  },
+
+  connectLocal: async () => {
+    const sessionId = crypto.randomUUID();
+    const preferredShell = useTerminalSettingsStore.getState().preferredShell;
+    const session: TerminalSession = {
+      id: sessionId,
+      connectionId: "local",
+      connectionName: formatLocalShellTitle(preferredShell),
+      status: "connecting",
+      type: "local",
+      localShell: preferredShell ?? undefined,
+    };
+    addSession(set as SessionSetter, session);
+    try {
+      await localConnect(sessionId, 80, 24, preferredShell ?? undefined, undefined, getToggle("shell-integration"));
+      set((s) => ({
+        sessions: s.sessions.map((sess) =>
+          sess.id === sessionId ? { ...sess, status: "connected" as const } : sess,
+        ),
+      }));
+      useUIStore.getState().setActiveNav("terminal");
+      useUIStore.getState().setSidebarOpen(false);
+    } catch (err) {
+      set((s) => ({
+        sessions: s.sessions.map((sess) =>
+          sess.id === sessionId ? { ...sess, status: "error" as const } : sess,
+        ),
+      }));
+      throw err;
+    }
+  },
+
+  connectLocalAt: async (cwd: string) => {
+    const sessionId = crypto.randomUUID();
+    const preferredShell = useTerminalSettingsStore.getState().preferredShell;
+    const session: TerminalSession = {
+      id: sessionId,
+      connectionId: "local",
+      connectionName: formatLocalShellTitle(preferredShell),
+      status: "connecting",
+      type: "local",
+      localShell: preferredShell ?? undefined,
+    };
+    addSession(set as SessionSetter, session);
+    try {
+      await localConnect(sessionId, 80, 24, preferredShell ?? undefined, cwd, getToggle("shell-integration"));
+      set((s) => ({
+        sessions: s.sessions.map((sess) =>
+          sess.id === sessionId ? { ...sess, status: "connected" as const } : sess,
+        ),
+      }));
+      useUIStore.getState().setActiveNav("terminal");
+      useUIStore.getState().setSidebarOpen(false);
+    } catch (err) {
+      set((s) => ({
+        sessions: s.sessions.map((sess) =>
+          sess.id === sessionId ? { ...sess, status: "error" as const } : sess,
+        ),
+      }));
+      throw err;
+    }
+  },
+
+  beginLocalSession: (shell, cwd) => {
+    const sessionId = crypto.randomUUID();
+    const session: TerminalSession = {
+      id: sessionId,
+      connectionId: "local",
+      connectionName: formatLocalShellTitle(shell ?? null),
+      status: "connecting",
+      type: "local",
+      localShell: shell ?? undefined,
+    };
+    addSession(set as SessionSetter, session);
+    void localConnect(sessionId, 80, 24, shell, cwd, getToggle("shell-integration")).then(() => {
+      set((s) => ({
+        sessions: s.sessions.map((sess) =>
+          sess.id === sessionId ? { ...sess, status: "connected" as const } : sess,
+        ),
+      }));
+    }).catch((err) => {
+      markSessionError(set, sessionId, err);
+    });
+    return sessionId;
+  },
+
+  connectAt: async (connectionId, cwd) => {
+    await get().connect(connectionId, { offerSessions: false });
+    const session = get().sessions.find((s) => s.id === get().activeSessionId);
+    if (session) {
+      // Brief delay so the shell prompt has time to appear before we send cd
+      await new Promise((r) => setTimeout(r, 400));
+      await sshSendInput(session.id, encodeTerminalInput(`cd "${cwd}"\r`, session.encoding));
+    }
+    useUIStore.getState().setActiveNav("terminal");
+    useUIStore.getState().setSidebarOpen(false);
+  },
+
+  connectSerial: async (connectionId) => {
+    const connection = findConnection(connectionId);
+    if (!connection) throw new Error(i18n.t("common.error.connectionNotFound"));
+
+    const sessionId = crypto.randomUUID();
+    await startSerialSession(set as SessionSetter, connection, sessionId);
+    useUIStore.getState().setActiveNav("terminal");
+    useUIStore.getState().setSidebarOpen(false);
+  },
+
+  connectSerialEphemeral: async (initialPort?: string) => {
+    const sessionId = crypto.randomUUID();
+    const session: TerminalSession = {
+      id: sessionId,
+      connectionId: "serial-ephemeral",
+      connectionName: "Serial",
+      status: "connecting",
+      type: "serial",
+      initialSerialPort: initialPort,
+    };
+    addSession(set as SessionSetter, session);
+    useUIStore.getState().setActiveNav("terminal");
+    useUIStore.getState().setSidebarOpen(false);
+  },
+
+  connectSerialEphemeralFinalize: async (sessionId, params) => {
+    patchSession(set, sessionId, { serialConfig: params, status: "connecting", errorMessage: undefined });
+    try {
+      await openSerialPort(set, sessionId, params, { status: "connected" });
+    } catch (err) {
+      markSessionError(set, sessionId, err);
+    }
+  },
+
+  resetSerialEphemeral: (sessionId) => {
+    patchSession(set, sessionId, { serialConfig: undefined, status: "connecting", errorMessage: undefined });
+  },
+
+  closeSerialPort: async (sessionId) => {
+    const session = get().sessions.find((s) => s.id === sessionId);
+    if (!session || session.type !== "serial") return;
+    // Ordering matters: the backend emits serial-closed as soon as the port
+    // drops, and handleSessionClosed only starts the backoff loop for a session
+    // that still reads 'connected'.
+    markSessionDisconnected(set, sessionId);
+    cancelBackoff(sessionId);
+    await serialDisconnect(sessionId).catch(() => {});
+  },
+
+  setSerialAutoReconnect: async (sessionId, enabled) => {
+    const session = get().sessions.find((s) => s.id === sessionId);
+    if (!session) return;
+    const connection = connectionForSession(session);
+    if (connection) {
+      await useConnectionStore.getState().updateConnection(connection.id, {
+        ...connectionToFormData(connection),
+        serial_auto_reconnect: enabled,
+      });
+      return;
+    }
+    patchSession(set, sessionId, { autoReconnect: enabled });
+  },
+
+  setSerialLine: async (sessionId, line, level) => {
+    const serialLines = await serialSetLine(sessionId, line, level);
+    patchSession(set, sessionId, { serialLines });
+  },
+
+  disconnect: async (sessionId, endRemote = false) => {
+    cancelBackoff(sessionId);
+    const session = get().sessions.find((s) => s.id === sessionId);
+    // Awaited below, after the session row is removed: the tab closes immediately
+    // but disconnect() still resolves only once the port is genuinely released.
+    let serialTeardown: Promise<void> | null = null;
+    if (session?.type === "local") {
+      await localDisconnect(sessionId);
+    } else if (session?.type === "serial") {
+      const conn = session.connectionId ? findConnection(session.connectionId) : undefined;
+      serialTeardown = (async () => {
+        try {
+          if (conn) await runHostCommand(conn, "post", sessionId, "serial");
+        } finally {
+          await serialDisconnect(sessionId).catch(() => {});
+        }
+      })();
+    } else {
+      const connection = session?.connectionId ? findConnection(session.connectionId) : undefined;
+      const wasAttached = session?.status === "connected";
+      // Default is detach: the remote multiplexer stays so it can be resumed.
+      // endRemote matches Ctrl+D: EOF the shell, then kill the multiplexer.
+      void (async () => {
+        const postCmd = connection ? resolveHostCommand(connection, "post") : null;
+        try {
+          if (endRemote && wasAttached) {
+            await sshSendInput(sessionId, new Uint8Array([0x04])).catch(() => {});
+          }
+          if (connection && postCmd?.kind === "snippet") {
+            await runHostCommand(connection, "post", sessionId, session?.type ?? "ssh");
+          }
+        } finally {
+          try {
+            await sshDisconnect(
+              sessionId,
+              postCmd?.kind === "inline" ? postCmd.text : undefined,
+              endRemote,
+              wasAttached,
+            );
+          } catch {
+            // best effort; an unreachable host means nothing was killed
+          }
+        }
+        if (connection) reportConnectionAudit(connection, "connection.ended");
+      })();
+    }
+    const state = get();
+    const remaining = state.sessions.filter((s) => s.id !== sessionId);
+    set({
+      sessions: remaining,
+      activeSessionId:
+        state.activeSessionId === sessionId
+          ? (remaining[remaining.length - 1]?.id ?? null)
+      : state.activeSessionId,
+    });
+    useLayoutStore.getState().removeSession(sessionId);
+    useTerminalCwdStore.getState().clear(sessionId);
+    usePanelSftpStore.getState().closeSession(sessionId);
+    if (serialTeardown) await serialTeardown;
+  },
+
+  setActive: (sessionId) => set({ activeSessionId: sessionId }),
+
+  renameSession: (sessionId, title) =>
+    set((s) => ({
+      sessions: s.sessions.map((sess) =>
+        sess.id === sessionId ? { ...sess, title: normalizeTabTitle(title) } : sess,
+      ),
+    })),
+
+  markDisconnected: (sessionId) => markSessionDisconnected(set, sessionId),
+
+  // Steady "connecting" the auto-reconnect loop holds across attempts, so the
+  // overlay shows the normal connection steps (TCP step spinning) instead of a
+  // separate panel. Idempotent and clears any prior error.
+  markConnecting: (sessionId) => {
+    const sess = get().sessions.find((x) => x.id === sessionId);
+    if (!sess || (sess.status === "connecting" && sess.errorMessage === undefined)) return;
+    markSessionConnecting(set, sessionId);
+  },
+
+  setReconnectWait: (sessionId, wait) => {
+    if (get().sessions.find((x) => x.id === sessionId)?.reconnectWait === wait) return;
+    set((s) => ({
+      sessions: s.sessions.map((sess) => (sess.id === sessionId ? { ...sess, reconnectWait: wait } : sess)),
+    }));
+  },
+
+  // Rehydrate the whole session list at launch (workspace restore). Replaces
+  // state wholesale — only valid while the store is empty.
+  restoreSessions: (sessions, activeSessionId) =>
+    set(() => ({
+      sessions,
+      activeSessionId: activeSessionId ?? sessions[sessions.length - 1]?.id ?? null,
+    })),
+
+  markConnected: (sessionId) =>
+    set((s) => ({
+      sessions: s.sessions.map((sess) =>
+        sess.id === sessionId
+          ? { ...sess, status: "connected" as const, errorMessage: undefined, errorCode: undefined, reconnectWait: undefined, everConnected: true }
+          : sess,
+      ),
+    })),
+
+  markError: (sessionId, message, code) => markSessionError(set, sessionId, message, { code }),
+
+  reconnect: async (sessionId, options) => {
+    const session = get().sessions.find((s) => s.id === sessionId);
+    if (!session || (session.type !== "ssh" && session.type !== "serial")) return;
+
+    if (session.type === "serial" && session.serialConfig) {
+      markSessionConnecting(set, sessionId);
+      try {
+        await openSerialPort(set, sessionId, session.serialConfig, { status: "connected" });
+      } catch (err) {
+        markSessionError(set, sessionId, err);
+      }
+      return;
+    }
+    if (session.type === "serial") {
+      markSessionError(set, sessionId, i18n.t("common.error.serialPortConfigNotFound"));
+      return;
+    }
+
+    const connection = findConnection(session.connectionId);
+    if (!connection) {
+      markSessionError(set, sessionId, i18n.t("common.error.connectionConfigNotFound"));
+      return;
+    }
+
+    markSessionConnecting(set, sessionId);
+
+    try {
+      await withSessionConnectLock(sessionId, async () => {
+        await sshDisconnectForReconnect(sessionId);
+        const credentials = await resolveConnectionCredentials(connection);
+        const opts = await buildSshConnectOptions(connection, sessionId);
+        await sshConnect({
+          sessionId,
+          host: connection.host,
+          port: connection.port,
+          username: credentials.username,
+          password: credentials.password,
+          privateKey: credentials.privateKey,
+          passphrase: credentials.passphrase,
+          connectionId: connection.id,
+          restore: options?.restore ?? false,
+          attachOnly: !!(session.persist && session.everConnected),
+          ...opts,
+        });
+      });
+      set((s) => ({
+        sessions: s.sessions.map((sess) =>
+          sess.id === sessionId ? { ...sess, status: "connected" as const, everConnected: true } : sess,
+        ),
+      }));
+      await applyAliasesToSession(connection.id, sessionId, "ssh", connection.terminal_encoding).catch(() => {});
+      reportConnectionAudit(connection, "connection.started");
+      void runHostCommand(connection, "pre", sessionId, "ssh");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (isSessionEnded(msg)) {
+        get().removeSession(sessionId);
+        return;
+      }
+      markSessionError(set, sessionId, msg);
+    }
+  },
+
+  reconnectAttempt: async (sessionId, options) => {
+    const session = get().sessions.find((s) => s.id === sessionId);
+    if (!session) return { ok: false };
+    try {
+      if (session.type === "serial") {
+        if (!session.serialConfig) return { ok: false, errorMessage: i18n.t("common.error.serialPortConfigNotFound") };
+        await openSerialPort(set, sessionId, session.serialConfig);
+        const conn = findConnection(session.connectionId);
+        if (conn) void runHostCommand(conn, "pre", sessionId, "serial");
+        return { ok: true };
+      }
+      if (session.type !== "ssh") return { ok: false };
+      const connection = findConnection(session.connectionId);
+      if (!connection) return { ok: false, errorMessage: i18n.t("common.error.connectionConfigNotFound") };
+      // A dropped tab's xterm buffer still holds its output: replaying history would duplicate it.
+      await withSessionConnectLock(sessionId, async () => {
+        await sshDisconnectForReconnect(sessionId);
+        const credentials = await resolveConnectionCredentials(connection);
+        const opts = await buildSshConnectOptions(connection, sessionId);
+        await sshConnect({
+          sessionId,
+          host: connection.host,
+          port: connection.port,
+          username: credentials.username,
+          password: credentials.password,
+          privateKey: credentials.privateKey,
+          passphrase: credentials.passphrase,
+          connectionId: connection.id,
+          restore: options?.restore ?? false,
+          attachOnly: !!(session.persist && session.everConnected),
+          ...opts,
+        });
+      });
+      await applyAliasesToSession(connection.id, sessionId, "ssh", connection.terminal_encoding).catch(() => {});
+      void runHostCommand(connection, "pre", sessionId, "ssh");
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        errorMessage: err instanceof Error ? err.message : String(err),
+        errorCode: vaultErrorCode(err) ?? undefined,
+      };
+    }
+  },
+
+  reconnectWithPassphrase: async (sessionId, passphrase, save) => {
+    const session = get().sessions.find((s) => s.id === sessionId);
+    if (!session || session.type !== "ssh") return;
+    const connection = findConnection(session.connectionId);
+    if (!connection) return;
+
+    markSessionConnecting(set, sessionId);
+
+    try {
+      await withSessionConnectLock(sessionId, async () => {
+        await sshDisconnectForReconnect(sessionId);
+        const credentials = await resolveConnectionCredentials(connection);
+
+        if (save) {
+          const keyId = connection.key_id ?? (() => {
+            if (!connection.identity_id) return undefined;
+            const { identities, teamIdentities } = useIdentityStore.getState();
+            const allIdentities = [...identities, ...Object.values(teamIdentities).flat()];
+            return allIdentities.find((i) => i.id === connection.identity_id)?.key_id;
+          })();
+          if (keyId) {
+            await storeSecret(`key:${keyId}:passphrase`, passphrase);
+          } else if (!connection.identity_id) {
+            await storeSecret(`passphrase:${connection.id}`, passphrase);
+          }
+        }
+
+        const opts = await buildSshConnectOptions(connection, sessionId);
+        await sshConnect({
+          sessionId,
+          host: connection.host,
+          port: connection.port,
+          username: credentials.username,
+          password: credentials.password,
+          privateKey: credentials.privateKey,
+          passphrase,
+          connectionId: connection.id,
+          attachOnly: !!(session.persist && session.everConnected),
+          ...opts,
+        });
+      });
+      set((s) => ({
+        sessions: s.sessions.map((sess) =>
+          sess.id === sessionId ? { ...sess, status: "connected" as const, everConnected: true } : sess,
+        ),
+      }));
+      await applyAliasesToSession(connection.id, sessionId, "ssh", connection.terminal_encoding).catch(() => {});
+      reportConnectionAudit(connection, "connection.started");
+      void runHostCommand(connection, "pre", sessionId, "ssh");
+    } catch (err) {
+      markSessionError(set, sessionId, err);
+    }
+  },
+
+  retryConnect: async (sessionId, override, save) => {
+    const session = get().sessions.find((s) => s.id === sessionId);
+    if (!session || session.type !== "ssh") return;
+    let connection = findConnection(session.connectionId);
+    if (!connection) return;
+
+    // Carry overrides across the two-step prompt flow: a username entered first
+    // must survive into the subsequent auth prompt.
+    const prior = connectOverrides.get(sessionId) ?? {};
+    const merged: ConnectRetryOverride = { ...prior };
+    for (const [k, v] of Object.entries(override)) {
+      if (v !== undefined) (merged as Record<string, unknown>)[k] = v;
+    }
+    connectOverrides.set(sessionId, merged);
+
+    markSessionConnecting(set, sessionId);
+
+    try {
+      await sshDisconnectForReconnect(sessionId);
+      const { username, password, privateKey, passphrase } = await resolveOverrideAuth(connection, merged);
+
+      // Still missing something — re-surface the appropriate prompt and keep the
+      // accumulated overrides for the next step. Persist the username now if the
+      // user asked to save it, so the intent survives into the auth step.
+      const preflightError = preflightConnect(username, password, privateKey);
+      if (preflightError) {
+        if (save && merged.username?.trim()) {
+          await persistConnectAuth(connection, { username: merged.username }).catch(() => {});
+        }
+        markSessionError(set, sessionId, preflightError);
+        return;
+      }
+
+      if (save) {
+        if (ephemeralConnections.has(connection.id)) {
+          // Intentionally not caught (unlike the saved-host path below): a failed
+          // create must surface as a connect error rather than let the session
+          // proceed pointing at the now-stale ephemeral id.
+          const oldId = connection.id;
+          const target = await materializeSavedConnection(connection, merged);
+          set((s) => ({
+            sessions: s.sessions.map((sess) =>
+              sess.id === sessionId
+                ? { ...sess, connectionId: target.id, connectionName: target.name?.trim() || sess.connectionName }
+                : sess,
+            ),
+          }));
+          dropEphemeralConnection(oldId);
+          connection = target;
+        } else {
+          await persistConnectAuth(connection, merged).catch(() => {});
+        }
+      }
+
+      const conn = connection;
+      const opts = await buildSshConnectOptions(conn, sessionId);
+      await withSessionConnectLock(sessionId, () =>
+        sshConnect({
+          sessionId,
+          host: conn.host,
+          port: conn.port,
+          username,
+          password,
+          privateKey,
+          passphrase,
+          connectionId: conn.id,
+          attachOnly: !!(session.persist && session.everConnected),
+          ...opts,
+        }),
+      );
+      connectOverrides.delete(sessionId);
+      // The overrides map is session-scoped and just went away. For an unsaved
+      // quick-connect host nothing else holds this auth, so hand it to the
+      // connection-scoped memory cache: duplicate and reconnect resolve
+      // credentials by connection id and would otherwise dial with none.
+      if (ephemeralConnections.has(conn.id)) {
+        setEphemeralCredentials(conn.id, { username, password, privateKey, passphrase });
+      }
+      set((s) => ({
+        sessions: s.sessions.map((sess) =>
+          sess.id === sessionId ? { ...sess, status: "connected" as const, everConnected: true } : sess,
+        ),
+      }));
+      await applyAliasesToSession(conn.id, sessionId, "ssh", conn.terminal_encoding).catch(() => {});
+      useConnectionStore.getState().setLastUsed(conn.id).catch(() => {});
+      reportConnectionAudit(conn, "connection.started");
+      void runHostCommand(conn, "pre", sessionId, "ssh");
+    } catch (err) {
+      markSessionError(set, sessionId, err);
+    }
+  },
+
+  removeSession: (sessionId) => {
+    cancelBackoff(sessionId);
+    const state = get();
+    const closing = state.sessions.find((s) => s.id === sessionId);
+    const remaining = state.sessions.filter((s) => s.id !== sessionId);
+    // Duplicates share a connectionId: only the last session may drop the ephemeral connection.
+    if (closing && !remaining.some((s) => s.connectionId === closing.connectionId)) {
+      dropEphemeralConnection(closing.connectionId);
+    }
+    connectOverrides.delete(sessionId);
+    set({
+      sessions: remaining,
+      activeSessionId:
+        state.activeSessionId === sessionId
+          ? (remaining[remaining.length - 1]?.id ?? null)
+      : state.activeSessionId,
+    });
+    useLayoutStore.getState().removeSession(sessionId);
+    useTerminalCwdStore.getState().clear(sessionId);
+    usePanelSftpStore.getState().closeSession(sessionId);
+  },
+}));
+
+/**
+ * The transport a session's bytes travel over, for callers holding only an id —
+ * the multiplayer relay's guest-input path. An unknown id resolves to "ssh",
+ * matching the transport default everywhere else.
+ */
+export function getSessionTransportType(sessionId: string): TerminalSession["type"] {
+  return useSessionStore.getState().sessions.find((s) => s.id === sessionId)?.type ?? "ssh";
+}
+
+/** Text as input bytes in the session's terminal encoding; UTF-8 for an unknown id. */
+export function encodeSessionText(sessionId: string, text: string): Uint8Array {
+  return encodeTerminalInput(text, useSessionStore.getState().sessions.find((s) => s.id === sessionId)?.encoding);
+}

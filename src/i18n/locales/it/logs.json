@@ -1,0 +1,147 @@
+{
+  "logs": {
+    "gate": {
+      "noVaultSelected": {
+        "title": "Nessuna cassaforte selezionata",
+        "description": "Seleziona una singola cassaforte per vedere i registri di audit."
+      },
+      "restricted": {
+        "title": "Accesso limitato",
+        "description": "Serve il permesso Visualizza registro di audit per accedere a questa pagina."
+      }
+    },
+    "filters": {
+      "searchPlaceholder": "Filtra registri...",
+      "allActors": "Tutti gli attori",
+      "fromDate": "Da",
+      "toDate": "A",
+      "dateRangeSeparator": "a",
+      "reset": "Reimposta",
+      "actionOptions": {
+        "all": "Tutte le azioni",
+        "memberInvited": "Membro invitato",
+        "memberJoined": "Membro entrato",
+        "memberRemoved": "Membro rimosso",
+        "memberRoleChanged": "Ruolo cambiato",
+        "memberPermissionsChanged": "Permessi cambiati",
+        "connectionCreated": "Host creato",
+        "connectionUpdated": "Host aggiornato",
+        "connectionDeleted": "Host eliminato",
+        "identityCreated": "Identità creata",
+        "identityUpdated": "Identità aggiornata",
+        "identityDeleted": "Identità eliminata",
+        "keyCreated": "Chiave creata",
+        "keyUpdated": "Chiave aggiornata",
+        "keyDeleted": "Chiave eliminata",
+        "snippetCreated": "Snippet creato",
+        "snippetUpdated": "Snippet aggiornato",
+        "snippetDeleted": "Snippet eliminato",
+        "folderCreated": "Cartella creata",
+        "folderUpdated": "Cartella aggiornata",
+        "folderDeleted": "Cartella eliminata",
+        "portForwardCreated": "Inoltro porta creato",
+        "portForwardUpdated": "Inoltro porta aggiornato",
+        "portForwardDeleted": "Inoltro porta eliminato",
+        "vaultRenamed": "Cassaforte rinominata",
+        "vaultKeyRotated": "Chiave ruotata",
+        "roleCreated": "Ruolo creato",
+        "roleUpdated": "Ruolo aggiornato",
+        "roleDeleted": "Ruolo eliminato",
+        "connectionStarted": "Connessione avviata",
+        "connectionEnded": "Connessione terminata",
+        "secretViewed": "Segreto rivelato",
+        "sessionStarted": "Sessione avviata",
+        "sessionEnded": "Sessione terminata",
+        "sessionJoined": "Sessione a cui si è partecipato"
+      }
+    },
+    "timeRange": {
+      "lastDay": "Ultime 24 ore",
+      "lastWeek": "Ultima settimana",
+      "lastMonth": "Ultimi 30 giorni",
+      "all": "Tutto il periodo",
+      "custom": "Intervallo personalizzato"
+    },
+    "layout": {
+      "timeline": "Sequenza temporale",
+      "horizontal": "Visuale",
+      "list": "Elenco"
+    },
+    "export": {
+      "button": "Esporta",
+      "failed": "Esportazione non riuscita"
+    },
+    "badges": {
+      "client": "client",
+      "clientTooltip": "Riportato dall'app client — non autoritativo"
+    },
+    "eventLabels": {
+      "memberInvited": "ha invitato {{name}}",
+      "memberJoined": "è entrato nel team come {{role}}",
+      "memberRemoved": "ha rimosso {{name}}",
+      "memberRoleChanged": "ha cambiato il ruolo di {{name}}",
+      "memberPermissionsChanged": "ha cambiato i permessi di {{name}}",
+      "vaultCreated": "ha creato la cassaforte \"{{name}}\"",
+      "vaultDeleted": "ha eliminato la cassaforte \"{{name}}\"",
+      "vaultRenamed": "ha rinominato la cassaforte in \"{{name}}\"",
+      "vaultKeyRotated": "ha ruotato la chiave della cassaforte \"{{name}}\"",
+      "roleCreated": "ha creato il ruolo \"{{name}}\"",
+      "roleUpdated": "ha aggiornato il ruolo \"{{name}}\"",
+      "roleDeleted": "ha eliminato il ruolo \"{{name}}\"",
+      "permissionGranted": "ha concesso il permesso su {{name}}",
+      "permissionRevoked": "ha revocato il permesso su {{name}}",
+      "connectionCreated": "ha creato l'host \"{{name}}\"",
+      "connectionUpdated": "ha aggiornato l'host \"{{name}}\"",
+      "connectionDeleted": "ha eliminato l'host \"{{name}}\"",
+      "connectionStarted": "si è connesso a {{name}}",
+      "connectionEnded": "si è disconnesso da {{name}}",
+      "identityCreated": "ha creato l'identità \"{{name}}\"",
+      "identityUpdated": "ha aggiornato l'identità \"{{name}}\"",
+      "identityDeleted": "ha eliminato l'identità \"{{name}}\"",
+      "keyCreated": "ha creato la chiave \"{{name}}\"",
+      "keyUpdated": "ha aggiornato la chiave \"{{name}}\"",
+      "keyDeleted": "ha eliminato la chiave \"{{name}}\"",
+      "snippetCreated": "ha creato lo snippet \"{{name}}\"",
+      "snippetUpdated": "ha aggiornato lo snippet \"{{name}}\"",
+      "snippetDeleted": "ha eliminato lo snippet \"{{name}}\"",
+      "folderCreated": "ha creato la cartella \"{{name}}\"",
+      "folderUpdated": "ha aggiornato la cartella \"{{name}}\"",
+      "folderDeleted": "ha eliminato la cartella \"{{name}}\"",
+      "portForwardCreated": "ha creato l'inoltro porta \"{{name}}\"",
+      "portForwardUpdated": "ha aggiornato l'inoltro porta \"{{name}}\"",
+      "portForwardDeleted": "ha eliminato l'inoltro porta \"{{name}}\"",
+      "secretViewed": "ha rivelato il segreto \"{{name}}\"",
+      "sessionStarted": "ha avviato una sessione di terminale",
+      "sessionEnded": "ha terminato una sessione di terminale",
+      "sessionJoined": "ha partecipato a una sessione di terminale",
+      "sessionLeft": "ha lasciato una sessione di terminale",
+      "fallbackUser": "un utente",
+      "fallbackMember": "un membro",
+      "fallbackRole": "membro",
+      "fallbackResource": "una risorsa",
+      "fallbackHost": "un host"
+    },
+    "timeline": {
+      "today": "Oggi",
+      "yesterday": "Ieri",
+      "weekOf": "Settimana {{date}}"
+    },
+    "list": {
+      "columns": {
+        "actor": "Attore",
+        "action": "Azione",
+        "target": "Destinazione",
+        "time": "Ora"
+      }
+    },
+    "pagination": {
+      "prev": "Prec",
+      "next": "Succ",
+      "pageOf": "Pagina {{page}} / {{totalPages}}"
+    },
+    "emptyState": "Nessun evento corrisponde ai tuoi filtri.",
+    "error": {
+      "retry": "Riprova"
+    }
+  }
+}

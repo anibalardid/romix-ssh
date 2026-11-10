@@ -1,0 +1,392 @@
+import type { KeepalivePreset } from "@/utils/keepalive";
+import type { VaultErrorCode } from "@/services/vaultErrors";
+
+export type AuthType = "password" | "key";
+
+export interface Folder {
+  id: string;
+  name: string;
+  created_at: string;
+  parent_folder_id?: string;
+  object_type: string;
+  vault_id: string;
+  // Snippet folders only; the backend Folder struct has no color/icon.
+  color?: string;
+  icon?: string;
+  pinned?: boolean;
+  updated_at: string;
+  deleted_at?: string;
+  clocks: Record<string, string>;
+}
+
+export interface FolderFormData {
+  name: string;
+  parent_folder_id?: string;
+  object_type: string;
+  vault_id?: string;
+  // Snippet folders only; the backend Folder struct has no color/icon.
+  color?: string;
+  icon?: string;
+  pinned?: boolean;
+}
+
+export interface SshKey {
+  id: string;
+  name?: string;
+  key_type?: string;
+  tags: string[];
+  created_at: string;
+  folder_id?: string;
+  vault_id: string;
+  pinned?: boolean;
+  updated_at: string;
+  deleted_at?: string;
+  clocks: Record<string, string>;
+}
+
+export interface SshKeyFormData {
+  name?: string;
+  key_type?: string;
+  tags: string[];
+  folder_id?: string;
+  vault_id?: string;
+  pinned?: boolean;
+}
+
+export interface Identity {
+  id: string;
+  name?: string;
+  username: string;
+  key_id?: string;
+  tags: string[];
+  created_at: string;
+  folder_id?: string;
+  vault_id: string;
+  pinned?: boolean;
+  updated_at: string;
+  deleted_at?: string;
+  clocks: Record<string, string>;
+}
+
+export interface IdentityFormData {
+  name?: string;
+  username: string;
+  key_id?: string;
+  tags: string[];
+  folder_id?: string;
+  vault_id?: string;
+  pinned?: boolean;
+}
+
+export interface JumpHost {
+  id: string;
+  // Live reference to a managed connection. Host/port/username/credentials are
+  // resolved dynamically from this connection at use time — see resolveJumpHosts.
+  connection_id: string;
+  // Snapshot fields, kept only as a fallback when the referenced connection is
+  // missing (deleted) or for jump hosts imported from external formats (e.g.
+  // Termius) that have no managed connection. Not written for managed references.
+  host?: string;
+  port?: number;
+  username?: string;
+  identity_id?: string;
+}
+
+export interface EnvVar {
+  id: string;
+  key: string;
+  value: string;
+}
+
+export type CustomProxyMode = "socks5" | "http" | "https";
+export type ProxyMode = "direct" | "system" | CustomProxyMode;
+
+export interface ProxyOverride {
+  mode: ProxyMode;
+  host?: string;
+  port?: number;
+  username?: string;
+}
+
+export type ConnectionType = "ssh" | "serial" | "ftp" | "webdav";
+
+export interface Connection {
+  id: string;
+  name?: string;
+  host: string;
+  port: number;
+  username: string;
+  auth_type: AuthType;
+  tags: string[];
+  created_at: string;
+  last_used_at: string | null;
+  distro?: string;
+  icon?: string;
+  identity_id?: string;
+  key_id?: string;
+  folder_id?: string;
+  vault_id: string;
+  jump_hosts?: JumpHost[];
+  env_vars?: EnvVar[];
+  agent_forwarding?: boolean;
+  legacy_algorithms?: boolean;
+  pre_command?: string;
+  post_command?: string;
+  pre_snippet_id?: string;
+  post_snippet_id?: string;
+  ask_vars_each_time?: boolean;
+  terminal_encoding?: string;
+  pinned?: boolean;
+  ping_disabled?: boolean;
+  shell_integration?: boolean;
+  keepalive_preset?: KeepalivePreset;
+  persist_session?: boolean;
+  proxy?: ProxyOverride;
+  connection_type?: ConnectionType;
+  ftp_secure?: boolean;
+  webdav_url?: string;
+  notes?: string;
+  serial_port?: string;
+  serial_baud?: number;
+  serial_data_bits?: number;
+  serial_parity?: string;
+  serial_stop_bits?: number;
+  serial_flow_control?: string;
+  serial_auto_reconnect?: boolean;
+  updated_at: string;
+  deleted_at?: string;
+  clocks: Record<string, string>;
+}
+
+export interface ConnectionFormData {
+  name?: string;
+  host?: string;
+  port?: number;
+  username?: string;
+  auth_type?: AuthType;
+  tags: string[];
+  identity_id?: string;
+  key_id?: string;
+  folder_id?: string;
+  vault_id?: string;
+  jump_hosts?: JumpHost[];
+  env_vars?: EnvVar[];
+  agent_forwarding?: boolean;
+  legacy_algorithms?: boolean;
+  pre_command?: string;
+  post_command?: string;
+  pre_snippet_id?: string;
+  post_snippet_id?: string;
+  ask_vars_each_time?: boolean;
+  terminal_encoding?: string;
+  distro?: string;
+  icon?: string;
+  pinned?: boolean;
+  ping_disabled?: boolean;
+  shell_integration?: boolean;
+  keepalive_preset?: KeepalivePreset;
+  persist_session?: boolean;
+  proxy?: ProxyOverride;
+  connection_type?: ConnectionType;
+  ftp_secure?: boolean;
+  webdav_url?: string;
+  notes?: string;
+  serial_port?: string;
+  serial_baud?: number;
+  serial_data_bits?: number;
+  serial_parity?: string;
+  serial_stop_bits?: number;
+  serial_flow_control?: string;
+  serial_auto_reconnect?: boolean;
+}
+
+export interface KnownHost {
+  id: string;
+  host: string;
+  port: number;
+  fingerprint: string;
+  name?: string;
+  vault_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string;
+  clocks: Record<string, string>;
+}
+
+export interface SerialConnectParams {
+  sessionId: string;
+  port: string;
+  baud: number;
+  dataBits?: number;
+  parity?: string;
+  stopBits?: number;
+  flowControl?: string;
+}
+
+export type SerialLine = "dtr" | "rts";
+
+export type SerialLines = Record<SerialLine, boolean>;
+
+export interface TerminalSession {
+  id: string;
+  connectionId: string;
+  connectionName: string;
+  /** User-given tab name. Unset falls back to connectionName (see sessionLabel). */
+  title?: string;
+  status: "connecting" | "connected" | "disconnected" | "error";
+  /** SSH only: persistence (remote tmux/screen) was active at connect time. */
+  persist?: boolean;
+  /** The multiplexer session exists on the host (a connect succeeded, or the
+   * session came from restore/join). Reconnects then attach-only — they must
+   * never recreate a dead session; only a fresh initial connect creates. */
+  everConnected?: boolean;
+  type: "ssh" | "local" | "multiplayer" | "serial";
+  errorMessage?: string;
+  /** Set when the failure was the vault itself, so the overlay can offer to unlock
+   * rather than ask for credentials. The message is translated and cannot be matched. */
+  errorCode?: VaultErrorCode;
+  /** Why the auto-reconnect loop is holding off: no network, or past its fast retries. */
+  reconnectWait?: "offline" | "slow";
+  encoding?: string;
+  localShell?: string;
+  serialConfig?: SerialConnectParams;
+  /** Serial only: DTR/RTS as last set on the currently open port. */
+  serialLines?: SerialLines;
+  /** Serial only, ephemeral sessions: the auto-reconnect preference has no
+   * connection to live on, so it is held here for the session's lifetime. */
+  autoReconnect?: boolean;
+  /** Serial only: port typed at quick-connect time, prefilled into the config overlay. */
+  initialSerialPort?: string;
+  containerExec?:
+    | { kind: "docker"; containerId: string; parentSessionId: string }
+    | { kind: "lxc"; vmid: number; parentSessionId: string };
+}
+
+/** A vault option for context menu move/copy actions. id is the stored team ID or "personal". */
+export interface VaultOption {
+  id: string;
+  name: string;
+}
+
+export type TransferEndpoint = "local" | "remote";
+export type TransferMode = "copy" | "move";
+export type TransferConflict = "overwrite" | "skip" | "fail";
+
+export type SnippetStep =
+  | { kind: "script"; content: string }
+  | {
+      kind: "transfer";
+      from: TransferEndpoint;
+      to: TransferEndpoint;
+      from_path: string;
+      to_path: string;
+      is_dir: boolean;
+      mode: TransferMode;
+      on_conflict: TransferConflict;
+    }
+  | { kind: "snippet"; snippet_id: string };
+
+export interface Snippet {
+  id: string;
+  name: string;
+  steps: SnippetStep[];
+  description?: string;
+  tags: string[];
+  folder_id?: string;
+  favorite: boolean;
+  only_for_connection_tags: string[];
+  only_for_distros: string[];
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string;
+  vault_id: string;
+  clocks: Record<string, string>;
+}
+
+export interface SnippetFormData {
+  name: string;
+  steps: SnippetStep[];
+  description?: string;
+  tags: string[];
+  folder_id?: string;
+  favorite: boolean;
+  only_for_connection_tags: string[];
+  only_for_distros: string[];
+  vault_id?: string;
+}
+
+/** A reusable shell alias definition, stored as a name and command separately
+ * so the UI can display `ll=ls -lah` while sending valid shell syntax. */
+export interface Alias {
+  id: string;
+  name: string;
+  command: string;
+  connection_ids: string[];
+  vault_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AliasFormData {
+  name: string;
+  command: string;
+  connection_ids: string[];
+  vault_id?: string;
+}
+
+export type TunnelType = "local" | "remote" | "dynamic";
+
+export interface PortForwardingRule {
+  id: string;
+  name: string;
+  local_port: number;
+  remote_port: number;
+  remote_host: string;
+  tunnel_type: TunnelType;
+  bind_host: string;
+  target_host: string;
+  description?: string;
+  connection_ids: string[];
+  folder_id?: string;
+  vault_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string;
+  clocks: Record<string, string>;
+}
+
+export interface PortForwardingRuleFormData {
+  name: string;
+  local_port: number;
+  remote_port: number;
+  remote_host: string;
+  tunnel_type: TunnelType;
+  bind_host: string;
+  target_host: string;
+  description?: string;
+  connection_ids: string[];
+  folder_id?: string;
+  vault_id?: string;
+}
+
+export type TunnelOrigin =
+  | { type: "auto" }
+  | { type: "ad_hoc" }
+  | { type: "rule"; rule_id: string; rule_name: string };
+
+export type TunnelState = "active" | { error: string };
+
+export interface ActiveTunnel {
+  id: string;
+  tunnel_type: TunnelType;
+  local_port: number;
+  remote_port: number;
+  remote_host: string;
+  bind_host?: string;
+  target_host?: string;
+  origin: TunnelOrigin;
+  state: TunnelState;
+  bytes_transferred: number;
+  /** null/undefined = unknown, not "nothing listening". */
+  remote_listening?: boolean | null;
+}

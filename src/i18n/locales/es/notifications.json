@@ -1,0 +1,88 @@
+{
+  "notifications": {
+    "bell": {
+      "title": "Notificaciones",
+      "clearHistory": "Borrar historial",
+      "noNotifications": "No hay notificaciones",
+      "relativeTime": {
+        "justNow": "ahora",
+        "minutesAgo": "hace {{count}} min",
+        "hoursAgo": "hace {{count}} h",
+        "daysAgo": "hace {{count}} d"
+      }
+    },
+    "emailVerification": {
+      "banner": {
+        "message": "Verifica tu correo para desbloquear las funciones en la nube. Enviamos un enlace a {{email}}.",
+        "yourEmail": "tu correo",
+        "resend": "Reenviar correo",
+        "resending": "Enviando...",
+        "verified": "Ya lo verifiqué",
+        "checking": "Comprobando...",
+        "dismissAriaLabel": "Cerrar el aviso de verificación de correo"
+      },
+      "modal": {
+        "title": "Primero verifica tu correo",
+        "body": "Las mejoras en la nube necesitan un correo verificado. Revisa tu bandeja de entrada o envía un enlace nuevo.",
+        "resend": "Reenviar correo",
+        "resending": "Enviando..."
+      },
+      "toast": {
+        "sent": "Se envió el correo de verificación.",
+        "sendFailed": "No se pudo reenviar el correo de verificación.",
+        "refreshFailed": "No se pudo actualizar la sesión.",
+        "verified": "Correo verificado.",
+        "verifiedPending": "Todavía no está verificado. Abre el enlace del correo e inténtalo de nuevo.",
+        "verifiedOther": "Correo verificado para {{email}}.",
+        "verifiedSwitch": "Cambiar",
+        "verifiedUnknown": "Correo verificado. Inicia sesión para continuar."
+      }
+    },
+    "progressToast": {
+      "timedOut": "La operación agotó el tiempo de espera"
+    },
+    "seededPluginsFailed": {
+      "message": "No se pudieron cargar las funciones integradas, así que la app sigue sin ellas. Esto es un error: repórtalo.",
+      "action": "Diagnóstico"
+    },
+    "inbox": {
+      "someone": "Alguien",
+      "invite": {
+        "message": "{{inviter}} te invitó a {{team}}",
+        "accept": "Aceptar",
+        "decline": "Rechazar"
+      },
+      "session": {
+        "message": "Un compañero compartió {{name}}",
+        "join": "Unirse",
+        "joined": "Te uniste"
+      },
+      "sessionInvite": {
+        "message": "{{inviter}} te invitó a {{name}}"
+      },
+      "sessionKnock": {
+        "message": "{{inviter}} quiere compartir una terminal",
+        "join": "Unirse",
+        "decline": "Rechazar",
+        "blockPermanently": "Bloquear de forma permanente"
+      },
+      "control": {
+        "request": "{{requester}} pide el control",
+        "grant": "Conceder",
+        "deny": "Denegar",
+        "granted": "Tienes el control"
+      },
+      "awaitingKey": {
+        "message": "Esperando a que un propietario de {{team}} conceda acceso a la bóveda"
+      },
+      "membershipEnded": {
+        "message": "Te sacaron de {{team}}. Sus hosts, claves y fragmentos ya no están en este dispositivo, y conviene rotar las credenciales que usaste ahí.",
+        "review": "Revisar credenciales"
+      },
+      "secretsNotWiped": {
+        "message": "Algunas credenciales de {{team}} no se pudieron quitar de este dispositivo. Siguen legibles aquí hasta que el borrado funcione.",
+        "retry": "Quitarlas ahora"
+      }
+    }
+  }
+}

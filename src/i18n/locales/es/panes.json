@@ -1,0 +1,54 @@
+{
+  "panes": {
+    "badge": {
+      "ssh": "SSH",
+      "serial": "SERIE",
+      "multiplayer": "MPX",
+      "local": "LOCAL"
+    },
+    "header": {
+      "copied": "¡Copiado!",
+      "loading": "cargando…",
+      "localSystem": "Sistema local",
+      "excludedFromBroadcast": "Excluido de la difusión",
+      "mcpBadge": "MCP",
+      "mcpTooltip": "Abierto por {{client}}",
+      "mcpTooltipUnknown": "Abierto por un cliente MCP",
+      "mcpTooltipDisconnected": "Abierto por {{client}} (desconectado)",
+      "disableBroadcast": "Desactivar difusión",
+      "broadcastInput": "Difundir la entrada",
+      "detachPane": "Desacoplar panel",
+      "restorePane": "Restaurar panel",
+      "maximizePane": "Maximizar panel",
+      "closePane": "Cerrar panel",
+      "latencyTooltip": "{{ms}} ms — clic para copiar",
+      "reconnect": "Reconectar",
+      "rename": "Renombrar…",
+      "duplicate": "Duplicar",
+      "duplicateSplit": "Duplicar en un panel dividido",
+      "duplicateSplitVertical": "Duplicar en división vertical",
+      "duplicateSplitHorizontal": "Duplicar en división horizontal",
+      "split": "Dividir",
+      "splitLeft": "Dividir a la izquierda",
+      "splitRight": "Dividir a la derecha",
+      "splitTop": "Dividir arriba",
+      "splitBottom": "Dividir abajo",
+      "noSessionToSplit": "Abre otra sesión o arrastra una pestaña existente a un panel para dividirlo.",
+      "sparkline": {
+        "min": "mín. {{ms}} ms",
+        "avg": "prom. {{ms}} ms",
+        "max": "máx. {{ms}} ms"
+      }
+    },
+    "terminal": {
+      "emptyTitle": "El espacio dividido está vacío",
+      "emptyHint": "Arrastra una pestaña de sesión aquí para empezar a dividir paneles.",
+      "serialSubtitle": "{{port}} · {{baud}} baudios"
+    },
+    "dragToast": {
+      "alreadyVisible": "Esa sesión ya está visible en el espacio dividido.",
+      "invalidDropTarget": "Suelta sobre la terminal activa o un panel dividido para crear una división.",
+      "cannotDuplicate": "Esta sesión no se puede duplicar."
+    }
+  }
+}

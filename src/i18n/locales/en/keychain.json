@@ -1,0 +1,160 @@
+{
+  "keychain": {
+    "common": {
+      "general": "General",
+      "label": "Label",
+      "tags": "Tags",
+      "folder": "Folder",
+      "optional": "(optional)",
+      "username": "Username",
+      "password": "Password",
+      "privateKey": "Private Key",
+      "publicKey": "Public Key",
+      "passphrase": "Passphrase",
+      "addToHost": "Add to host",
+      "disableCloudSync": "Disable cloud sync",
+      "enableCloudSync": "Enable cloud sync",
+      "cloudSyncDisabledTitle": "Cloud sync disabled"
+    },
+    "toolbar": {
+      "filterPlaceholder": "Filter...",
+      "newKey": "New Key",
+      "newKeyOptionsAriaLabel": "New key options",
+      "generateKeyPair": "Generate Key Pair",
+      "newIdentity": "New Identity",
+      "newFolder": "New Folder"
+    },
+    "page": {
+      "all": "All",
+      "folders": "Folders",
+      "new": "New",
+      "pinned": "Pinned",
+      "ejectMoveTo": "Move to {{name}}",
+      "ejectRemoveFromFolder": "Remove from folder",
+      "bulk": {
+        "moveItemsTo_one": "Move {{count}} item to",
+        "moveItemsTo_other": "Move {{count}} items to",
+        "copyItemsTo_one": "Copy {{count}} item to",
+        "copyItemsTo_other": "Copy {{count}} items to",
+        "enableCloudSync": "Enable cloud sync ({{count}})",
+        "disableCloudSync": "Disable cloud sync ({{count}})",
+        "exportPublicKeys_one": "Export {{count}} public key",
+        "exportPublicKeys_other": "Export {{count}} public keys",
+        "deleteItems_one": "Delete {{count}} item",
+        "deleteItems_other": "Delete {{count}} items"
+      },
+      "confirmDeleteFolder": {
+        "title": "Delete folder",
+        "message_one": "This will delete the folder, its subfolders, and the {{count}} item inside. This cannot be undone.",
+        "message_other": "This will delete the folder, its subfolders, and the {{count}} items inside. This cannot be undone.",
+        "messageEmpty": "This will delete the folder and everything inside it. This cannot be undone."
+      },
+      "confirmDelete": {
+        "title_one": "Delete {{count}} item",
+        "title_other": "Delete {{count}} items",
+        "message_one": "Are you sure you want to delete {{count}} item? This cannot be undone.",
+        "message_other": "Are you sure you want to delete {{count}} items? This cannot be undone.",
+        "folderCascade_one": "{{count}} item filed in the selected folders will be deleted too.",
+        "folderCascade_other": "{{count}} items filed in the selected folders will be deleted too."
+      },
+      "vaultCascade": {
+        "moveDescription": "Moving \"{{folderName}}\" will also move the following items to {{targetVaultName}}:",
+        "copyDescription": "Copying \"{{folderName}}\" will also copy the following items to {{targetVaultName}}:"
+      }
+    },
+    "cards": {
+      "addedOn": "added {{date}}",
+      "passwordBadge": "Password",
+      "sshKeysLabel": "SSH Keys",
+      "identitiesLabel": "Identities",
+      "keySection": {
+        "emptyTitle": "No SSH keys yet",
+        "emptyDescription": "Store reusable SSH key pairs",
+        "addButton": "Add Key"
+      },
+      "identitySection": {
+        "emptyTitle": "No identities yet",
+        "emptyDescription": "Combine a username with credentials for reuse across hosts",
+        "addButton": "Add Identity"
+      },
+      "pin": {
+        "unpinForMe": "Unpin for me",
+        "showInMyView": "Show in my view",
+        "hideForMe": "Hide for me",
+        "pinForMe": "Pin for me",
+        "unpin": "Unpin",
+        "pin": "Pin",
+        "unpinForTeam": "Unpin for team",
+        "pinForTeam": "Pin for team"
+      }
+    },
+    "keyForm": {
+      "titleEdit": "Edit Key",
+      "modeImport": "Import",
+      "modeGenerate": "Generate",
+      "sectionKeyMaterial": "Key Material",
+      "sectionImportFromFile": "Import from File",
+      "sectionKeyExport": "Key Export",
+      "unknownType": "Unknown type",
+      "invalidKey": "Invalid key",
+      "invalidPublicKey": "Not an SSH public key — expected \"ssh-ed25519 AAAA… comment\" on one line. It will not save, and cannot be added to a host.",
+      "keyPassphrasePlaceholder": "Key passphrase"
+    },
+    "detectedKeys": {
+      "sectionLabel": "Detected in ~/.ssh"
+    },
+    "identityForm": {
+      "titleEdit": "Edit Identity",
+      "sectionCredentials": "Credentials",
+      "sectionNewKeyMaterial": "New Key Material",
+      "sectionLinkedTo": "Linked to",
+      "sshKeyLabel": "SSH Key",
+      "noKey": "No key",
+      "newKeyInline": "New key (inline)...",
+      "unnamedKey": "Unnamed Key",
+      "namePlaceholder": "My Identity (optional)",
+      "keyLabel": "Key Label",
+      "keyLabelPlaceholder": "My SSH Key (optional)",
+      "editHostTitle": "Edit host",
+      "unlinkTitle": "Unlink — copy credentials inline to host"
+    },
+    "exportPanel": {
+      "exportSectionLabel": "Export",
+      "destinationHost": "Destination host",
+      "selectHostPlaceholder": "Select a host…",
+      "location": "Location",
+      "filename": "Filename",
+      "unixOnlyNotice": "Key export currently supports only UNIX systems. Use Advanced section to customize the export script.",
+      "missingPublicKeyNotice": "This key has no public half to send. Open it in the Keychain and paste its .pub line — or add its passphrase, so the public half can be derived from the private one.",
+      "advanced": "Advanced",
+      "exportScriptLabel": "Export script",
+      "successMessage": "Key exported successfully",
+      "exportingLabel": "Exporting…",
+      "publicKeyNotFoundError": "Public key not found",
+      "multilinePublicKeyError": "Public key is not valid — it must be a single line",
+      "invalidPublicKeyError": "Public key is not valid — it must be an SSH public key in \"type base64 [comment]\" form",
+      "invalidLocationError": "Location must be a path under the remote home, with no \"..\" segment",
+      "invalidFilenameError": "Filename must not contain a path separator",
+      "remoteCommandFailedError": "Remote command failed: {{detail}}",
+      "remoteCommandFailedUnknownError": "Remote command failed (exit code {{code}})"
+    },
+    "dropZone": {
+      "loaded": "Key file loaded",
+      "error": "Could not read file",
+      "dropToLoad": "Drop to load key file",
+      "dropHere": "Drop a key file here",
+      "hint": ".pem, .key, .pub or any SSH key file"
+    },
+    "genFields": {
+      "sectionKeyType": "Key Type",
+      "ellipticCurve": "Elliptic curve",
+      "keySizeBits": "Key size (bits)",
+      "passphrasePlaceholder": "Optional passphrase",
+      "savePassphrase": "Save passphrase",
+      "cipher": "Cipher",
+      "rounds": "Rounds",
+      "roundsTooltip": "Number of bcrypt-pbkdf iterations used to derive the encryption key from your passphrase. Higher values slow down brute-force attacks at the cost of slightly slower key loading. OpenSSH default is 16; 100 is a good balance.",
+      "generating": "Generating…"
+    }
+  }
+}

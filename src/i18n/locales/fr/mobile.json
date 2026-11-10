@@ -1,0 +1,261 @@
+{
+  "mobile": {
+    "tabBar": {
+      "terminal": "Terminal",
+      "sftp": "SFTP",
+      "more": "Plus"
+    },
+    "filterBar": {
+      "placeholder": "Filtrer…"
+    },
+    "header": {
+      "syncTooltip": "Synchro : {{status}}",
+      "syncStatus": {
+        "idle": "Inactif",
+        "syncing": "Synchronisation",
+        "success": "Synchronisé",
+        "error": "Erreur",
+        "offline": "Hors ligne"
+      }
+    },
+    "remoteSessions": {
+      "title": "En direct sur d'autres appareils",
+      "relativeTime": {
+        "justNow": "à l'instant",
+        "minutesAgo": "il y a {{count}} min",
+        "hoursAgo": "il y a {{count}} h",
+        "daysAgo": "il y a {{count}} j"
+      }
+    },
+    "snippets": {
+      "searchPlaceholder": "Rechercher des snippets",
+      "noMatches": "Aucun résultat",
+      "empty": "Aucun snippet pour l'instant",
+      "insertAriaLabel": "Insérer",
+      "executeAriaLabel": "Exécuter",
+      "moreAriaLabel": "Plus",
+      "newFolderTitle": "Nouveau dossier"
+    },
+    "terminalGestures": {
+      "selectAll": "Tout",
+      "paste": "Coller"
+    },
+    "terminalTopBar": {
+      "exitAriaLabel": "Quitter le terminal",
+      "newSessionAriaLabel": "Nouvelle session",
+      "panelsAriaLabel": "Panneaux"
+    },
+    "panelItems": {
+      "sftp": "SFTP",
+      "docker": "Docker",
+      "metrics": "Métriques",
+      "processes": "Processus",
+      "proxmox": "Proxmox"
+    },
+    "morePages": {
+      "keychain": "Trousseau",
+      "portForwarding": "Redirection de ports",
+      "knownHosts": "Hôtes connus",
+      "members": "Membres",
+      "logs": "Journaux"
+    },
+    "account": {
+      "title": "Compte",
+      "email": "E-mail",
+      "notSignedIn": "Non connecté",
+      "plan": "Forfait",
+      "cloudSync": "Synchronisation cloud",
+      "off": "Désactivée",
+      "proTrial": "Essai Pro — {{days}} j restants",
+      "tier": {
+        "free": "Gratuit",
+        "pro": "Pro",
+        "teams": "Teams",
+        "business": "Business"
+      },
+      "cancelsOn": "Résiliation le {{date}}. Vous conservez l'accès jusqu'à cette date.",
+      "periodEnd": "la fin de la période",
+      "renewsOn": "Renouvellement le {{date}}.",
+      "subscriptionActive": "Votre abonnement est actif.",
+      "seats": "Sièges",
+      "seatsUsed": "{{used}} / {{total}} utilisés",
+      "upgradeToPro": "Passer à Pro",
+      "upgradeToTeams": "Essayer Teams gratuitement {{days}} jours",
+      "teamsTrialNote": "Carte bancaire requise · aucun prélèvement pendant l'essai",
+      "manageBilling": "Gérer la facturation",
+      "viewAllPlans": "Voir tous les forfaits",
+      "signInToSync": "Se connecter pour synchroniser",
+      "signOutConfirm": "Se déconnecter ? Votre coffre chiffré est supprimé de cet appareil et resynchronisé lors de votre prochaine connexion.",
+      "signOut": "Se déconnecter"
+    },
+    "more": {
+      "settings": "Paramètres",
+      "planLabel": "Forfait {{tier}}"
+    },
+    "host": {
+      "newTitle": "Nouvel hôte",
+      "editTitle": "Modifier l'hôte"
+    },
+    "hostsScreen": {
+      "searchPlaceholder": "Rechercher des hôtes",
+      "clearSearchAriaLabel": "Effacer la recherche",
+      "emptyNoHosts": "Aucun hôte pour l'instant — appuyez sur + pour en ajouter un"
+    },
+    "keychainScreen": {
+      "filterPlaceholder": "Filtrer le trousseau…",
+      "sshKeysHeader": "CLÉS SSH",
+      "identitiesHeader": "IDENTITÉS",
+      "addedOn": "ajouté le {{date}}",
+      "noSearchMatches": "Aucun résultat pour votre recherche",
+      "empty": "Le trousseau est vide"
+    },
+    "knownHostsScreen": {
+      "filterPlaceholder": "Filtrer les hôtes…",
+      "noSearchMatches": "Aucun hôte connu ne correspond à votre recherche",
+      "empty": "Aucun hôte connu pour l'instant — ils apparaissent lorsque vous vous connectez à un serveur."
+    },
+    "logsScreen": {
+      "filterPlaceholder": "Filtrer les journaux…",
+      "retry": "Réessayer",
+      "prev": "Préc.",
+      "next": "Suivant",
+      "pageIndicator": "Page {{page}} / {{total}}"
+    },
+    "portForwardingScreen": {
+      "filterPlaceholder": "Filtrer les règles…",
+      "summary": "{{total}} au total · {{active}} active(s)",
+      "noSearchMatches": "Aucune règle ne correspond à votre recherche",
+      "empty": "Aucune règle de redirection de ports pour l'instant",
+      "newRuleLabel": "Nouvelle règle"
+    },
+    "snippetEdit": {
+      "editTitle": "Modifier le snippet",
+      "newTitle": "Nouveau snippet",
+      "namePlaceholder": "Nom du snippet",
+      "contentPlaceholder": "echo hello",
+      "delete": "Supprimer le snippet"
+    },
+    "snippetsScreen": {
+      "newSnippetLabel": "Nouveau snippet"
+    },
+    "terminalScreen": {
+      "noActiveSessions": "Aucune session active",
+      "pickHost": "Choisir un hôte"
+    },
+    "sftp": {
+      "transferFailed": "Échec du transfert",
+      "chooseHost": "Choisir un hôte",
+      "hidden": "Masqués",
+      "visible": "Visibles",
+      "connecting": "Connexion…",
+      "reconnecting": "Reconnexion…",
+      "reconnectNow": "Reconnecter maintenant",
+      "permissionDenied": "Permission refusée",
+      "goUp": "Remonter",
+      "emptyFolder": "Dossier vide",
+      "selectedCount": "{{count}} sélectionné(s)",
+      "downloadSelectedAriaLabel": "Télécharger la sélection",
+      "deleteSelectedAriaLabel": "Supprimer la sélection",
+      "clearSelectionAriaLabel": "Effacer la sélection",
+      "copyToOtherPane": "Copier vers l'autre volet",
+      "download": "Télécharger",
+      "details": "Détails",
+      "copyPath": "Copier le chemin",
+      "renameTitle": "Renommer {{name}}",
+      "deleteConfirmTitle": "Supprimer {{name}} ?",
+      "detail": {
+        "path": "Chemin",
+        "type": "Type",
+        "size": "Taille",
+        "permissions": "Permissions",
+        "modified": "Modifié"
+      },
+      "typeSymlink": "Lien symbolique",
+      "typeFile": "Fichier",
+      "batchDeleteTitle_one": "Supprimer {{count}} élément ?",
+      "batchDeleteTitle_other": "Supprimer {{count}} éléments ?",
+      "newFileOption": "Nouveau fichier",
+      "folderNamePlaceholder": "Nom du dossier",
+      "fileNamePlaceholder": "Nom du fichier"
+    },
+    "folders": {
+      "home": "Accueil"
+    },
+    "sheets": {
+      "shared": {
+        "moveToVault": "Déplacer vers le coffre",
+        "copyToVault": "Copier vers le coffre",
+        "moveToFolder": "Déplacer vers le dossier",
+        "back": "Retour",
+        "duplicate": "Dupliquer",
+        "pin": "Épingler",
+        "unpin": "Désépingler",
+        "confirmDeleteBody": "Supprimer définitivement {{name}} ? Cette action est irréversible."
+      },
+      "folderActions": {
+        "renameTitle": "Renommer le dossier",
+        "deleteTitle": "Supprimer le dossier ?",
+        "deleteBody": "Supprimer {{name}} et tout son contenu ? Cette action est irréversible."
+      },
+      "hostActions": {
+        "deleteTitle": "Supprimer l'hôte ?",
+        "openFiles": "Ouvrir les fichiers",
+        "copyAddress": "Copier l'adresse",
+        "copiedAddress": "Adresse copiée : {{host}}",
+        "enableCloudSync": "Activer la synchronisation cloud",
+        "disableCloudSync": "Désactiver la synchronisation cloud",
+        "enableReachabilityCheck": "Activer la vérification d'accessibilité",
+        "disableReachabilityCheck": "Désactiver la vérification d'accessibilité"
+      },
+      "keychainActions": {
+        "unnamedKey": "Clé sans nom",
+        "deleteKeyTitle": "Supprimer la clé ?",
+        "deleteIdentityTitle": "Supprimer l'identité ?",
+        "copyPublicKey": "Copier la clé publique",
+        "copiedPublicKey": "Clé publique copiée",
+        "noPublicKeyStored": "Aucune clé publique enregistrée",
+        "copyUsername": "Copier le nom d'utilisateur",
+        "copiedUsername": "Nom d'utilisateur copié"
+      },
+      "knownHostActions": {
+        "deleteTitle": "Supprimer l'hôte connu ?",
+        "deleteBody": "Ceci supprime l'empreinte de confiance. La prochaine connexion à cet hôte sera traitée comme nouvelle.",
+        "copyFingerprint": "Copier l'empreinte",
+        "copiedFingerprint": "Empreinte copiée"
+      },
+      "logsExport": {
+        "title": "Exporter les journaux",
+        "exportCsv": "Exporter en CSV",
+        "exportJson": "Exporter en JSON"
+      },
+      "snippetActions": {
+        "deleteTitle": "Supprimer le snippet ?"
+      },
+      "snippetTarget": {
+        "executeTitle": "Exécuter « {{name}} »",
+        "insertTitle": "Insérer « {{name}} »",
+        "confirmExecute_one": "Exécuter dans {{count}} cible",
+        "confirmExecute_other": "Exécuter dans {{count}} cibles",
+        "confirmInsert_one": "Insérer dans {{count}} cible",
+        "confirmInsert_other": "Insérer dans {{count}} cibles",
+        "activeSessions": "Sessions actives",
+        "openNewConnection": "Ouvrir une nouvelle connexion",
+        "noHosts": "Aucun hôte"
+      },
+      "ruleActions": {
+        "deleteTitle": "Supprimer la règle ?"
+      },
+      "sftpHostPicker": {
+        "noSshHosts": "Aucun hôte SSH"
+      },
+      "vaultSwitcher": {
+        "newVault": "Nouveau coffre",
+        "namePlaceholder": "Nom du coffre"
+      }
+    },
+    "extraKeys": {
+      "showKeyboard": "Afficher le clavier",
+      "hideKeyboard": "Masquer le clavier"
+    }
+  }
+}

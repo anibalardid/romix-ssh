@@ -1,0 +1,92 @@
+{
+  "omni": {
+    "searchPlaceholder": "Search hosts, keys, identities & commands...",
+    "categoryBadges": {
+      "all": "All",
+      "join": "join> Sessions",
+      "snippets": "> Snippets",
+      "marketplace": "m> Marketplace",
+      "settings": "@ Settings"
+    },
+    "sections": {
+      "quickConnect": "Quick Connect",
+      "activeConnections": "Active connections",
+      "teamSessions": "Team Sessions",
+      "recent": "Recent",
+      "hosts": "Hosts",
+      "local": "Local",
+      "keychain": "Keychain",
+      "snippets": "Snippets",
+      "actions": "Actions",
+      "quickSettings": "Quick Settings",
+      "settings": "Settings",
+      "joinByInviteCode": "Join by invite code"
+    },
+    "settingsDescription": "Settings",
+    "pluginSettingsDescription": "Plugin Settings",
+    "editHost": "Edit host",
+    "deleteHost": "Delete host",
+    "resume": "Resume",
+    "join": "Join",
+    "participantCount_one": "{{count}} person",
+    "participantCount_other": "{{count}} people",
+    "joinCodePrompt": {
+      "title": "Join by invite code...",
+      "subtitle": "Paste your invite code here to join a private session"
+    },
+    "joinCodeEntered": {
+      "title": "Join by invite code"
+    },
+    "quickConnect": {
+      "connectTo": "Connect to {{user}}@{{host}}",
+      "portSsh": "Port {{port}} — SSH",
+      "serialConnection": "Serial connection",
+      "configurePortAndBaud": "Configure port & baud",
+      "localShellNamed": "Local shell ({{shell}})",
+      "localShell": "Local shell",
+      "openLocalTerminal": "Open a local terminal"
+    },
+    "localShellDefault": "Local shell",
+    "emptyState": {
+      "noSnippets": "No snippets yet",
+      "marketplaceComingSoon": "Marketplace coming soon",
+      "noSessionsMatch": "No sessions match \"{{query}}\"",
+      "noActiveTeamSessions": "No active team sessions",
+      "noResultsFor": "No results for \"{{query}}\""
+    },
+    "theme": {
+      "toggle": "Toggle light / dark theme",
+      "toggleDesc": "Switch between your light and dark themes",
+      "switch": "Switch theme…",
+      "switchDesc": "Pick a theme, preview live",
+      "automation": "Theme automation…",
+      "automationDesc": "Manual, follow system, schedule, or sunrise/sunset",
+      "backSwitch": "Switch theme",
+      "backAutomation": "Theme automation",
+      "searchThemes": "Search themes…",
+      "roleLight": "Light",
+      "roleDark": "Dark",
+      "setAsLight": "Set as light",
+      "setAsDark": "Set as dark",
+      "keyHints": "Alt+L set light · Alt+D set dark · Enter apply",
+      "modeManual": "Manual",
+      "modeManualDesc": "Use the theme you pick, no automation",
+      "modeSystem": "Follow system",
+      "modeSystemDesc": "Match your OS light/dark setting",
+      "modeSchedule": "Schedule",
+      "modeScheduleDesc": "Switch at fixed times",
+      "modeSunset": "Sunrise / sunset",
+      "modeSunsetDesc": "Light by day, dark by night, for your location",
+      "lightStarts": "Light starts",
+      "darkStarts": "Dark starts",
+      "useMyLocation": "Use my location",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "locationNeeded": "Set a location to use sunrise/sunset",
+      "sunToday": "Today: sunrise {{sunrise}}, sunset {{sunset}}",
+      "statusManual": "Manual",
+      "statusSystem": "Auto · following system",
+      "statusUntil": "Auto · {{phase}} until {{time}}"
+    }
+  }
+}

@@ -1,0 +1,273 @@
+import { create } from "zustand";
+import type { Snippet, SnippetFormData } from "@/types";
+import type { SnippetPendingInject } from "@/services/snippetRunCore";
+import type { SequencePrompt } from "@/services/snippetSequence";
+import { normalizeSnippetSteps } from "@/services/snippetSteps";
+import * as api from "@/services/snippets";
+import { reportAuditMutation } from "@/services/auditMutations";
+import { useHistoryStore } from "@/stores/historyStore";
+import { pushCreateHistory, pushDeleteHistory } from "@/stores/recreateHistory";
+import { isTeamVaultId, findTeamEntry, setTeamMapEntry, clearTeamMapEntry, upsertInTeamMap, removeFromTeamMap, applyVaultTransition, saveStampedTeamObject } from "@/stores/teamVaultMap";
+import { removeTeamVaultObject, saveTeamVaultObject } from "@/services/teamObjectPersistence";
+import { useTeamObjectPrefsStore } from "@/stores/teamObjectPrefsStore";
+import { classifyVaultTransition, migrateVaultObject } from "@/services/teamVaultMigration";
+
+export type GlobalPendingInject = SnippetPendingInject;
+
+/** Queue-unique identity for a prompt: the same snippet can be queued once per
+ *  host, and the modal must remount (re-seed its values) for each one. */
+export type QueuedSequencePrompt = SequencePrompt & { queueId: number };
+
+let _nextQueueId = 1;
+
+// In-memory recent injection tracking (not persisted — cosmetic only)
+const MAX_RECENT = 5;
+let _recentIds: string[] = [];
+
+/** Rebuilds a full SnippetFormData from a stored snippet: `snippet_update`
+ *  replaces rather than merges, so a partial payload must spread this. */
+function snippetToFormData(s: Snippet): SnippetFormData {
+  return {
+    name: s.name, steps: s.steps, description: s.description,
+    tags: s.tags, folder_id: s.folder_id, favorite: s.favorite,
+    only_for_connection_tags: s.only_for_connection_tags,
+    only_for_distros: s.only_for_distros, vault_id: s.vault_id,
+  };
+}
+
+interface SnippetStore {
+  snippets: Snippet[];
+  loading: boolean;
+  recentSnippetIds: string[];
+  globalPendingInject: GlobalPendingInject | null;
+  pendingSequences: QueuedSequencePrompt[];
+  teamSnippets: Record<string, Snippet[]>;
+  loadSnippets: () => Promise<void>;
+  setTeamSnippets: (teamId: string, items: Snippet[]) => void;
+  clearTeamSnippets: (teamId?: string) => void;
+  createSnippet: (data: SnippetFormData) => Promise<Snippet>;
+  updateSnippet: (id: string, data: SnippetFormData) => Promise<void>;
+  deleteSnippet: (id: string) => Promise<void>;
+  pinSnippet: (id: string, pinned: boolean | null) => Promise<void>;
+  pinSnippetForTeam: (id: string, pinned: boolean) => Promise<void>;
+  trackUsed: (id: string) => void;
+  setGlobalPendingInject: (v: GlobalPendingInject | null) => void;
+  enqueuePendingSequence: (p: SequencePrompt) => void;
+  shiftPendingSequence: () => void;
+}
+
+export const useSnippetStore = create<SnippetStore>((set, get) => ({
+  snippets: [],
+  loading: false,
+  recentSnippetIds: [],
+  globalPendingInject: null,
+  pendingSequences: [],
+  teamSnippets: {},
+
+  loadSnippets: async () => {
+    set({ loading: true });
+    const snippets = await api.listSnippets();
+    set({ snippets: snippets.map(normalizeSnippetSteps), loading: false });
+  },
+
+  setTeamSnippets: (teamId, items) =>
+    set((s) => ({ teamSnippets: setTeamMapEntry(s.teamSnippets, teamId, items.map(normalizeSnippetSteps)) })),
+
+  clearTeamSnippets: (teamId) =>
+    set((s) => ({ teamSnippets: clearTeamMapEntry(s.teamSnippets, teamId) })),
+
+  createSnippet: async (data) => {
+    if (isTeamVaultId(data.vault_id)) {
+      const now = new Date().toISOString();
+      const snippet: Snippet = {
+        id: crypto.randomUUID(),
+        name: data.name,
+        steps: data.steps,
+        description: data.description,
+        tags: data.tags ?? [],
+        folder_id: data.folder_id,
+        favorite: data.favorite ?? false,
+        only_for_connection_tags: data.only_for_connection_tags ?? [],
+        only_for_distros: data.only_for_distros ?? [],
+        vault_id: data.vault_id!,
+        created_at: now,
+        updated_at: now,
+        clocks: { created_at: now, updated_at: now },
+      };
+      const vaultId = data.vault_id!;
+      await saveTeamVaultObject(vaultId, "snippet", snippet);
+      set((s) => ({ teamSnippets: upsertInTeamMap(s.teamSnippets, vaultId, snippet) }));
+      reportAuditMutation("snippet", "created", { id: snippet.id, name: snippet.name, vault_id: snippet.vault_id });
+      pushCreateHistory({
+        label: `Created snippet "${snippet.name}"`,
+        id: snippet.id,
+        data,
+        create: (d) => useSnippetStore.getState().createSnippet(d),
+        remove: (sid) => useSnippetStore.getState().deleteSnippet(sid),
+      });
+      return snippet;
+    }
+
+    const snippet = await api.createSnippet(data);
+    const snippets = await api.listSnippets();
+    set({ snippets });
+    reportAuditMutation("snippet", "created", { id: snippet.id, name: snippet.name, vault_id: snippet.vault_id });
+    pushCreateHistory({
+      label: `Created snippet "${snippet.name}"`,
+      id: snippet.id,
+      data,
+      create: (d) => useSnippetStore.getState().createSnippet(d),
+      remove: (sid) => useSnippetStore.getState().deleteSnippet(sid),
+    });
+    return snippet;
+  },
+
+  updateSnippet: async (id, data) => {
+    const teamEntry = findTeamEntry(get().teamSnippets, id);
+    if (teamEntry) {
+      const { teamId, item: prev } = teamEntry;
+      const now = new Date().toISOString();
+      const updated: Snippet = {
+        ...prev,
+        name: data.name,
+        steps: data.steps,
+        description: data.description,
+        tags: data.tags ?? prev.tags,
+        folder_id: data.folder_id,
+        favorite: data.favorite ?? prev.favorite,
+        only_for_connection_tags: data.only_for_connection_tags ?? prev.only_for_connection_tags,
+        only_for_distros: data.only_for_distros ?? prev.only_for_distros,
+        vault_id: data.vault_id ?? prev.vault_id,
+        updated_at: now,
+        clocks: { ...prev.clocks, updated_at: now },
+      };
+      const migrated = await migrateVaultObject({
+        previousVaultId: teamId,
+        nextVaultId: updated.vault_id,
+        isTeamVaultId,
+        item: updated,
+        updateLocal: () => api.updateSnippet(id, data).then(() => updated),
+        adoptLocal: () => api.adoptSnippet(id, data).then(() => updated),
+        saveTeam: (tid, item) => saveTeamVaultObject(tid, "snippet", item),
+        removeTeam: removeTeamVaultObject,
+      });
+      const transition = classifyVaultTransition(teamId, migrated.vault_id, isTeamVaultId);
+      const localSnippets = transition.kind === "team-to-local" ? await api.listSnippets() : undefined;
+      set((s) => {
+        const next = applyVaultTransition(s.teamSnippets, transition, id, migrated, teamId);
+        return localSnippets ? { snippets: localSnippets, teamSnippets: next } : { teamSnippets: next };
+      });
+      reportAuditMutation("snippet", "updated", { id: migrated.id, name: migrated.name, vault_id: migrated.vault_id });
+      const prevData = snippetToFormData(prev);
+      useHistoryStore.getState().push({
+        label: `Updated snippet "${prev.name}"`,
+        undo: async () => { await useSnippetStore.getState().updateSnippet(id, prevData); },
+        redo: async () => { await useSnippetStore.getState().updateSnippet(id, data); },
+      });
+      return;
+    }
+
+    const prev = (get().snippets as Snippet[]).find((s) => s.id === id);
+    if (prev) {
+      const nextVaultId = data.vault_id ?? prev.vault_id;
+      await migrateVaultObject({
+        previousVaultId: prev.vault_id,
+        nextVaultId,
+        isTeamVaultId,
+        item: { ...prev, ...data, vault_id: nextVaultId, tags: data.tags ?? prev.tags },
+        updateLocal: () => api.updateSnippet(id, data).then(() => ({ ...prev, ...data, vault_id: nextVaultId, tags: data.tags ?? prev.tags })),
+        adoptLocal: () => api.adoptSnippet(id, data).then(() => ({ ...prev, ...data, vault_id: nextVaultId, tags: data.tags ?? prev.tags })),
+        saveTeam: (teamId, item) => saveTeamVaultObject(teamId, "snippet", item),
+        removeTeam: removeTeamVaultObject,
+      });
+    } else {
+      await api.updateSnippet(id, data);
+    }
+    const snippets = await api.listSnippets();
+    set((s) => {
+      if (!prev) return { snippets };
+      const nextVaultId = data.vault_id ?? prev.vault_id;
+      const item = { ...prev, ...data, vault_id: nextVaultId, tags: data.tags ?? prev.tags };
+      const transition = classifyVaultTransition(prev.vault_id, nextVaultId, isTeamVaultId);
+      return { snippets, teamSnippets: applyVaultTransition(s.teamSnippets, transition, id, item) };
+    });
+    if (prev) reportAuditMutation("snippet", "updated", { id, name: data.name ?? prev.name, vault_id: data.vault_id ?? prev.vault_id });
+    if (prev) {
+      const prevData = snippetToFormData(prev);
+      useHistoryStore.getState().push({
+        label: `Updated snippet "${prev.name}"`,
+        undo: async () => { await useSnippetStore.getState().updateSnippet(id, prevData); },
+        redo: async () => { await useSnippetStore.getState().updateSnippet(id, data); },
+      });
+    }
+  },
+
+  deleteSnippet: async (id) => {
+    const teamEntry = findTeamEntry(get().teamSnippets, id);
+    if (teamEntry) {
+      const { teamId, item: prev } = teamEntry;
+      await removeTeamVaultObject(teamId, id);
+      set((s) => ({ teamSnippets: removeFromTeamMap(s.teamSnippets, teamId, id) }));
+      reportAuditMutation("snippet", "deleted", { id: prev.id, name: prev.name, vault_id: prev.vault_id });
+      const prevData = snippetToFormData(prev);
+      pushDeleteHistory({
+        label: `Deleted snippet "${prev.name}"`,
+        id,
+        data: prevData,
+        create: (d) => useSnippetStore.getState().createSnippet(d),
+        remove: (sid) => useSnippetStore.getState().deleteSnippet(sid),
+      });
+      return;
+    }
+
+    const prev = (get().snippets as Snippet[]).find((s) => s.id === id);
+    await api.deleteSnippet(id);
+    const snippets = await api.listSnippets();
+    set({ snippets });
+    if (prev) reportAuditMutation("snippet", "deleted", { id: prev.id, name: prev.name, vault_id: prev.vault_id });
+    if (prev) {
+      const prevData = snippetToFormData(prev);
+      pushDeleteHistory({
+        label: `Deleted snippet "${prev.name}"`,
+        id,
+        data: prevData,
+        create: (d) => useSnippetStore.getState().createSnippet(d),
+        remove: (sid) => useSnippetStore.getState().deleteSnippet(sid),
+      });
+    }
+  },
+
+  pinSnippet: async (id, pinned) => {
+    const teamEntry = findTeamEntry(get().teamSnippets, id);
+    if (teamEntry) {
+      await useTeamObjectPrefsStore.getState().setPinned(teamEntry.teamId, id, pinned);
+      return;
+    }
+
+    const snippet = (get().snippets as Snippet[]).find((s) => s.id === id);
+    if (!snippet) return;
+    const nextFavorite = pinned ?? false;
+    await api.updateSnippet(id, { ...snippetToFormData(snippet), favorite: nextFavorite });
+    set((s) => ({ snippets: (s.snippets as Snippet[]).map((sn) => sn.id === id ? { ...sn, favorite: nextFavorite } : sn) }));
+  },
+
+  pinSnippetForTeam: async (id, pinned) => {
+    const teamEntry = findTeamEntry(get().teamSnippets, id);
+    if (!teamEntry) return;
+    const { teamId } = teamEntry;
+    const updated = await saveStampedTeamObject(teamId, "snippet", teamEntry.item, { favorite: pinned });
+    set((s) => ({ teamSnippets: upsertInTeamMap(s.teamSnippets, teamId, updated) }));
+  },
+
+  trackUsed: (id) => {
+    _recentIds = [id, ..._recentIds.filter((x) => x !== id)].slice(0, MAX_RECENT);
+    set({ recentSnippetIds: [..._recentIds] });
+  },
+
+  setGlobalPendingInject: (v) => set({ globalPendingInject: v }),
+
+  enqueuePendingSequence: (p) =>
+    set((s) => ({ pendingSequences: [...s.pendingSequences, { ...p, queueId: _nextQueueId++ }] })),
+
+  shiftPendingSequence: () => set((s) => ({ pendingSequences: s.pendingSequences.slice(1) })),
+}));

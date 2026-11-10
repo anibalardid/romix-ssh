@@ -1,0 +1,104 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
+import i18n from "@/i18n";
+import {
+  sftpClose, sftpCanonicalize,
+  sftpMkdir, sftpRename, sftpDelete, sftpTouch,
+} from "@/services/sftp";
+import { connectFileBackend } from "@/services/sftpTarget";
+import { type FileEntry, genId } from "@/components/filetransfer/SFTPTypes";
+import { useDirListing } from "@/components/filetransfer/useDirListing";
+import { joinPath } from "@/components/filetransfer/moveTargetCore";
+import { vaultErrorCode, type VaultErrorCode } from "@/services/vaultErrors";
+import { useConnectRetry } from "@/hooks/useConnectRetry";
+import type { Connection } from "@/types";
+
+export type SftpPhase =
+  | { tag: "connecting" }
+  | { tag: "connected"; sftpId: string }
+  | { tag: "error"; message: string; errorCode?: VaultErrorCode };
+
+/** Parent of a POSIX path; "/" stays "/". */
+export function parentDir(path: string): string {
+  const parts = path.replace(/\/+$/, "").split("/").filter(Boolean);
+  if (parts.length === 0) return "/";
+  return "/" + parts.slice(0, -1).join("/");
+}
+
+/** Breadcrumb segments for a POSIX path: [{ name, path }], rooted at "/". */
+export function breadcrumbs(path: string): { name: string; path: string }[] {
+  const parts = path.split("/").filter(Boolean);
+  const out = [{ name: "/", path: "/" }];
+  let acc = "";
+  for (const p of parts) { acc += "/" + p; out.push({ name: p, path: acc }); }
+  return out;
+}
+
+/** Standalone remote SFTP browser for one Connection: own SSH/SFTP connection, cwd nav,
+ *  dir listing, file ops. Remote-only (no local FS). Transfers NOT handled here. */
+export function useSftpDir(connection: Connection | undefined) {
+  const [phase, setPhase] = useState<SftpPhase>({ tag: "connecting" });
+  const [cwd, setCwd] = useState<string>("/");
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [retryTick, setRetryTick] = useState(0);
+  const sftpIdRef = useRef<string | null>(null);
+  const refresh = useCallback(() => setRefreshTick((n) => n + 1), []);
+
+  // Connect once per connection.
+  useEffect(() => {
+    if (!connection) return;
+    let cancelled = false;
+    setPhase({ tag: "connecting" });
+    (async () => {
+      try {
+        const sftpId = await connectFileBackend(connection, genId());
+        if (cancelled) { sftpClose(sftpId).catch(() => {}); return; }
+        sftpIdRef.current = sftpId;
+        const home = await sftpCanonicalize(sftpId, ".");
+        if (cancelled) { sftpClose(sftpId).catch(() => {}); return; }
+        setCwd(home || "/");
+        setPhase({ tag: "connected", sftpId });
+      } catch (e) {
+        if (!cancelled) setPhase({ tag: "error", message: String(e), errorCode: vaultErrorCode(e) ?? undefined });
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (sftpIdRef.current) { sftpClose(sftpIdRef.current).catch(() => {}); sftpIdRef.current = null; }
+    };
+  }, [connection?.id, retryTick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-reconnect on error. Mobile backgrounding (e.g. SAF picker) freezes the
+  // process and trips keepalive; retry so the drop self-heals instead of dead-ending.
+  const { retrying, reset: resetRetry } = useConnectRetry(phase, () => setRetryTick((n) => n + 1), connection?.id);
+  const reconnect = useCallback(() => { resetRetry(); setRetryTick((n) => n + 1); }, [resetRetry]);
+
+  // Detect connection loss.
+  useEffect(() => {
+    if (phase.tag !== "connected") return;
+    const id = phase.sftpId;
+    const un = listen(`sftp-closed-${id}`, () =>
+      setPhase((p) => (p.tag === "connected" && p.sftpId === id ? { tag: "error", message: i18n.t("fileTransfer.page.connectionLost") } : p)));
+    return () => { un.then((fn) => fn()); };
+  }, [phase]);
+
+  const sftpId = phase.tag === "connected" ? phase.sftpId : null;
+  const { entries, loading: listing, error: listError } = useDirListing(false, sftpId, cwd, refreshTick);
+  const navigate = useCallback((p: string) => { setCwd(p); }, []);
+  const goUp = useCallback(() => setCwd((c) => parentDir(c)), []);
+  const mkdir = useCallback(async (name: string) => {
+    if (sftpId) { await sftpMkdir(sftpId, joinPath(cwd, name)); refresh(); }
+  }, [sftpId, cwd, refresh]);
+  const touch = useCallback(async (name: string) => {
+    if (sftpId) { await sftpTouch(sftpId, joinPath(cwd, name)); refresh(); }
+  }, [sftpId, cwd, refresh]);
+  const rename = useCallback(async (f: FileEntry, newName: string) => {
+    if (!sftpId) return;
+    await sftpRename(sftpId, f.path, joinPath(parentDir(f.path), newName)); refresh();
+  }, [sftpId, refresh]);
+  const remove = useCallback(async (f: FileEntry) => {
+    if (sftpId) { await sftpDelete(sftpId, f.path); refresh(); }
+  }, [sftpId, refresh]);
+
+  return { phase, retrying, sftpId, cwd, entries, listing, listError, navigate, goUp, refresh, reconnect, mkdir, touch, rename, remove };
+}

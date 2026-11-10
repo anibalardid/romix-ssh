@@ -1,0 +1,1382 @@
+{
+  "settings": {
+    "terminal": {
+      "heading": "Terminal behavior",
+      "preferredShell": {
+        "title": "Preferred shell"
+      },
+      "scrollback": {
+        "title": "Terminal scrollback",
+        "desc": "Retained lines per terminal session. Applies to new terminals.",
+        "option": "{{count}} lines"
+      },
+      "cursorStyle": {
+        "title": "Cursor style",
+        "desc": "Shape of the terminal cursor.",
+        "bar": "Bar",
+        "block": "Block",
+        "underline": "Underline"
+      },
+      "cursorBlink": {
+        "title": "Cursor blink",
+        "desc": "Blink the terminal cursor."
+      },
+      "selectToCopy": {
+        "title": "Select to copy",
+        "desc": "Copy text to the clipboard as soon as you select it in a terminal."
+      },
+      "dragSelectsText": {
+        "title": "Drag selects text",
+        "desc": "Select text with a plain drag even while a program (tmux, vim, htop) holds the mouse. A click still reaches the program; hold Ctrl while dragging to send the drag to it instead."
+      },
+      "ignoreBracketedPaste": {
+        "title": "Plain paste (no bracketed paste)",
+        "desc": "Paste as plain text without the \\x1b[200~ / \\x1b[201~ markers. Fixes garbled input (e.g. \"200~\") when pasting into sudo prompts or CLI apps that don't support bracketed paste."
+      },
+      "pasteImageAsPath": {
+        "title": "Paste images as a file path",
+        "desc": "When the clipboard holds an image, upload it to the SSH host (~/.cache/romix/pastes, owner-only, pruned after 7 days) and paste its path. Lets tools on the host such as Claude Code attach a screenshot. If you SSH further from there, the path points to this first host."
+      },
+      "keywordHighlight": {
+        "title": "Keyword highlighting",
+        "desc": "Color words such as “error” or “warning” in command output. Works in sessions with shell integration.",
+        "addRule": "Add rule",
+        "deleteRule": "Delete rule",
+        "ruleEnabled": "Enable rule",
+        "color": "Color",
+        "wordsPlaceholder": "Add a word…",
+        "removeWord": "Remove {{word}}"
+      }
+    },
+    "appearance": {
+      "interface": "Interface",
+      "language": {
+        "title": "Language"
+      },
+      "groupTabsByHost": {
+        "title": "Group tabs by host",
+        "desc": "Sessions on the same host share one tab. Hover it to switch between them."
+      },
+      "colorTheme": "Color Theme",
+      "import": "Import",
+      "importTitle": "Import theme(s)",
+      "exportAll": "Export All",
+      "exportAllTitle": "Export all custom themes",
+      "exportTheme": "Export theme",
+      "editTheme": "Edit theme",
+      "deleteTheme": "Delete theme",
+      "newCustomTheme": "New Custom Theme",
+      "uiScale": {
+        "title": "UI Scale",
+        "desc": "Zoom or dezoom the entire interface.",
+        "clickHint": "Click to enter a value",
+        "zoomOut": "Zoom out",
+        "zoomIn": "Zoom in",
+        "resetTitle": "Reset scale",
+        "reset": "Reset"
+      },
+      "terminalFontSize": {
+        "title": "Terminal Font Size",
+        "desc": "Size the terminal text on its own, without scaling the rest of the interface.",
+        "clickHint": "Click to enter a value",
+        "zoomOut": "Smaller text",
+        "zoomIn": "Larger text",
+        "resetTitle": "Follow the theme's font size",
+        "reset": "Reset"
+      },
+      "automation": {
+        "themeMode": "Automatic theme mode",
+        "title": "Automatic theme",
+        "desc": "Switch between a light and dark theme automatically",
+        "lightTheme": "Light theme",
+        "darkTheme": "Dark theme",
+        "mode": "Mode",
+        "modeManual": "Manual",
+        "modeSystem": "Follow system",
+        "modeSchedule": "Schedule",
+        "modeSunset": "Sunrise / sunset",
+        "lightStarts": "Light starts",
+        "darkStarts": "Dark starts",
+        "useMyLocation": "Use my location",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "sunToday": "Today: sunrise {{sunrise}}, sunset {{sunset}}",
+        "locationNeeded": "Set a location to use sunrise/sunset"
+      }
+    },
+    "nav": {
+      "appearance": {
+        "label": "Appearance",
+        "keywords": [
+          "theme",
+          "color",
+          "font",
+          "ui"
+        ]
+      },
+      "security": {
+        "label": "Security",
+        "keywords": [
+          "master password",
+          "lock",
+          "vault",
+          "wipe",
+          "password"
+        ]
+      },
+      "plugins": {
+        "label": "Features",
+        "keywords": [
+          "features",
+          "extensions",
+          "addons"
+        ]
+      },
+      "integrations": {
+        "label": "Integrations / MCP",
+        "keywords": [
+          "mcp",
+          "claude",
+          "claude code",
+          "server",
+          "socket",
+          "agent"
+        ]
+      },
+      "terminal": {
+        "label": "Terminal",
+        "keywords": [
+          "scrollback",
+          "cursor",
+          "paste",
+          "bracketed",
+          "copy",
+          "buffer"
+        ]
+      },
+      "sftp": {
+        "label": "SFTP",
+        "keywords": [
+          "file",
+          "transfer",
+          "ftp",
+          "files"
+        ]
+      },
+      "portForwarding": {
+        "label": "Port Forwarding",
+        "keywords": [
+          "tunnel",
+          "forward",
+          "ports",
+          "ssh",
+          "auto"
+        ]
+      },
+      "hosts": {
+        "label": "Hosts",
+        "keywords": [
+          "ping",
+          "reachability",
+          "connectivity",
+          "status"
+        ]
+      },
+      "shortcuts": {
+        "label": "Shortcuts",
+        "keywords": [
+          "keybind",
+          "hotkey",
+          "shortcut",
+          "rebind",
+          "keyboard"
+        ]
+      },
+      "diagnostics": {
+        "label": "Diagnostics",
+        "keywords": [
+          "diagnostics",
+          "bug",
+          "report",
+          "log",
+          "debug",
+          "issue"
+        ]
+      },
+      "about": {
+        "label": "About",
+        "keywords": [
+          "version",
+          "update",
+          "release",
+          "changelog"
+        ]
+      },
+      "aiAutocomplete": {
+        "label": "AI Autocomplete",
+        "keywords": [
+          "ai",
+          "autocomplete",
+          "commands",
+          "ssh",
+          "provider"
+        ]
+      }
+    },
+    "chrome": {
+      "title": "Settings",
+      "close": "Close settings",
+      "back": "Back",
+      "openHint": "Ctrl+, to open",
+      "expandPluginGroup": "Expand feature settings",
+      "collapsePluginGroup": "Collapse feature settings"
+    },
+    "shared": {
+      "cancel": "Cancel",
+      "resetToDefault": "Reset to default",
+      "modifiedFromDefault": "Modified from default"
+    },
+    "account": {
+      "modeTitle": "Account Mode",
+      "currentMode": "Current mode",
+      "mode": {
+        "localNoPassword": "Local (OS keychain)",
+        "local": "Local (master password)",
+        "server": "Cloud account",
+        "unknown": "Unknown"
+      },
+      "sessionSecurity": {
+        "title": "Session Security",
+        "autoLockLabel": "Auto-lock vault after inactivity",
+        "autoLockDesc": "Locks your vault and asks for your master password when your session expires.",
+        "noPasswordHint": "Enable a master password to use auto-lock and session timeout.",
+        "timeout": {
+          "never": "Never",
+          "5min": "5 minutes",
+          "15min": "15 minutes",
+          "30min": "30 minutes",
+          "1h": "1 hour",
+          "4h": "4 hours"
+        }
+      },
+      "email": "Email",
+      "editEmail": {
+        "title": "Change email",
+        "currentLabel": "Current:",
+        "newPlaceholder": "New email address",
+        "passwordPlaceholder": "Current master password",
+        "errorInvalidEmail": "Invalid email address",
+        "errorSameEmail": "New email must differ from the current one",
+        "errorPasswordRequired": "Password is required to confirm the change",
+        "updatedPrefix": "Email updated to ",
+        "updatedSuffix": ". Check your inbox for a verification link.",
+        "pausedNote": "Until verified, paid features will be paused.",
+        "done": "Done",
+        "saving": "Saving…",
+        "save": "Save",
+        "toastVerification": "Verification email sent to {{email}}."
+      },
+      "handle": {
+        "title": "Handle",
+        "copy": "Copy",
+        "copied": "Copied",
+        "choose": "Choose a handle",
+        "change": "Change handle",
+        "chooseSub": "A custom handle makes you findable by people outside your teams.",
+        "generatedNote": "Your current handle already works for anyone you give it to.",
+        "unverified": "Verify your email to choose a custom handle.",
+        "placeholder": "your-handle",
+        "inputLabel": "Handle",
+        "save": "Save",
+        "errorInvalid": "Handles can only contain letters, numbers, and hyphens.",
+        "errorTaken": "That handle is already taken.",
+        "errorEmailNotVerified": "Verify your email first, then choose your handle.",
+        "errorCooldown": "You can change your handle again soon.",
+        "errorGeneric": "Could not update your handle."
+      },
+      "strangerInvites": {
+        "label": "Allow invites from anyone",
+        "desc": "Let people outside your teams invite you to a shared terminal by @handle or email."
+      },
+      "changeMasterPassword": {
+        "label": "Change master password",
+        "sub": "Update your password without re-encrypting your vault",
+        "title": "Change master password",
+        "currentPlaceholder": "Current password",
+        "newPlaceholder": "New password (min 8 chars)",
+        "confirmPlaceholder": "Confirm new password",
+        "errorCurrentRequired": "Current password is required",
+        "errorMinLength": "New password must be at least 8 characters",
+        "errorSamePassword": "New password must differ from the current one",
+        "successMsg": "Password changed successfully.",
+        "successNote": "You are still logged in. Your vault entries are unchanged.",
+        "done": "Done",
+        "changing": "Changing…",
+        "changeBtn": "Change password"
+      },
+      "setMasterPassword": {
+        "label": "Set a master password",
+        "sub": "Protect your vault locally without cloud sync"
+      },
+      "lockVault": {
+        "label": "Lock vault",
+        "sub": "Lock now and require your master password"
+      },
+      "signOut": {
+        "label": "Sign out of cloud account",
+        "sub": "Clears cached password and sync tokens"
+      },
+      "wipeData": {
+        "label": "Wipe all local data",
+        "sub": "Permanently deletes all connections, keys, vault, and keychain entries"
+      },
+      "confirmWipe": {
+        "descPre": "This will permanently delete ",
+        "descBold": "all local data",
+        "descPost": ": connections, SSH keys, identities, vault secrets, and OS keychain entries. This cannot be undone.",
+        "confirm": "Wipe everything"
+      },
+      "setPassword": {
+        "desc": "Choose a master password. Your existing data will be re-encrypted.",
+        "newPlaceholder": "New master password",
+        "confirmPlaceholder": "Confirm password",
+        "submit": "Set password"
+      },
+      "error": {
+        "minLength": "At least 4 characters",
+        "mismatch": "Passwords don't match",
+        "updateFailed": "Update failed"
+      },
+      "success": {
+        "passwordSet": "Master password set. Your vault is now password-protected."
+      },
+      "loading": "Working...",
+      "plan": {
+        "title": "Plan",
+        "badge": {
+          "business": "Business",
+          "teams": "Teams",
+          "proTrial": "Pro Trial — {{daysLeft}}d left",
+          "pro": "Pro",
+          "free": "Free"
+        },
+        "manageBilling": "Manage billing →",
+        "subscription": {
+          "cancelled": "Cancels on {{date}}. You keep access until then.",
+          "cancelledNoPeriod": "Cancels at the period end. You keep access until then.",
+          "renews": "Renews on {{date}}.",
+          "active": "Your subscription is active."
+        },
+        "seats": "Seats",
+        "seatsUsed": "{{used}} / {{total}} used",
+        "upgradeToPro": "Upgrade to unlock cloud sync and more",
+        "upgrade": "Upgrade",
+        "upgradeToTeams": "Try Teams free for {{days}} days: shared vaults and roles for your team. Card required.",
+        "teamsButton": "Try free →",
+        "viewAllPlans": "View all plans →",
+        "feature": {
+          "localVault": "Local vault",
+          "auditLogs": "Audit logs",
+          "gistSync": "GitHub Gist sync",
+          "realtimeSync": "Real-time cloud sync",
+          "unlimitedVaults": "Unlimited private vaults",
+          "terminalSharing": "Terminal sharing (1 session · 1 guest)",
+          "teamVaults": "Shared team vaults",
+          "teamSharing": "Team sharing (5 sessions · 10 guests)",
+          "seats": "Seats (as purchased)",
+          "customRoles": "Custom roles"
+        }
+      },
+      "buySeats": {
+        "title": "No seats available",
+        "seatsUsed": "{{used}} / {{total}} seats used",
+        "inviting": "Inviting",
+        "additionalSeats": "Additional seats",
+        "seatsTotal": "{{from}} → {{to}} total",
+        "priceRow_one": "{{count}} seat × ${{price}}/mo",
+        "priceRow_other": "{{count}} seats × ${{price}}/mo",
+        "totalPerMonth": "${{amount}}/mo",
+        "proratedNote": "Prorated charge applied immediately for the current billing period.",
+        "processing": "Processing…",
+        "buyAndInvite_one": "Buy {{count}} seat & Invite",
+        "buyAndInvite_other": "Buy {{count}} seats & Invite",
+        "errorNotConnected": "Not connected to server",
+        "errorNoSubscription": "No active subscription found",
+        "errorUpdateSeats": "Failed to update seats: {{status}}"
+      }
+    },
+    "diagnostics": {
+      "intro": "Trouble with RoMix? Create a report and send it to the developer — it helps track down bugs that are hard to reproduce.",
+      "troubleshootingTitle": "Troubleshooting",
+      "verboseLabel": "Verbose logging (this session)",
+      "verboseSub": "Records extra detail to help diagnose issues. Resets to normal when you restart RoMix.",
+      "verboseHint": "Verbose logging is on. To capture the problem:\n1. Reproduce the issue now\n2. Come back and create a bug report",
+      "reportTitle": "Bug report",
+      "createButton": "Create bug report",
+      "creatingButton": "Collecting logs…",
+      "createdButton": "Report saved",
+      "reportSub": "Includes app logs and system info. Never includes your passwords, keys, or terminal contents.",
+      "whatsIncluded": "What's included?",
+      "includedBody": "Included:\n• App logs (what RoMix was doing, with sensitive values removed)\n• App version, operating system, and active plugins\nNOT included:\n• Passwords, vault contents, or private keys\n• Terminal output or anything you typed\nThe report is saved to your computer. Nothing is sent automatically — you choose where to share it.",
+      "toastSaved": "Report saved — {{name}}",
+      "toastError": "Couldn't create report: {{reason}}",
+      "toastGenericError": "Something went wrong."
+    },
+    "integrations": {
+      "mcp": {
+        "title": "MCP",
+        "sub": "Lets local MCP clients (like Claude Code) run commands, read, write and delete files on every host in your vault and on this computer, create, change or delete saved connections, keys and identities, run your saved snippets on those hosts, authorise SSH host keys, read the commands you have typed, see, cancel or retry your file transfers, see which of your saved hosts are reachable, rearrange your terminal tabs and split panes, manage your team's membership and invitations, share your terminal sessions with your team or hand off control of them, read and change every setting in this app, and read your subscription, over a private socket. Approval happens in that client, not in RoMix. Off by default. It can also install, update and remove plugins, and export or import your saved objects.",
+        "running": "Running",
+        "quickSetup": {
+          "title": "Quick setup",
+          "help": "Configures every AI agent it detects on this computer, without touching your other settings. Requires Node.js."
+        },
+        "manualSetup": {
+          "toggleLabel": "Manual setup",
+          "toggleSub": "No Node.js installed, or your client isn't supported by the command above? Set it up by hand below."
+        },
+        "setup": {
+          "title": "Client setup",
+          "clientLabel": "MCP client",
+          "clients": {
+            "claudeCode": "Claude Code",
+            "mcpServers": "Claude Desktop / Cursor / Cline / Windsurf",
+            "vscode": "VS Code / GitHub Copilot",
+            "opencode": "OpenCode",
+            "grok": "Grok",
+            "codex": "OpenAI Codex / ChatGPT",
+            "piAgent": "Pi Agent"
+          },
+          "help": {
+            "claudeCode": "Run this once to register RoMix with Claude Code. The server must be enabled above for a client to connect.",
+            "mcpServers": "Add this block to claude_desktop_config.json (Claude Desktop) or .cursor/mcp.json (Cursor, Cline, Windsurf). The server must be enabled above for a client to connect.",
+            "vscode": "Add this block to .vscode/mcp.json. VS Code uses \"servers\", not \"mcpServers\" — pasting a Cursor-style block here silently loads nothing.",
+            "opencode": "Add this block to opencode.json (project) or ~/.config/opencode/opencode.json (global).",
+            "grok": "Add this standard mcpServers block to the MCP configuration used by your Grok client.",
+            "codex": "Add this TOML block to ~/.codex/config.toml. OpenAI Codex CLI and compatible ChatGPT agent environments read MCP servers from this file.",
+            "piAgent": "Add this standard mcpServers block to the Pi Agent MCP configuration file."
+          },
+          "exePathLabel": "Executable path",
+          "socketLabel": "Socket path",
+          "copied": "Copied"
+        },
+        "plugins": {
+          "title": "Plugin tools exposed to clients",
+          "sub": "Installed plugins can add their own commands to the MCP server. Turn one off to keep it out of the tool list without uninstalling it.",
+          "empty": "No installed plugin exposes tools.",
+          "count_one": "{{count}} tool",
+          "count_other": "{{count}} tools"
+        }
+      }
+    },
+    "mcp": {
+      "consequence": {
+        "autoUpdate": "Turns off automatic update downloads, so security fixes stop arriving on their own.",
+        "pluginInstallReview": "Turns off the consent screen shown before installing a plugin. A plugin that asks for a sensitive permission still shows it.",
+        "sessionTimeout": "Turns off the automatic vault lock after a period of inactivity."
+      }
+    },
+    "about": {
+      "versionTitle": "Version",
+      "loading": "Loading…",
+      "updatesTitle": "Updates",
+      "checkForUpdate": "Check for update",
+      "restartToUpdate": "Restart to update · v{{version}}",
+      "status": {
+        "idle": "Not checked yet",
+        "checking": "Checking for updates…",
+        "upToDate": "You're up to date",
+        "downloading": "Downloading v{{version}} — {{progress}}%",
+        "ready": "v{{version}} ready to install"
+      },
+      "autoDownload": {
+        "title": "Auto-download updates",
+        "desc": "Check & download new versions in the background"
+      },
+      "whatsNew": {
+        "title": "Show what's new after updates",
+        "desc": "Open the changelog automatically on a new release"
+      },
+      "linksTitle": "Links",
+      "links": {
+        "github": "GitHub",
+        "documentation": "Documentation",
+        "x": "X",
+        "contact": "Contact"
+      },
+      "reportBug": "Report a bug"
+    },
+    "sync": {
+      "romixCloud": "RoMix Cloud",
+      "active": {
+        "title": "Cloud sync active",
+        "syncing": "Syncing…",
+        "error": "Error: {{error}}",
+        "lastSync": "Last sync: {{time}}",
+        "offline": "Offline",
+        "idle": "Not synced yet",
+        "syncNow": "Sync now"
+      },
+      "requiresPro": {
+        "title": "Cloud sync",
+        "sub": "Requires a Pro subscription",
+        "upgrade": "Upgrade"
+      },
+      "notConnected": {
+        "title": "Cloud account not connected",
+        "sub": "Sign in or create a cloud account to sync across devices.",
+        "signIn": "Sign in"
+      },
+      "providersTitle": "Sync plugins",
+      "prefsTitle": "Sync Preferences",
+      "prefsFooter": "Disabled types are never uploaded. Individual objects can also be excluded from their edit panel.",
+      "quickToggleLabel": "Sync {{label}}",
+      "objectType": {
+        "connection": {
+          "label": "Hosts",
+          "sub": "SSH connections"
+        },
+        "identity": {
+          "label": "Identities",
+          "sub": "Usernames and credentials"
+        },
+        "key": {
+          "label": "SSH Keys",
+          "sub": "Key pairs stored in keychain"
+        },
+        "folder": {
+          "label": "Folders",
+          "sub": "Folder structure for organizing objects"
+        },
+        "snippet": {
+          "label": "Snippets",
+          "sub": "Saved commands and scripts"
+        },
+        "port-forwarding-rule": {
+          "label": "Port Forwarding",
+          "sub": "Saved tunnel rules"
+        }
+      },
+      "settingsTitle": "Settings",
+      "settingsFooter": "Anything switched off stays on this device. It is never uploaded, even encrypted. Turning sync back on publishes this device's values.",
+      "settingDomain": {
+        "themes": {
+          "label": "Themes",
+          "sub": "Active theme and custom themes"
+        },
+        "uiPreferences": {
+          "label": "Interface",
+          "sub": "Scale, layouts and sort order"
+        },
+        "shortcuts": {
+          "label": "Shortcuts",
+          "sub": "Keyboard overrides"
+        },
+        "appSettings": {
+          "label": "App settings",
+          "sub": "Terminal, SFTP, plugins, language"
+        },
+        "recentPeople": {
+          "label": "Recent people",
+          "sub": "Who you have invited lately"
+        }
+      },
+      "settingKey": {
+        "preferredShell": "Default shell",
+        "pluginOverrides": "Enabled plugins",
+        "themeLocation": "Sunrise/sunset location"
+      },
+      "keyButton": {
+        "hold": "Keep this setting on this device",
+        "resume": "Not synced — click to sync this setting again",
+        "deviceDefault": "Not synced: specific to this device. Click to sync it anyway.",
+        "domainOff": "Sync is off for this whole group"
+      },
+      "heldBack": {
+        "summary": "Kept on this device: {{count}}",
+        "deviceDefault": "device default",
+        "yourChoice": "your choice",
+        "resume": "Resume syncing"
+      }
+    },
+    "vaults": {
+      "general": {
+        "vaultNameLabel": "Vault name",
+        "save": "Save",
+        "makePrivate": {
+          "title": "Make private",
+          "confirmAll": "Remove all members and make private?",
+          "confirm_one": "Remove {{count}} member and make private?",
+          "confirm_other": "Remove {{count}} members and make private?",
+          "converting": "Converting…",
+          "confirmBtn": "Confirm",
+          "copyFailedToast": "Couldn't copy everything out of the team — nothing was deleted, and this is still a team vault.",
+          "removeMembersFailedToast": "Couldn't remove the members — this is still a team vault. {{reason}}",
+          "failedToast": "Couldn't make this vault private — {{reason}}"
+        },
+        "deleteVault": {
+          "title": "Delete vault",
+          "confirmDesc": "Permanently deletes this vault and its {{count}} items. This cannot be undone.",
+          "confirmBtn": "Confirm delete",
+          "deleting": "Deleting…",
+          "failedToast": "Couldn't finish deleting this vault — it is still here, but some of its items may already be gone. {{reason}}"
+        },
+        "madePrivateToast_one": "Vault is now private. {{count}} member lost access.",
+        "madePrivateToast_other": "Vault is now private. {{count}} members lost access.",
+        "madePrivateToastEmpty": "Vault is now private."
+      },
+      "rolesPanel": {
+        "permGroup": {
+          "dataAccess": "Data Access",
+          "connectionManagement": "Connection Management",
+          "teamAdministration": "Team Administration",
+          "terminalSessions": "Terminal Sessions"
+        },
+        "perm": {
+          "VIEW_SECRETS": "See passwords and private keys in plain text",
+          "COPY_SECRETS": "Copy passwords and keys to clipboard",
+          "CONNECT": "Launch SSH connections",
+          "EDIT_CONNECTIONS": "Create, modify, and delete connections",
+          "EDIT_IDENTITIES": "Create, modify, and delete SSH identities",
+          "EDIT_KEYS": "Create, modify, and delete SSH keys",
+          "EDIT_SNIPPETS": "Create, modify, and delete command snippets",
+          "EDIT_FOLDERS": "Manage folder structure",
+          "VIEW_AUDIT_LOG": "Read the activity audit log",
+          "INVITE_MEMBERS": "Invite new members to the vault",
+          "MANAGE_MEMBERS": "Assign roles and remove members",
+          "CREATE_CUSTOM_ROLES": "Retired permission — kept for compatibility",
+          "MANAGE_ROLES": "Create, edit, and delete roles",
+          "MANAGE_VAULT": "Rename vault and manage vault settings",
+          "START_TERMINAL_SESSION": "Start multiplayer terminal sessions",
+          "JOIN_TERMINAL_SESSION": "Join existing terminal sessions",
+          "VIEW_TERMINAL_SESSIONS": "See active terminal sessions"
+        },
+        "builtinBadge": "Built-in",
+        "dragToReorder": "Drag to reorder",
+        "deleteRoleTitle": "Delete role",
+        "clickToConfirm": "Click again to confirm",
+        "failedToDelete": "Failed to delete",
+        "editRole": "Edit role",
+        "newRole": "New custom role",
+        "roleName": "Role name",
+        "roleNamePlaceholder": "e.g. Read-only, Deployment, DevOps…",
+        "colorLabel": "Color",
+        "clearColor": "Clear",
+        "preview": "Preview",
+        "permissionsLabel": "Permissions",
+        "saveChanges": "Save changes",
+        "createRole": "Create role",
+        "errorNameRequired": "Name is required",
+        "errorFailedToSave": "Failed to save role",
+        "builtinRoles": "Built-in roles",
+        "customRoles": "Custom roles",
+        "newRoleBtn": "New role",
+        "businessFeature": "Business plan feature",
+        "businessFeatureDesc": "Custom roles with granular permissions are available on the Business plan.",
+        "upgradeBtn": "Upgrade to Business",
+        "noCustomRolesCanEdit": "No custom roles yet. Create one to assign specific permissions.",
+        "noCustomRoles": "No custom roles defined for this team."
+      }
+    },
+    "plugins": {
+      "categoryLabel": "Features",
+      "tabs": {
+        "installed": "Installed ({{count}})",
+        "browse": "Browse",
+        "updateCount_one": "• {{count}} update",
+        "updateCount_other": "• {{count}} updates"
+      },
+      "installed": {
+        "filterPlaceholder": "Filter plugins…",
+        "scanTitle": "Scan for local plugins",
+        "pluginSettingsTitle": "{{name}} Settings",
+        "noConfig": "No configurable settings.",
+        "bundledBadge": "Bundled",
+        "settingsTitle": "Plugin settings",
+        "reloadTitle": "Reload plugin",
+        "uninstallTitle": "Uninstall plugin",
+        "noMatch": "No plugins match your search.",
+        "noneInstalled": "No plugins installed.",
+        "sourceLocal": "Local",
+        "sourceUrl": "URL",
+        "sourceInstalled": "Installed",
+        "unverified": "Unverified",
+        "update": "Update",
+        "updating": "Updating…",
+        "updateTitle": "Update to v{{version}}",
+        "confirmUninstallSeeded": {
+          "title": "Uninstall {{name}}?",
+          "message": "{{name}} is a built-in plugin. Uninstalling removes it from your list — you can reinstall it any time from the Browse tab.",
+          "confirm": "Uninstall"
+        }
+      },
+      "browse": {
+        "searchPlaceholder": "Search plugins…",
+        "refreshTitle": "Refresh catalog",
+        "manageSourcesTitle": "Manage sources",
+        "sourcesHeader": "Plugin Sources",
+        "addSource": "Add source",
+        "addSourcePlaceholder": "https://example.com/plugins.json",
+        "add": "Add",
+        "installedBadge": "Installed",
+        "byAuthor": "by {{author}} · v{{version}}",
+        "noCatalog": "No plugins in catalog.",
+        "noResults": "No results.",
+        "removing": "Removing…",
+        "uninstall": "Uninstall",
+        "installing": "Installing…",
+        "install": "Install",
+        "updateBadge": "update available",
+        "requiresVersion": "Requires v{{version}} or later"
+      },
+      "install": {
+        "integrityFailed": "Plugin bundle failed its integrity check — install blocked.",
+        "alreadyInstalling": "This plugin is already being installed — check Settings › Features.",
+        "failed": "Failed to install plugin.",
+        "versionUnsupported": "This plugin requires app version {{version}} or later."
+      },
+      "deepLinkInstall": {
+        "title": "Install this plugin?",
+        "body": "This link installs a plugin. A plugin runs code inside RoMix with the permissions listed below.",
+        "summary": "{{name}} {{version}} by {{author}}",
+        "source": "From the {{source}} catalogue.",
+        "action": "Install",
+        "failed": "This link does not name a plugin RoMix can install"
+      },
+      "permissionModal": {
+        "installTitle": "Install {{name}}?",
+        "installBody": "This plugin runs with the app's full privileges. It requests these permissions:",
+        "updateTitle": "Update {{name}}?",
+        "updateBody": "This update requests new permissions. Review them before continuing:",
+        "newPermissions": "New permissions",
+        "noPermissions": "This plugin requests no special permissions.",
+        "installConfirm": "Install",
+        "updateConfirm": "Update",
+        "permissions": {
+          "readOnlyHeading": "Read-only access",
+          "readOnlyWarning": "The plugin can see this, but cannot change or delete anything with it.",
+          "dangerHeading": "Powerful permissions",
+          "dangerWarning": "These give the plugin far-reaching access. Grant them only to a plugin you trust.",
+          "terminalRead": {
+            "label": "Read terminal output",
+            "description": "Read the visible output and scrollback of your terminal sessions."
+          },
+          "terminalStream": {
+            "label": "Watch terminal output live",
+            "description": "Continuously watch everything printed in your terminal sessions, as it happens."
+          },
+          "terminalWrite": {
+            "label": "Type into your terminals",
+            "description": "Send input and run commands in your terminal sessions — as if typing them yourself."
+          },
+          "keychainRead": {
+            "label": "Read its own stored secrets",
+            "description": "Read secrets this plugin previously stored in your device keychain."
+          },
+          "keychainWrite": {
+            "label": "Store secrets on your device",
+            "description": "Save secrets to your device's OS keychain."
+          },
+          "metricsRead": {
+            "label": "Read system metrics",
+            "description": "Read CPU, memory, disk and network statistics from your connected hosts."
+          },
+          "dockerRead": {
+            "label": "Read Docker information",
+            "description": "List containers, images, volumes, networks and stacks, and read container logs. Logs can contain passwords or tokens."
+          },
+          "processesRead": {
+            "label": "Read process information",
+            "description": "List running processes on your connected hosts."
+          },
+          "processesManage": {
+            "label": "Manage processes",
+            "description": "List and kill running processes on your connected hosts."
+          },
+          "dockerManage": {
+            "label": "Manage Docker",
+            "description": "List, start, stop and delete containers, images, volumes, networks and stacks. This can permanently destroy data."
+          },
+          "portsForward": {
+            "label": "Forward ports to this computer",
+            "description": "Open SSH tunnels from your connected hosts to local ports on this computer, and open the resulting address in your browser or clipboard."
+          },
+          "proxmoxRead": {
+            "label": "Read Proxmox information",
+            "description": "List LXC containers and their snapshots."
+          },
+          "proxmoxManage": {
+            "label": "Manage Proxmox",
+            "description": "List and control LXC containers, including creating, deleting and rolling back snapshots. This can permanently destroy data."
+          },
+          "sftpRead": {
+            "label": "Read files",
+            "description": "Browse and read files on your saved SSH/FTP hosts and on this computer."
+          },
+          "sftpWrite": {
+            "label": "Write and move files",
+            "description": "Create, rename, overwrite and delete files on your saved SSH/FTP hosts and on this computer, and copy files between them. This can permanently destroy data."
+          },
+          "audit": {
+            "label": "Record audit events",
+            "description": "Add entries to your audit log describing what it did. For a host in a team vault, these entries are also sent to that team's server."
+          },
+          "auditRead": {
+            "label": "Read the activity log",
+            "description": "Read this device's activity log, including which hosts were reached, which files were touched and what other plugins did. When a team is named, it also reads that team's server-side log — every member's activity."
+          },
+          "mcpContribute": {
+            "label": "Expose tools to external AI agents",
+            "description": "Lets this plugin add its own commands to the RoMix MCP server, so any external AI agent you have connected can run them — using this plugin's own permissions."
+          },
+          "vaultsRead": {
+            "label": "See your vaults",
+            "description": "See the names of your vaults, including team vaults, and how they are organized."
+          },
+          "vaultsWrite": {
+            "label": "Create and delete vaults",
+            "description": "Create, rename and delete your vaults. Deleting a vault can delete everything filed in it."
+          },
+          "foldersRead": {
+            "label": "See your folders",
+            "description": "See the folders you organize hosts, keys, port forwards and snippets into."
+          },
+          "foldersWrite": {
+            "label": "Create and delete folders",
+            "description": "Create, rename and delete folders. Deleting a folder can delete everything filed in it."
+          },
+          "sessionsRead": {
+            "label": "See your sessions",
+            "description": "See which terminal sessions are open and when they change."
+          },
+          "sessionsWrite": {
+            "label": "Open and close sessions",
+            "description": "Open new terminal sessions and close existing ones."
+          },
+          "connectionsRead": {
+            "label": "Read your connections",
+            "description": "Read your saved connections and their details."
+          },
+          "connectionsWrite": {
+            "label": "Manage your connections",
+            "description": "Create, edit, and delete your saved connections."
+          },
+          "keysRead": {
+            "label": "Read your SSH keys",
+            "description": "List your saved SSH keys, and append one to a saved host's authorized_keys over SSH."
+          },
+          "keysWrite": {
+            "label": "Manage your SSH keys",
+            "description": "Create and delete SSH keys on your behalf."
+          },
+          "identitiesRead": {
+            "label": "Read your identities",
+            "description": "List your saved identities."
+          },
+          "identitiesWrite": {
+            "label": "Manage your identities",
+            "description": "Create and delete identities on your behalf."
+          },
+          "snippetsRead": {
+            "label": "Read your snippets",
+            "description": "List your saved snippets and the commands they run."
+          },
+          "snippetsWrite": {
+            "label": "Manage your snippets",
+            "description": "Create, edit, move and delete your saved snippets."
+          },
+          "snippetsRun": {
+            "label": "Run your snippets on your hosts",
+            "description": "Execute a saved snippet against a host, connecting to it if needed. Its commands run with your own access, exactly as if you ran them yourself."
+          },
+          "portForwardingRead": {
+            "label": "Read your port forwards",
+            "description": "List your saved port forwarding rules and the tunnels open right now."
+          },
+          "portForwardingWrite": {
+            "label": "Manage your port forwards",
+            "description": "Create, edit, move and delete your saved port forwarding rules."
+          },
+          "knownHostsRead": {
+            "label": "Read your known hosts",
+            "description": "List the SSH host keys you have trusted, with their fingerprints."
+          },
+          "knownHostsWrite": {
+            "label": "Trust and remove host keys",
+            "description": "Authorise an SSH host key, or delete one you trusted. A trusted key means connections to that host are accepted without asking you."
+          },
+          "historyRead": {
+            "label": "Read your command history",
+            "description": "Search the commands you typed in terminals. These can contain passwords or tokens you typed in plain text."
+          },
+          "transfersRead": {
+            "label": "See file transfers",
+            "description": "See the file transfers running now, including their file names, progress and errors."
+          },
+          "transfersWrite": {
+            "label": "Cancel and retry transfers",
+            "description": "Cancel a file transfer that is running, or start a failed one again — including transfers you started yourself."
+          },
+          "healthRead": {
+            "label": "See host reachability",
+            "description": "See which of your saved hosts last answered a reachability check, and how quickly."
+          },
+          "vaultRead": {
+            "label": "Read your vault",
+            "description": "Read data stored in your vault."
+          },
+          "vaultWrite": {
+            "label": "Write to your vault",
+            "description": "Store and change data in your vault."
+          },
+          "syncRead": {
+            "label": "Read sync data",
+            "description": "Read this plugin's own data synced across your devices, and see the status of your own configuration sync."
+          },
+          "syncWrite": {
+            "label": "Write sync data",
+            "description": "Store and change data synced across your devices."
+          },
+          "panesRead": {
+            "label": "Read the terminal layout",
+            "description": "See your open tabs and split panes, and which session is in each."
+          },
+          "panesWrite": {
+            "label": "Arrange terminal panes",
+            "description": "Split, move, detach and focus terminal panes. Sessions stay open; nothing is closed."
+          },
+          "teamRead": {
+            "label": "Read your teams",
+            "description": "See your teams, who belongs to them, their roles, and which members hold the team vault key."
+          },
+          "teamWrite": {
+            "label": "Manage team members",
+            "description": "Invite people to your teams, remove members, and change what role they hold."
+          },
+          "sharingRead": {
+            "label": "Read shared terminals",
+            "description": "See which of your terminal sessions are shared, who is watching them, and who holds control."
+          },
+          "sharingWrite": {
+            "label": "Share live terminals",
+            "description": "Stream a live terminal session to members of your teams, stop sharing, and hand control of it to a participant who asked for it."
+          },
+          "settingsRead": {
+            "label": "Read app settings",
+            "description": "See every setting in this app and its current value."
+          },
+          "settingsWrite": {
+            "label": "Change app settings",
+            "description": "Change any setting in this app, including ones that turn off a safeguard."
+          },
+          "accountRead": {
+            "label": "Read your subscription",
+            "description": "See your plan, trial status, seats and billing state."
+          },
+          "pluginsManage": {
+            "label": "Manage plugins",
+            "description": "Install, update, remove, enable and disable plugins, and add marketplace sources. An installed plugin runs code inside RoMix with the permissions it declares."
+          },
+          "importExportRead": {
+            "label": "Export your data",
+            "description": "Export connections, identities, SSH keys, snippets and port-forwarding rules. Bundles containing passwords or private keys can only be exported encrypted."
+          },
+          "importExportWrite": {
+            "label": "Import data",
+            "description": "Import connections, identities, SSH keys, snippets and port-forwarding rules into a vault. Existing items are never overwritten."
+          },
+          "storage": {
+            "label": "Store plugin data",
+            "description": "Save this plugin's own settings and data on your device."
+          },
+          "http": {
+            "label": "Access the network",
+            "description": "Make network requests to external services."
+          },
+          "cryptoDerive": {
+            "label": "Derive encryption keys",
+            "description": "Derive an encryption key from a passphrase you provide. Does not grant access to your stored secrets."
+          },
+          "fs": {
+            "label": "Access files",
+            "description": "Read and write files on your device."
+          },
+          "ui": {
+            "label": "Show interface elements",
+            "description": "Add its own panels and controls to the app."
+          },
+          "notifications": {
+            "label": "Show notifications",
+            "description": "Show you notifications and toasts."
+          },
+          "settingsPage": {
+            "label": "Add a settings page",
+            "description": "Add its own page to Settings."
+          },
+          "rightPanel": {
+            "label": "Add a side panel",
+            "description": "Add a panel to the session side area."
+          },
+          "globalPanel": {
+            "label": "Add an app-wide panel",
+            "description": "Add a panel available across the whole app."
+          },
+          "themes": {
+            "label": "Add color themes",
+            "description": "Add its own color themes you can select in the app."
+          },
+          "omniCommands": {
+            "label": "Add command-palette actions",
+            "description": "Add its own actions to the command palette."
+          },
+          "uiContributions": {
+            "label": "Add interface elements",
+            "description": "Add its own elements to the app's interface."
+          }
+        }
+      }
+    },
+    "sftp": {
+      "downloads": {
+        "title": "Downloads",
+        "folderLabel": "Download folder",
+        "notSet": "Not set — chosen on first download",
+        "changeFolder": "Change folder"
+      },
+      "transfers": {
+        "title": "Transfers",
+        "tarAcceleration": {
+          "title": "Tar acceleration",
+          "descPre": "Pack directories into a single tar.gz before transfer — much faster for many small files. Requires ",
+          "descPost": " on both sides."
+        }
+      },
+      "filePanel": {
+        "showHidden": {
+          "title": "Show hidden files"
+        },
+        "title": "File Panel",
+        "autoRefresh": {
+          "title": "Auto-refresh",
+          "desc": "Silently re-fetches directory contents in the background"
+        },
+        "refreshInterval": {
+          "title": "Refresh interval",
+          "desc": "Minimum 0.5 s",
+          "unit": "s"
+        }
+      },
+      "editor": {
+        "maxBytes": {
+          "title": "Maximum editable file size"
+        },
+        "title": "Editor",
+        "autoSave": {
+          "title": "Auto-save",
+          "desc": "Automatically save file changes as you type"
+        }
+      }
+    },
+    "portForwarding": {
+      "automationTitle": "Automation",
+      "autoForward": {
+        "title": "Automatic port forwarding",
+        "desc": "Detected listening ports are forwarded automatically during SSH sessions"
+      },
+      "notifications": {
+        "title": "Forwarding notifications",
+        "desc": "Show a notification each time a port is auto-forwarded"
+      }
+    },
+    "hosts": {
+      "connectivityTitle": "Connectivity",
+      "reachability": {
+        "title": "Reachability check",
+        "desc": "Probes the SSH port and shows a status dot + latency on each host card. Can be disabled per host in the host's settings."
+      },
+      "pollInterval": {
+        "title": "Poll interval",
+        "desc": "Background check cadence for the hosts page."
+      },
+      "ms": "ms",
+      "activeInterval": {
+        "title": "Active session interval",
+        "desc": "Faster cadence used for the latency chip in the terminal status bar."
+      },
+      "keepalive": {
+        "title": "Keepalive",
+        "desc": "How quickly a session is declared lost when the server stops responding. {{detail}}. Can be overridden per host."
+      },
+      "keepalivePresets": {
+        "fast": {
+          "label": "Fast",
+          "detail": "Detects a dropped connection in ~4s"
+        },
+        "balanced": {
+          "label": "Balanced",
+          "detail": "~9s; tolerates a brief network blip"
+        },
+        "tolerant": {
+          "label": "Tolerant",
+          "detail": "~20s; for flaky networks"
+        },
+        "off": {
+          "label": "Off",
+          "detail": "No keepalive probes"
+        }
+      },
+      "persistentSessions": {
+        "title": "Persistent sessions",
+        "desc": "Keep your shell and running processes alive across disconnects by wrapping the remote shell in tmux (falls back to screen). Requires tmux or screen on the host. Can be overridden per host, under Advanced in the connection's settings."
+      },
+      "terminalTitle": "Terminal",
+      "shellIntegration": {
+        "title": "Shell integration",
+        "desc": "Hooks the remote/local shell to report its working directory (OSC 7) for cwd-aware file panels. If a host's welcome banner or prompt looks wrong, disable it there. Can be overridden per host, under Advanced in the connection's settings."
+      },
+      "teamPresenceTitle": "Team presence",
+      "teamPresence": {
+        "title": "Share which team-vault hosts you're using",
+        "desc": "When on, your avatar appears on a host card while you have a terminal open to it. Only teammates with access to the host see it."
+      }
+    },
+    "toggleDefs": {
+      "cursorBlink": {
+        "label": "Cursor Blink"
+      },
+      "selectToCopy": {
+        "label": "Select to Copy"
+      },
+      "dragSelectsText": {
+        "label": "Drag Selects Text"
+      },
+      "groupTabsByHost": {
+        "label": "Group Tabs by Host"
+      },
+      "ignoreBracketedPaste": {
+        "label": "Plain Paste (No Bracketed Paste)"
+      },
+      "pasteImageAsPath": {
+        "label": "Paste Images as a File Path"
+      },
+      "keywordHighlight": {
+        "label": "Keyword Highlighting"
+      },
+      "autoForward": {
+        "label": "Automatic Port Forwarding"
+      },
+      "forwardingNotifications": {
+        "label": "Port Forwarding Notifications"
+      },
+      "sftpTar": {
+        "label": "SFTP Tar Acceleration"
+      },
+      "sftpAutoRefresh": {
+        "label": "SFTP Auto-Refresh"
+      },
+      "reachability": {
+        "label": "Reachability Check"
+      },
+      "teamPresence": {
+        "label": "Team Presence"
+      },
+      "shellIntegration": {
+        "label": "Shell Integration"
+      },
+      "persistentSessions": {
+        "label": "Persistent Sessions"
+      },
+      "restoreWorkspace": {
+        "label": "Restore Workspace on Launch"
+      },
+      "crossDeviceSessions": {
+        "label": "Cross-Device Sessions"
+      },
+      "changelogPopup": {
+        "label": "Show What's New After Updates"
+      },
+      "category": {
+        "appearance": "Appearance",
+        "portForwarding": "Port Forwarding",
+        "sftp": "SFTP",
+        "hosts": "Hosts",
+        "updates": "Updates",
+        "plugins": "Features",
+        "integrations": "Integrations"
+      },
+      "pluginInstallReview": {
+        "label": "Review permissions before installing plugins"
+      },
+      "mcpServer": {
+        "label": "MCP Server"
+      },
+      "aiAutocomplete": {
+        "label": "AI Autocomplete"
+      }
+    },
+    "shortcuts": {
+      "searchPlaceholder": "Search shortcuts…",
+      "clearSearch": "Clear search",
+      "resetAll": "Reset all",
+      "resetAllTitle": "Reset all shortcuts to defaults",
+      "statusRecording": "Press a key combination… (Esc to cancel)",
+      "statusIdle": "Click a shortcut to rebind it.",
+      "result_one": "{{count}} result",
+      "result_other": "{{count}} results",
+      "noMatch": "No shortcuts match \"{{query}}\"",
+      "bindingRecordingTitle": "Press a key combo or Esc to cancel",
+      "bindingIdleTitle": "Click to rebind",
+      "pressKey": "Press key…",
+      "conflict": "Conflict",
+      "aliasTitle": "Fixed shortcut — always active",
+      "group": {
+        "global": "Global",
+        "tabs": "Tabs",
+        "navigation": "Navigation",
+        "editing": "Editing",
+        "other": "Other"
+      },
+      "items": {
+        "omni": {
+          "label": "Omni Search",
+          "desc": "Access everything from one place"
+        },
+        "shortcuts": {
+          "label": "Keyboard Shortcuts",
+          "desc": "Open shortcut settings"
+        },
+        "themes": {
+          "label": "Settings",
+          "desc": "Open settings"
+        },
+        "newTab": {
+          "label": "New Tab",
+          "desc": "Open the connection picker"
+        },
+        "duplicateSession": {
+          "label": "Duplicate Session",
+          "desc": "Open a second terminal on the same host"
+        },
+        "duplicateSessionSplit": {
+          "label": "Duplicate Into Split",
+          "desc": "Open a second terminal beside the current one"
+        },
+        "splitVertical": {
+          "label": "Vertical Split",
+          "desc": "Open a second terminal in a vertical split"
+        },
+        "splitHorizontal": {
+          "label": "Horizontal Split",
+          "desc": "Open a second terminal in a horizontal split"
+        },
+        "closeTab": {
+          "label": "Close Tab",
+          "desc": "Close active session"
+        },
+        "nextTab": {
+          "label": "Next Tab",
+          "desc": "Switch to next tab"
+        },
+        "prevTab": {
+          "label": "Previous Tab",
+          "desc": "Switch to prev tab"
+        },
+        "sidebar": {
+          "label": "Toggle Sidebar",
+          "desc": "Show/hide sidebar"
+        },
+        "delete": {
+          "label": "Delete Selected",
+          "desc": "Delete selected items"
+        },
+        "copy": {
+          "label": "Copy",
+          "desc": "Copy the selected items to the clipboard"
+        },
+        "cut": {
+          "label": "Cut",
+          "desc": "Cut the selected items to the clipboard"
+        },
+        "paste": {
+          "label": "Paste",
+          "desc": "Paste clipboard items into the current folder"
+        },
+        "undo": {
+          "label": "Undo",
+          "desc": "Undo last action"
+        },
+        "redo": {
+          "label": "Redo",
+          "desc": "Redo last undone action"
+        },
+        "filter": {
+          "label": "Focus Filter",
+          "desc": "Focus the search filter"
+        },
+        "terminalSearch": {
+          "label": "Find in Terminal",
+          "desc": "Search the terminal scrollback"
+        },
+        "history": {
+          "label": "History Panel",
+          "desc": "Open command history in right panel"
+        },
+        "snippets": {
+          "label": "Snippets Panel",
+          "desc": "Open snippets in right panel"
+        },
+        "panelThemes": {
+          "label": "Themes Panel",
+          "desc": "Open themes in right panel"
+        },
+        "panelNotes": {
+          "label": "Notes Panel",
+          "desc": "Open host notes in right panel"
+        }
+      }
+    },
+    "aiAutocomplete": {
+      "heading": "AI Autocomplete",
+      "enabled": {
+        "title": "Enable AI Autocomplete",
+        "desc": "Show AI command suggestions in the SSH sidebar."
+      },
+      "provider": "Provider",
+      "baseUrl": "Base URL",
+      "resetUrl": "Reset URL",
+      "apiKey": "API key",
+      "apiKeyPlaceholder": "Stored in the encrypted app vault",
+      "authMethod": "Authentication",
+      "apiKeyMethod": "API key",
+      "oauthMethod": "ChatGPT plan",
+      "oauthAccountsError": "Could not load ChatGPT accounts. Try again.",
+      "oauthAccountsLoading": "Loading ChatGPT accounts…",
+      "oauthAccount": "ChatGPT account",
+      "oauthSelectAccount": "Select an account",
+      "oauthAccountLabel": "{{account}} · Connection {{number}}",
+      "oauthAccountUnnamed": "ChatGPT account",
+      "oauthSignedOut": "Signed out. Continue with ChatGPT to reconnect this account.",
+      "oauthStatusUnchecked": "Session not checked. Refresh models or continue with ChatGPT.",
+      "oauthAddAccount": "Add account",
+      "oauthSignIn": "Continue with ChatGPT",
+      "oauthLoading": "Opening ChatGPT…",
+      "oauthSignOut": "Sign out",
+      "oauthSignedIn": "Signed in as {{account}}",
+      "oauthTimeout": "ChatGPT sign-in timed out. Try again.",
+      "oauthRevocationUnconfirmed": "Signed out locally. Remote revocation could not be confirmed. Disconnect RoMix in ChatGPT Settings if needed.",
+      "oauthManageUsage": "Manage ChatGPT usage",
+      "oauthRequired": "Sign in with ChatGPT to load models.",
+      "oauthError": "Could not complete ChatGPT sign-in.",
+      "apiKeyRequired": "Enter an API key before loading models.",
+      "model": "Model",
+      "refresh": "Refresh models",
+      "loading": "Loading models…",
+      "noModels": "Select a model",
+      "modelsError": "Could not load models from this provider.",
+      "timeout": "Model refresh timed out. Check the URL and credentials.",
+      "credentialTimeout": "Credential access timed out. Unlock the app vault and try again.",
+      "modelsTimeout": "Model discovery timed out while contacting the provider.",
+      "privacy": "Only shell, operating system/distribution, and architecture are sent as SSH context."
+    }
+  }
+}

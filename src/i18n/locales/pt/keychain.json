@@ -1,0 +1,160 @@
+{
+  "keychain": {
+    "common": {
+      "general": "Geral",
+      "label": "Etiqueta",
+      "tags": "Etiquetas",
+      "folder": "Pasta",
+      "optional": "(opcional)",
+      "username": "Utilizador",
+      "password": "Palavra-passe",
+      "privateKey": "Chave privada",
+      "publicKey": "Chave pública",
+      "passphrase": "Frase de acesso",
+      "addToHost": "Adicionar ao host",
+      "disableCloudSync": "Desativar sincronização na nuvem",
+      "enableCloudSync": "Ativar sincronização na nuvem",
+      "cloudSyncDisabledTitle": "Sincronização na nuvem desativada"
+    },
+    "toolbar": {
+      "filterPlaceholder": "Filtrar...",
+      "newKey": "Nova chave",
+      "newKeyOptionsAriaLabel": "Opções de nova chave",
+      "generateKeyPair": "Gerar par de chaves",
+      "newIdentity": "Nova identidade",
+      "newFolder": "Nova pasta"
+    },
+    "page": {
+      "all": "Tudo",
+      "folders": "Pastas",
+      "new": "Novo",
+      "pinned": "Afixados",
+      "ejectMoveTo": "Mover para {{name}}",
+      "ejectRemoveFromFolder": "Remover da pasta",
+      "bulk": {
+        "moveItemsTo_one": "Mover {{count}} item para",
+        "moveItemsTo_other": "Mover {{count}} itens para",
+        "copyItemsTo_one": "Copiar {{count}} item para",
+        "copyItemsTo_other": "Copiar {{count}} itens para",
+        "enableCloudSync": "Ativar sincronização na nuvem ({{count}})",
+        "disableCloudSync": "Desativar sincronização na nuvem ({{count}})",
+        "exportPublicKeys_one": "Exportar {{count}} chave pública",
+        "exportPublicKeys_other": "Exportar {{count}} chaves públicas",
+        "deleteItems_one": "Eliminar {{count}} item",
+        "deleteItems_other": "Eliminar {{count}} itens"
+      },
+      "confirmDeleteFolder": {
+        "title": "Eliminar pasta",
+        "message_one": "Isto irá eliminar a pasta, as suas subpastas e o {{count}} item no seu interior. Isto não pode ser anulado.",
+        "message_other": "Isto irá eliminar a pasta, as suas subpastas e os {{count}} itens no seu interior. Isto não pode ser anulado.",
+        "messageEmpty": "Isto irá eliminar a pasta e tudo o que está no seu interior. Isto não pode ser anulado."
+      },
+      "confirmDelete": {
+        "title_one": "Eliminar {{count}} item",
+        "title_other": "Eliminar {{count}} itens",
+        "message_one": "Tem a certeza de que quer eliminar {{count}} item? Isto não pode ser anulado.",
+        "message_other": "Tem a certeza de que quer eliminar {{count}} itens? Isto não pode ser anulado.",
+        "folderCascade_one": "{{count}} item arquivado nas pastas selecionadas também será eliminado.",
+        "folderCascade_other": "{{count}} itens arquivados nas pastas selecionadas também serão eliminados."
+      },
+      "vaultCascade": {
+        "moveDescription": "Mover \"{{folderName}}\" também moverá os seguintes itens para {{targetVaultName}}:",
+        "copyDescription": "Copiar \"{{folderName}}\" também copiará os seguintes itens para {{targetVaultName}}:"
+      }
+    },
+    "cards": {
+      "addedOn": "adicionado {{date}}",
+      "passwordBadge": "Palavra-passe",
+      "sshKeysLabel": "Chaves SSH",
+      "identitiesLabel": "Identidades",
+      "keySection": {
+        "emptyTitle": "Ainda não há chaves SSH",
+        "emptyDescription": "Guarde pares de chaves SSH reutilizáveis",
+        "addButton": "Adicionar chave"
+      },
+      "identitySection": {
+        "emptyTitle": "Ainda não há identidades",
+        "emptyDescription": "Combine um utilizador com credenciais para reutilizar em vários hosts",
+        "addButton": "Adicionar identidade"
+      },
+      "pin": {
+        "unpinForMe": "Desafixar para mim",
+        "showInMyView": "Mostrar na minha vista",
+        "hideForMe": "Ocultar para mim",
+        "pinForMe": "Afixar para mim",
+        "unpin": "Desafixar",
+        "pin": "Afixar",
+        "unpinForTeam": "Desafixar para a equipa",
+        "pinForTeam": "Afixar para a equipa"
+      }
+    },
+    "keyForm": {
+      "titleEdit": "Editar chave",
+      "modeImport": "Importar",
+      "modeGenerate": "Gerar",
+      "sectionKeyMaterial": "Material da chave",
+      "sectionImportFromFile": "Importar de ficheiro",
+      "sectionKeyExport": "Exportação da chave",
+      "unknownType": "Tipo desconhecido",
+      "invalidKey": "Chave inválida",
+      "invalidPublicKey": "Não é uma chave pública SSH — era esperado \"ssh-ed25519 AAAA… comentário\" numa linha. Não será guardada e não pode ser adicionada a um host.",
+      "keyPassphrasePlaceholder": "Frase de acesso da chave"
+    },
+    "detectedKeys": {
+      "sectionLabel": "Detetadas em ~/.ssh"
+    },
+    "identityForm": {
+      "titleEdit": "Editar identidade",
+      "sectionCredentials": "Credenciais",
+      "sectionNewKeyMaterial": "Novo material de chave",
+      "sectionLinkedTo": "Ligada a",
+      "sshKeyLabel": "Chave SSH",
+      "noKey": "Sem chave",
+      "newKeyInline": "Nova chave (inline)...",
+      "unnamedKey": "Chave sem nome",
+      "namePlaceholder": "A minha identidade (opcional)",
+      "keyLabel": "Etiqueta da chave",
+      "keyLabelPlaceholder": "A minha chave SSH (opcional)",
+      "editHostTitle": "Editar host",
+      "unlinkTitle": "Desligar — copiar credenciais inline para o host"
+    },
+    "exportPanel": {
+      "exportSectionLabel": "Exportar",
+      "destinationHost": "Host de destino",
+      "selectHostPlaceholder": "Selecionar um host…",
+      "location": "Localização",
+      "filename": "Nome do ficheiro",
+      "unixOnlyNotice": "A exportação de chaves suporta atualmente apenas sistemas UNIX. Use a secção Avançado para personalizar o script de exportação.",
+      "missingPublicKeyNotice": "Esta chave não tem a metade pública para enviar. Abra-a no chaveiro e cole a sua linha .pub — ou adicione a sua frase de acesso, para que a metade pública possa ser derivada da privada.",
+      "advanced": "Avançado",
+      "exportScriptLabel": "Script de exportação",
+      "successMessage": "Chave exportada com sucesso",
+      "exportingLabel": "A exportar…",
+      "publicKeyNotFoundError": "Chave pública não encontrada",
+      "multilinePublicKeyError": "A chave pública não é válida — tem de ser uma única linha",
+      "invalidPublicKeyError": "A chave pública não é válida — tem de ser uma chave pública SSH na forma \"tipo base64 [comentário]\"",
+      "invalidLocationError": "A localização tem de ser um caminho sob a home remota, sem segmento \"..\"",
+      "invalidFilenameError": "O nome do ficheiro não pode conter um separador de caminho",
+      "remoteCommandFailedError": "O comando remoto falhou: {{detail}}",
+      "remoteCommandFailedUnknownError": "O comando remoto falhou (código de saída {{code}})"
+    },
+    "dropZone": {
+      "loaded": "Ficheiro de chave carregado",
+      "error": "Não foi possível ler o ficheiro",
+      "dropToLoad": "Largue para carregar o ficheiro de chave",
+      "dropHere": "Largue aqui um ficheiro de chave",
+      "hint": ".pem, .key, .pub ou qualquer ficheiro de chave SSH"
+    },
+    "genFields": {
+      "sectionKeyType": "Tipo de chave",
+      "ellipticCurve": "Curva elíptica",
+      "keySizeBits": "Tamanho da chave (bits)",
+      "passphrasePlaceholder": "Frase de acesso opcional",
+      "savePassphrase": "Guardar frase de acesso",
+      "cipher": "Cifra",
+      "rounds": "Iterações",
+      "roundsTooltip": "Número de iterações bcrypt-pbkdf usadas para derivar a chave de encriptação da sua frase de acesso. Valores mais altos atrasam ataques de força bruta ao custo de um carregamento de chave ligeiramente mais lento. O padrão do OpenSSH é 16; 100 é um bom equilíbrio.",
+      "generating": "A gerar…"
+    }
+  }
+}

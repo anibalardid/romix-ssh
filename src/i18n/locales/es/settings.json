@@ -1,0 +1,934 @@
+{
+  "settings": {
+    "terminal": {
+      "heading": "Comportamiento de la terminal",
+      "preferredShell": {
+        "title": "Shell preferido"
+      },
+      "scrollback": {
+        "title": "Historial de la terminal",
+        "desc": "Líneas que se conservan por sesión. Aplica a las terminales nuevas.",
+        "option": "{{count}} líneas"
+      },
+      "cursorStyle": {
+        "title": "Estilo del cursor",
+        "desc": "Forma del cursor de la terminal.",
+        "bar": "Barra",
+        "block": "Bloque",
+        "underline": "Subrayado"
+      },
+      "cursorBlink": {
+        "title": "Parpadeo del cursor",
+        "desc": "Hace parpadear el cursor de la terminal."
+      },
+      "selectToCopy": {
+        "title": "Seleccionar para copiar",
+        "desc": "Copia el texto al portapapeles en cuanto lo seleccionas en una terminal."
+      },
+      "dragSelectsText": {
+        "title": "Arrastrar selecciona texto",
+        "desc": "Selecciona texto con un arrastre simple aunque un programa (tmux, vim, htop) tenga el mouse. Un clic sigue llegando al programa; mantén Ctrl mientras arrastras para enviarle el arrastre."
+      },
+      "ignoreBracketedPaste": {
+        "title": "Pegado simple (sin bracketed paste)",
+        "desc": "Pega como texto plano, sin los marcadores \\x1b[200~ / \\x1b[201~. Corrige la entrada corrupta (por ejemplo \"200~\") al pegar en prompts de sudo o apps de consola que no admiten bracketed paste."
+      },
+      "pasteImageAsPath": {
+        "title": "Pegar imágenes como ruta de archivo",
+        "desc": "Si el portapapeles tiene una imagen, la sube al host SSH (~/.cache/romix/pastes, solo el dueño, se borra a los 7 días) y pega su ruta. Así las herramientas del host, como Claude Code, pueden adjuntar una captura. Si desde ahí haces otro SSH, la ruta apunta a este primer host."
+      },
+      "keywordHighlight": {
+        "title": "Resaltado de palabras",
+        "desc": "Colorea palabras como “error” o “warning” en la salida de los comandos. Funciona en sesiones con integración del shell.",
+        "addRule": "Agregar regla",
+        "deleteRule": "Eliminar regla",
+        "ruleEnabled": "Activar regla",
+        "color": "Color",
+        "wordsPlaceholder": "Agregar una palabra…",
+        "removeWord": "Quitar {{word}}"
+      }
+    },
+    "appearance": {
+      "interface": "Interfaz",
+      "language": {
+        "title": "Idioma"
+      },
+      "groupTabsByHost": {
+        "title": "Agrupar pestañas por host",
+        "desc": "Las sesiones del mismo host comparten una pestaña. Pasa el cursor para cambiar entre ellas."
+      },
+      "colorTheme": "Tema de color",
+      "import": "Importar",
+      "importTitle": "Importar tema(s)",
+      "exportAll": "Exportar todos",
+      "exportAllTitle": "Exportar todos los temas personalizados",
+      "exportTheme": "Exportar tema",
+      "editTheme": "Editar tema",
+      "deleteTheme": "Eliminar tema",
+      "newCustomTheme": "Nuevo tema personalizado",
+      "uiScale": {
+        "title": "Escala de la interfaz",
+        "desc": "Acerca o aleja toda la interfaz.",
+        "clickHint": "Haz clic para escribir un valor",
+        "zoomOut": "Alejar",
+        "zoomIn": "Acercar",
+        "resetTitle": "Restablecer escala",
+        "reset": "Restablecer"
+      },
+      "terminalFontSize": {
+        "title": "Tamaño de fuente de la terminal",
+        "desc": "Cambia el tamaño del texto de la terminal sin escalar el resto de la interfaz.",
+        "clickHint": "Haz clic para escribir un valor",
+        "zoomOut": "Texto más chico",
+        "zoomIn": "Texto más grande",
+        "resetTitle": "Usar el tamaño de fuente del tema",
+        "reset": "Restablecer"
+      },
+      "automation": {
+        "themeMode": "Modo automático del tema",
+        "title": "Tema automático",
+        "desc": "Cambia entre un tema claro y uno oscuro automáticamente",
+        "lightTheme": "Tema claro",
+        "darkTheme": "Tema oscuro",
+        "mode": "Modo",
+        "modeManual": "Manual",
+        "modeSystem": "Seguir el sistema",
+        "modeSchedule": "Horario",
+        "modeSunset": "Amanecer / atardecer",
+        "lightStarts": "Empieza el claro",
+        "darkStarts": "Empieza el oscuro",
+        "useMyLocation": "Usar mi ubicación",
+        "latitude": "Latitud",
+        "longitude": "Longitud",
+        "sunToday": "Hoy: amanecer {{sunrise}}, atardecer {{sunset}}",
+        "locationNeeded": "Define una ubicación para usar amanecer/atardecer"
+      }
+    },
+    "nav": {
+      "appearance": {
+        "label": "Apariencia",
+        "keywords": ["tema", "color", "fuente", "interfaz"]
+      },
+      "security": {
+        "label": "Seguridad",
+        "keywords": ["contraseña maestra", "bloqueo", "bóveda", "borrar", "contraseña"]
+      },
+      "plugins": {
+        "label": "Funciones",
+        "keywords": ["funciones", "features", "extensiones", "complementos"]
+      },
+      "integrations": {
+        "label": "Integraciones",
+        "keywords": ["mcp", "claude", "claude code", "servidor", "socket", "agente"]
+      },
+      "terminal": {
+        "label": "Terminal",
+        "keywords": ["historial", "cursor", "pegar", "bracketed", "copiar", "búfer"]
+      },
+      "sftp": {
+        "label": "SFTP",
+        "keywords": ["archivo", "transferencia", "ftp", "archivos"]
+      },
+      "portForwarding": {
+        "label": "Reenvío de puertos",
+        "keywords": ["túnel", "reenvío", "puertos", "ssh", "auto"]
+      },
+      "hosts": {
+        "label": "Hosts",
+        "keywords": ["ping", "disponibilidad", "conectividad", "estado"]
+      },
+      "shortcuts": {
+        "label": "Atajos",
+        "keywords": ["atajo", "tecla", "redefinir", "teclado"]
+      },
+      "diagnostics": {
+        "label": "Diagnóstico",
+        "keywords": ["diagnóstico", "error", "reporte", "registro", "depurar", "issue"]
+      },
+      "about": {
+        "label": "Acerca de",
+        "keywords": ["versión", "actualización", "lanzamiento", "novedades"]
+      },
+      "aiAutocomplete": {
+        "label": "Autocompletado con IA",
+        "keywords": ["ia", "autocompletado", "comandos", "ssh", "proveedor"]
+      }
+    },
+    "chrome": {
+      "title": "Ajustes",
+      "close": "Cerrar ajustes",
+      "back": "Atrás",
+      "openHint": "Ctrl+, para abrir",
+      "expandPluginGroup": "Expandir ajustes de funciones",
+      "collapsePluginGroup": "Contraer ajustes de funciones"
+    },
+    "shared": {
+      "cancel": "Cancelar",
+      "resetToDefault": "Volver al valor predeterminado",
+      "modifiedFromDefault": "Distinto del valor predeterminado"
+    },
+    "account": {
+      "modeTitle": "Modo de cuenta",
+      "currentMode": "Modo actual",
+      "mode": {
+        "localNoPassword": "Local (llavero del sistema)",
+        "local": "Local (contraseña maestra)",
+        "server": "Cuenta en la nube",
+        "unknown": "Desconocido"
+      },
+      "sessionSecurity": {
+        "title": "Seguridad de la sesión",
+        "autoLockLabel": "Bloquear la bóveda tras inactividad",
+        "autoLockDesc": "Bloquea tu bóveda y pide la contraseña maestra cuando expira la sesión.",
+        "noPasswordHint": "Activa una contraseña maestra para usar el bloqueo automático y el tiempo de sesión.",
+        "timeout": {
+          "never": "Nunca",
+          "5min": "5 minutos",
+          "15min": "15 minutos",
+          "30min": "30 minutos",
+          "1h": "1 hora",
+          "4h": "4 horas"
+        }
+      },
+      "email": "Correo",
+      "editEmail": {
+        "title": "Cambiar correo",
+        "currentLabel": "Actual:",
+        "newPlaceholder": "Nuevo correo",
+        "passwordPlaceholder": "Contraseña maestra actual",
+        "errorInvalidEmail": "Correo no válido",
+        "errorSameEmail": "El correo nuevo tiene que ser distinto del actual",
+        "errorPasswordRequired": "Se necesita la contraseña para confirmar el cambio",
+        "updatedPrefix": "El correo se actualizó a ",
+        "updatedSuffix": ". Revisa tu bandeja para el enlace de verificación.",
+        "pausedNote": "Hasta que lo verifiques, las funciones de pago quedan en pausa.",
+        "done": "Listo",
+        "saving": "Guardando…",
+        "save": "Guardar",
+        "toastVerification": "Se envió el correo de verificación a {{email}}."
+      },
+      "handle": {
+        "title": "Identificador",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "choose": "Elegir un identificador",
+        "change": "Cambiar identificador",
+        "chooseSub": "Un identificador personalizado permite que te encuentren personas fuera de tus equipos.",
+        "generatedNote": "Tu identificador actual ya funciona para quien se lo des.",
+        "unverified": "Verifica tu correo para elegir un identificador personalizado.",
+        "placeholder": "tu-identificador",
+        "inputLabel": "Identificador",
+        "save": "Guardar",
+        "errorInvalid": "Los identificadores solo pueden tener letras, números y guiones.",
+        "errorTaken": "Ese identificador ya está en uso.",
+        "errorEmailNotVerified": "Verifica tu correo primero y después elige tu identificador.",
+        "errorCooldown": "Pronto podrás cambiar tu identificador otra vez.",
+        "errorGeneric": "No se pudo actualizar tu identificador."
+      },
+      "strangerInvites": {
+        "label": "Permitir invitaciones de cualquiera",
+        "desc": "Deja que personas fuera de tus equipos te inviten a una terminal compartida por @identificador o correo."
+      },
+      "changeMasterPassword": {
+        "label": "Cambiar contraseña maestra",
+        "sub": "Actualiza tu contraseña sin volver a cifrar la bóveda",
+        "title": "Cambiar contraseña maestra",
+        "currentPlaceholder": "Contraseña actual",
+        "newPlaceholder": "Nueva contraseña (mín. 8 caracteres)",
+        "confirmPlaceholder": "Confirmar nueva contraseña",
+        "errorCurrentRequired": "Se necesita la contraseña actual",
+        "errorMinLength": "La nueva contraseña debe tener al menos 8 caracteres",
+        "errorSamePassword": "La nueva contraseña tiene que ser distinta de la actual",
+        "successMsg": "La contraseña se cambió.",
+        "successNote": "Sigues con la sesión iniciada. Las entradas de la bóveda no cambiaron.",
+        "done": "Listo",
+        "changing": "Cambiando…",
+        "changeBtn": "Cambiar contraseña"
+      },
+      "setMasterPassword": {
+        "label": "Definir una contraseña maestra",
+        "sub": "Protege tu bóveda en local, sin sincronización en la nube"
+      },
+      "lockVault": {
+        "label": "Bloquear bóveda",
+        "sub": "Bloquear ahora y pedir la contraseña maestra"
+      },
+      "signOut": {
+        "label": "Cerrar sesión de la cuenta en la nube",
+        "sub": "Borra la contraseña en caché y los tokens de sincronización"
+      },
+      "wipeData": {
+        "label": "Borrar todos los datos locales",
+        "sub": "Elimina de forma permanente conexiones, claves, bóveda y entradas del llavero"
+      },
+      "confirmWipe": {
+        "descPre": "Esto va a eliminar de forma permanente ",
+        "descBold": "todos los datos locales",
+        "descPost": ": conexiones, claves SSH, identidades, secretos de la bóveda y entradas del llavero del sistema. No se puede deshacer.",
+        "confirm": "Borrar todo"
+      },
+      "setPassword": {
+        "desc": "Elige una contraseña maestra. Tus datos actuales se van a volver a cifrar.",
+        "newPlaceholder": "Nueva contraseña maestra",
+        "confirmPlaceholder": "Confirmar contraseña",
+        "submit": "Definir contraseña"
+      },
+      "error": {
+        "minLength": "Al menos 4 caracteres",
+        "mismatch": "Las contraseñas no coinciden",
+        "updateFailed": "No se pudo actualizar"
+      },
+      "success": {
+        "passwordSet": "Contraseña maestra definida. Tu bóveda ahora está protegida con contraseña."
+      },
+      "loading": "Trabajando...",
+      "plan": {
+        "title": "Plan",
+        "badge": {
+          "business": "Business",
+          "teams": "Teams",
+          "proTrial": "Prueba Pro — quedan {{daysLeft}} d",
+          "pro": "Pro",
+          "free": "Gratis"
+        },
+        "manageBilling": "Administrar facturación →",
+        "subscription": {
+          "cancelled": "Se cancela el {{date}}. Conservas el acceso hasta entonces.",
+          "cancelledNoPeriod": "Se cancela al final del período. Conservas el acceso hasta entonces.",
+          "renews": "Se renueva el {{date}}.",
+          "active": "Tu suscripción está activa."
+        },
+        "seats": "Puestos",
+        "seatsUsed": "{{used}} / {{total}} en uso",
+        "upgradeToPro": "Mejora para desbloquear la sincronización en la nube y más",
+        "upgrade": "Mejorar",
+        "upgradeToTeams": "Prueba Teams gratis por {{days}} días: bóvedas compartidas y roles para tu equipo. Se pide una tarjeta.",
+        "teamsButton": "Probar gratis →",
+        "viewAllPlans": "Ver todos los planes →",
+        "feature": {
+          "localVault": "Bóveda local",
+          "auditLogs": "Registros de auditoría",
+          "gistSync": "Sincronización con GitHub Gist",
+          "realtimeSync": "Sincronización en la nube en tiempo real",
+          "unlimitedVaults": "Bóvedas privadas ilimitadas",
+          "terminalSharing": "Compartir terminal (1 sesión · 1 invitado)",
+          "teamVaults": "Bóvedas de equipo compartidas",
+          "teamSharing": "Compartir en equipo (5 sesiones · 10 invitados)",
+          "seats": "Puestos (según lo comprado)",
+          "customRoles": "Roles personalizados"
+        }
+      },
+      "buySeats": {
+        "title": "No hay puestos disponibles",
+        "seatsUsed": "{{used}} / {{total}} puestos en uso",
+        "inviting": "Invitando",
+        "additionalSeats": "Puestos adicionales",
+        "seatsTotal": "{{from}} → {{to}} en total",
+        "priceRow_one": "{{count}} puesto × ${{price}}/mes",
+        "priceRow_other": "{{count}} puestos × ${{price}}/mes",
+        "totalPerMonth": "${{amount}}/mes",
+        "proratedNote": "El cargo prorrateado se aplica de inmediato al período de facturación actual.",
+        "processing": "Procesando…",
+        "buyAndInvite_one": "Comprar {{count}} puesto e invitar",
+        "buyAndInvite_other": "Comprar {{count}} puestos e invitar",
+        "errorNotConnected": "No hay conexión con el servidor",
+        "errorNoSubscription": "No se encontró una suscripción activa",
+        "errorUpdateSeats": "No se pudieron actualizar los puestos: {{status}}"
+      }
+    },
+    "diagnostics": {
+      "intro": "¿Problemas con RoMix? Crea un reporte y envíaselo al desarrollador. Ayuda a encontrar errores difíciles de reproducir.",
+      "troubleshootingTitle": "Diagnóstico",
+      "verboseLabel": "Registro detallado (esta sesión)",
+      "verboseSub": "Guarda más detalle para diagnosticar problemas. Vuelve a lo normal cuando reinicias RoMix.",
+      "verboseHint": "El registro detallado está activado. Para capturar el problema:\n1. Reprodúcelo ahora\n2. Vuelve y crea un reporte de error",
+      "reportTitle": "Reporte de error",
+      "createButton": "Crear reporte de error",
+      "creatingButton": "Recopilando registros…",
+      "createdButton": "Reporte guardado",
+      "reportSub": "Incluye registros de la app e información del sistema. Nunca incluye contraseñas, claves ni el contenido de la terminal.",
+      "whatsIncluded": "¿Qué incluye?",
+      "includedBody": "Incluye:\n• Registros de la app (qué estaba haciendo RoMix, sin valores sensibles)\n• Versión de la app, sistema operativo y funciones activas\nNo incluye:\n• Contraseñas, contenido de la bóveda ni claves privadas\n• Salida de la terminal ni nada de lo que escribiste\nEl reporte se guarda en tu computadora. No se envía solo: tú eliges dónde compartirlo.",
+      "toastSaved": "Reporte guardado — {{name}}",
+      "toastError": "No se pudo crear el reporte: {{reason}}",
+      "toastGenericError": "Algo salió mal."
+    },
+    "integrations": {
+      "mcp": {
+        "title": "MCP",
+        "sub": "Permite que clientes MCP locales (como Claude Code) ejecuten comandos, lean, escriban y borren archivos en cada host de tu bóveda y en esta computadora, creen, cambien o eliminen conexiones, claves e identidades guardadas, ejecuten tus fragmentos en esos hosts, autoricen claves de host SSH, lean los comandos que escribiste, vean, cancelen o reintenten tus transferencias, vean qué hosts guardados responden, reorganicen pestañas y paneles de la terminal, administren miembros e invitaciones de tu equipo, compartan tus sesiones de terminal o cedan su control, lean y cambien todos los ajustes de esta app, y lean tu suscripción, por un socket privado. La aprobación ocurre en ese cliente, no en RoMix. Desactivado por defecto. También puede instalar, actualizar y quitar funciones, y exportar o importar tus objetos guardados.",
+        "running": "En ejecución",
+        "quickSetup": {
+          "title": "Configuración rápida",
+          "help": "Configura cada agente de IA que detecte en esta computadora, sin tocar el resto de tus ajustes. Requiere Node.js."
+        },
+        "manualSetup": {
+          "toggleLabel": "Configuración manual",
+          "toggleSub": "¿No tienes Node.js, o tu cliente no está en el comando de arriba? Configúralo a mano abajo."
+        },
+        "setup": {
+          "title": "Configuración del cliente",
+          "clientLabel": "Cliente MCP",
+          "clients": {
+            "claudeCode": "Claude Code",
+            "mcpServers": "Claude Desktop / Cursor / Cline / Windsurf",
+            "vscode": "VS Code / GitHub Copilot",
+            "opencode": "OpenCode"
+          },
+          "help": {
+            "claudeCode": "Ejecuta esto una vez para registrar RoMix en Claude Code. El servidor de arriba tiene que estar activado para que un cliente se conecte.",
+            "mcpServers": "Agrega este bloque a claude_desktop_config.json (Claude Desktop) o .cursor/mcp.json (Cursor, Cline, Windsurf). El servidor de arriba tiene que estar activado para que un cliente se conecte.",
+            "vscode": "Agrega este bloque a .vscode/mcp.json. VS Code usa \"servers\", no \"mcpServers\". Si pegas un bloque al estilo de Cursor, no carga nada y no avisa.",
+            "opencode": "Agrega este bloque a opencode.json (proyecto) o ~/.config/opencode/opencode.json (global)."
+          },
+          "exePathLabel": "Ruta del ejecutable",
+          "socketLabel": "Ruta del socket",
+          "copied": "Copiado"
+        },
+        "plugins": {
+          "title": "Herramientas de funciones expuestas a los clientes",
+          "sub": "Las funciones instaladas pueden agregar sus propios comandos al servidor MCP. Desactiva una para sacarla de la lista sin desinstalarla.",
+          "empty": "Ninguna función instalada expone herramientas.",
+          "count_one": "{{count}} herramienta",
+          "count_other": "{{count}} herramientas"
+        }
+      }
+    },
+    "mcp": {
+      "consequence": {
+        "autoUpdate": "Desactiva la descarga automática de actualizaciones, así que las correcciones de seguridad dejan de llegar solas.",
+        "pluginInstallReview": "Desactiva la pantalla de consentimiento antes de instalar una función. Una función que pide un permiso sensible igual la muestra.",
+        "sessionTimeout": "Desactiva el bloqueo automático de la bóveda tras un período de inactividad."
+      }
+    },
+    "about": {
+      "versionTitle": "Versión",
+      "loading": "Cargando…",
+      "updatesTitle": "Actualizaciones",
+      "checkForUpdate": "Buscar actualización",
+      "restartToUpdate": "Reiniciar para actualizar · v{{version}}",
+      "status": {
+        "idle": "Todavía no se comprobó",
+        "checking": "Buscando actualizaciones…",
+        "upToDate": "Estás al día",
+        "downloading": "Descargando v{{version}} — {{progress}}%",
+        "ready": "v{{version}} lista para instalar"
+      },
+      "autoDownload": {
+        "title": "Descargar actualizaciones automáticamente",
+        "desc": "Busca y descarga versiones nuevas en segundo plano"
+      },
+      "whatsNew": {
+        "title": "Mostrar novedades después de actualizar",
+        "desc": "Abre el registro de cambios automáticamente en una versión nueva"
+      },
+      "linksTitle": "Enlaces",
+      "links": {
+        "github": "GitHub",
+        "documentation": "Documentación",
+        "x": "X",
+        "contact": "Contacto"
+      },
+      "reportBug": "Reportar un error"
+    },
+    "sync": {
+      "romixCloud": "Nube de RoMix",
+      "active": {
+        "title": "Sincronización en la nube activa",
+        "syncing": "Sincronizando…",
+        "error": "Error: {{error}}",
+        "lastSync": "Última sincronización: {{time}}",
+        "offline": "Sin conexión",
+        "idle": "Todavía no se sincronizó",
+        "syncNow": "Sincronizar ahora"
+      },
+      "requiresPro": {
+        "title": "Sincronización en la nube",
+        "sub": "Requiere una suscripción Pro",
+        "upgrade": "Mejorar"
+      },
+      "notConnected": {
+        "title": "Cuenta en la nube no conectada",
+        "sub": "Inicia sesión o crea una cuenta en la nube para sincronizar entre dispositivos.",
+        "signIn": "Iniciar sesión"
+      },
+      "providersTitle": "Funciones de sincronización",
+      "prefsTitle": "Preferencias de sincronización",
+      "prefsFooter": "Los tipos desactivados nunca se suben. También puedes excluir objetos individuales desde su panel de edición.",
+      "quickToggleLabel": "Sincronizar {{label}}",
+      "objectType": {
+        "connection": { "label": "Hosts", "sub": "Conexiones SSH" },
+        "identity": { "label": "Identidades", "sub": "Usuarios y credenciales" },
+        "key": { "label": "Claves SSH", "sub": "Pares de claves del llavero" },
+        "folder": { "label": "Carpetas", "sub": "Estructura de carpetas para organizar objetos" },
+        "snippet": { "label": "Fragmentos", "sub": "Comandos y scripts guardados" },
+        "port-forwarding-rule": { "label": "Reenvío de puertos", "sub": "Reglas de túnel guardadas" }
+      },
+      "settingsTitle": "Ajustes",
+      "settingsFooter": "Lo que desactives se queda en este dispositivo. Nunca se sube, ni cifrado. Volver a activar la sincronización publica los valores de este dispositivo.",
+      "settingDomain": {
+        "themes": { "label": "Temas", "sub": "Tema activo y temas personalizados" },
+        "uiPreferences": { "label": "Interfaz", "sub": "Escala, diseños y orden" },
+        "shortcuts": { "label": "Atajos", "sub": "Cambios de teclado" },
+        "appSettings": { "label": "Ajustes de la app", "sub": "Terminal, SFTP, funciones, idioma" },
+        "recentPeople": { "label": "Personas recientes", "sub": "A quién invitaste últimamente" }
+      },
+      "settingKey": {
+        "preferredShell": "Shell predeterminado",
+        "pluginOverrides": "Funciones activadas",
+        "themeLocation": "Ubicación de amanecer/atardecer"
+      },
+      "keyButton": {
+        "hold": "Conservar este ajuste en este dispositivo",
+        "resume": "Sin sincronizar. Haz clic para volver a sincronizar este ajuste",
+        "deviceDefault": "Sin sincronizar: específico de este dispositivo. Haz clic para sincronizarlo igual.",
+        "domainOff": "La sincronización está desactivada para todo este grupo"
+      },
+      "heldBack": {
+        "summary": "Conservado en este dispositivo: {{count}}",
+        "deviceDefault": "valor del dispositivo",
+        "yourChoice": "tu elección",
+        "resume": "Reanudar sincronización"
+      }
+    },
+    "vaults": {
+      "general": {
+        "vaultNameLabel": "Nombre de la bóveda",
+        "save": "Guardar",
+        "makePrivate": {
+          "title": "Hacer privada",
+          "confirmAll": "¿Quitar a todos los miembros y hacerla privada?",
+          "confirm_one": "¿Quitar a {{count}} miembro y hacerla privada?",
+          "confirm_other": "¿Quitar a {{count}} miembros y hacerla privada?",
+          "converting": "Convirtiendo…",
+          "confirmBtn": "Confirmar",
+          "copyFailedToast": "No se pudo copiar todo fuera del equipo. No se borró nada, y esto sigue siendo una bóveda de equipo.",
+          "removeMembersFailedToast": "No se pudieron quitar los miembros. Esto sigue siendo una bóveda de equipo. {{reason}}",
+          "failedToast": "No se pudo hacer privada esta bóveda: {{reason}}"
+        },
+        "deleteVault": {
+          "title": "Eliminar bóveda",
+          "confirmDesc": "Elimina de forma permanente esta bóveda y sus {{count}} elementos. No se puede deshacer.",
+          "confirmBtn": "Confirmar eliminación",
+          "deleting": "Eliminando…",
+          "failedToast": "No se pudo terminar de eliminar esta bóveda. Sigue aquí, pero algunos elementos pueden haber desaparecido. {{reason}}"
+        },
+        "madePrivateToast_one": "La bóveda ahora es privada. {{count}} miembro perdió el acceso.",
+        "madePrivateToast_other": "La bóveda ahora es privada. {{count}} miembros perdieron el acceso.",
+        "madePrivateToastEmpty": "La bóveda ahora es privada."
+      },
+      "rolesPanel": {
+        "permGroup": {
+          "dataAccess": "Acceso a datos",
+          "connectionManagement": "Administración de conexiones",
+          "teamAdministration": "Administración del equipo",
+          "terminalSessions": "Sesiones de terminal"
+        },
+        "perm": {
+          "VIEW_SECRETS": "Ver contraseñas y claves privadas en texto plano",
+          "COPY_SECRETS": "Copiar contraseñas y claves al portapapeles",
+          "CONNECT": "Iniciar conexiones SSH",
+          "EDIT_CONNECTIONS": "Crear, modificar y eliminar conexiones",
+          "EDIT_IDENTITIES": "Crear, modificar y eliminar identidades SSH",
+          "EDIT_KEYS": "Crear, modificar y eliminar claves SSH",
+          "EDIT_SNIPPETS": "Crear, modificar y eliminar fragmentos de comandos",
+          "EDIT_FOLDERS": "Administrar la estructura de carpetas",
+          "VIEW_AUDIT_LOG": "Leer el registro de auditoría",
+          "INVITE_MEMBERS": "Invitar miembros nuevos a la bóveda",
+          "MANAGE_MEMBERS": "Asignar roles y quitar miembros",
+          "CREATE_CUSTOM_ROLES": "Permiso retirado. Se conserva por compatibilidad",
+          "MANAGE_ROLES": "Crear, editar y eliminar roles",
+          "MANAGE_VAULT": "Renombrar la bóveda y administrar sus ajustes",
+          "START_TERMINAL_SESSION": "Iniciar sesiones de terminal compartidas",
+          "JOIN_TERMINAL_SESSION": "Unirse a sesiones de terminal existentes",
+          "VIEW_TERMINAL_SESSIONS": "Ver sesiones de terminal activas"
+        },
+        "builtinBadge": "Integrado",
+        "dragToReorder": "Arrastra para reordenar",
+        "deleteRoleTitle": "Eliminar rol",
+        "clickToConfirm": "Haz clic de nuevo para confirmar",
+        "failedToDelete": "No se pudo eliminar",
+        "editRole": "Editar rol",
+        "newRole": "Nuevo rol personalizado",
+        "roleName": "Nombre del rol",
+        "roleNamePlaceholder": "p. ej. Solo lectura, Despliegue, DevOps…",
+        "colorLabel": "Color",
+        "clearColor": "Quitar",
+        "preview": "Vista previa",
+        "permissionsLabel": "Permisos",
+        "saveChanges": "Guardar cambios",
+        "createRole": "Crear rol",
+        "errorNameRequired": "El nombre es obligatorio",
+        "errorFailedToSave": "No se pudo guardar el rol",
+        "builtinRoles": "Roles integrados",
+        "customRoles": "Roles personalizados",
+        "newRoleBtn": "Nuevo rol",
+        "businessFeature": "Función del plan Business",
+        "businessFeatureDesc": "Los roles personalizados con permisos detallados están en el plan Business.",
+        "upgradeBtn": "Pasar a Business",
+        "noCustomRolesCanEdit": "Todavía no hay roles personalizados. Crea uno para asignar permisos específicos.",
+        "noCustomRoles": "Este equipo no tiene roles personalizados."
+      }
+    },
+    "plugins": {
+      "categoryLabel": "Funciones",
+      "tabs": {
+        "installed": "Instaladas ({{count}})",
+        "browse": "Explorar",
+        "updateCount_one": "• {{count}} actualización",
+        "updateCount_other": "• {{count}} actualizaciones"
+      },
+      "installed": {
+        "filterPlaceholder": "Filtrar funciones…",
+        "scanTitle": "Buscar funciones locales",
+        "pluginSettingsTitle": "Ajustes de {{name}}",
+        "noConfig": "No hay ajustes configurables.",
+        "bundledBadge": "Incluida",
+        "settingsTitle": "Ajustes de la función",
+        "reloadTitle": "Recargar función",
+        "uninstallTitle": "Desinstalar función",
+        "noMatch": "Ninguna función coincide con la búsqueda.",
+        "noneInstalled": "No hay funciones instaladas.",
+        "sourceLocal": "Local",
+        "sourceUrl": "URL",
+        "sourceInstalled": "Instalada",
+        "unverified": "Sin verificar",
+        "update": "Actualizar",
+        "updating": "Actualizando…",
+        "updateTitle": "Actualizar a v{{version}}",
+        "confirmUninstallSeeded": {
+          "title": "¿Desinstalar {{name}}?",
+          "message": "{{name}} es una función integrada. Desinstalarla la quita de tu lista. Puedes volver a instalarla cuando quieras desde Explorar.",
+          "confirm": "Desinstalar"
+        }
+      },
+      "browse": {
+        "searchPlaceholder": "Buscar funciones…",
+        "refreshTitle": "Actualizar catálogo",
+        "manageSourcesTitle": "Administrar fuentes",
+        "sourcesHeader": "Fuentes de funciones",
+        "addSource": "Agregar fuente",
+        "addSourcePlaceholder": "https://example.com/plugins.json",
+        "add": "Agregar",
+        "installedBadge": "Instalada",
+        "byAuthor": "por {{author}} · v{{version}}",
+        "noCatalog": "No hay funciones en el catálogo.",
+        "noResults": "Sin resultados.",
+        "removing": "Quitando…",
+        "uninstall": "Desinstalar",
+        "installing": "Instalando…",
+        "install": "Instalar",
+        "updateBadge": "hay una actualización",
+        "requiresVersion": "Requiere v{{version}} o posterior"
+      },
+      "install": {
+        "integrityFailed": "El paquete no pasó la verificación de integridad. Se bloqueó la instalación.",
+        "alreadyInstalling": "Esta función ya se está instalando. Revisa Ajustes › Funciones.",
+        "failed": "No se pudo instalar la función.",
+        "versionUnsupported": "Esta función requiere la versión {{version}} de la app o posterior."
+      },
+      "deepLinkInstall": {
+        "title": "¿Instalar esta función?",
+        "body": "Este enlace instala una función. Una función ejecuta código dentro de RoMix con los permisos de abajo.",
+        "summary": "{{name}} {{version}} por {{author}}",
+        "source": "Del catálogo {{source}}.",
+        "action": "Instalar",
+        "failed": "Este enlace no nombra una función que RoMix pueda instalar"
+      },
+      "permissionModal": {
+        "installTitle": "¿Instalar {{name}}?",
+        "installBody": "Esta función corre con todos los privilegios de la app. Pide estos permisos:",
+        "updateTitle": "¿Actualizar {{name}}?",
+        "updateBody": "Esta actualización pide permisos nuevos. Revísalos antes de continuar:",
+        "newPermissions": "Permisos nuevos",
+        "noPermissions": "Esta función no pide permisos especiales.",
+        "installConfirm": "Instalar",
+        "updateConfirm": "Actualizar",
+        "permissions": {
+          "readOnlyHeading": "Acceso de solo lectura",
+          "readOnlyWarning": "La función puede ver esto, pero no puede cambiar ni borrar nada con ello.",
+          "dangerHeading": "Permisos potentes",
+          "dangerWarning": "Estos le dan un acceso amplio. Concédelos solo a una función en la que confíes.",
+          "terminalRead": { "label": "Leer la salida de la terminal", "description": "Leer la salida visible y el historial de tus sesiones de terminal." },
+          "terminalStream": { "label": "Ver la salida de la terminal en vivo", "description": "Ver de forma continua todo lo que se imprime en tus sesiones, a medida que ocurre." },
+          "terminalWrite": { "label": "Escribir en tus terminales", "description": "Enviar entrada y ejecutar comandos en tus sesiones, como si los escribieras tú." },
+          "keychainRead": { "label": "Leer sus propios secretos guardados", "description": "Leer secretos que esta función guardó antes en el llavero de tu dispositivo." },
+          "keychainWrite": { "label": "Guardar secretos en tu dispositivo", "description": "Guardar secretos en el llavero del sistema." },
+          "metricsRead": { "label": "Leer métricas del sistema", "description": "Leer estadísticas de CPU, memoria, disco y red de tus hosts conectados." },
+          "dockerRead": { "label": "Leer información de Docker", "description": "Listar contenedores, imágenes, volúmenes, redes y stacks, y leer registros de contenedores. Los registros pueden tener contraseñas o tokens." },
+          "processesRead": { "label": "Leer información de procesos", "description": "Listar los procesos en ejecución de tus hosts conectados." },
+          "processesManage": { "label": "Administrar procesos", "description": "Listar y terminar procesos en ejecución de tus hosts conectados." },
+          "dockerManage": { "label": "Administrar Docker", "description": "Listar, iniciar, detener y eliminar contenedores, imágenes, volúmenes, redes y stacks. Esto puede destruir datos de forma permanente." },
+          "portsForward": { "label": "Reenviar puertos a esta computadora", "description": "Abrir túneles SSH desde tus hosts conectados hacia puertos locales de esta computadora, y abrir la dirección resultante en el navegador o el portapapeles." },
+          "proxmoxRead": { "label": "Leer información de Proxmox", "description": "Listar contenedores LXC y sus instantáneas." },
+          "proxmoxManage": { "label": "Administrar Proxmox", "description": "Listar y controlar contenedores LXC, incluida la creación, eliminación y reversión de instantáneas. Esto puede destruir datos de forma permanente." },
+          "sftpRead": { "label": "Leer archivos", "description": "Explorar y leer archivos en tus hosts SSH/FTP guardados y en esta computadora." },
+          "sftpWrite": { "label": "Escribir y mover archivos", "description": "Crear, renombrar, sobrescribir y eliminar archivos en tus hosts SSH/FTP guardados y en esta computadora, y copiar archivos entre ellos. Esto puede destruir datos de forma permanente." },
+          "audit": { "label": "Registrar eventos de auditoría", "description": "Agregar entradas al registro de auditoría que describen lo que hizo. Si el host está en una bóveda de equipo, esas entradas también se envían al servidor de ese equipo." },
+          "auditRead": { "label": "Leer el registro de actividad", "description": "Leer el registro de actividad de este dispositivo, incluidos los hosts a los que se llegó, los archivos que se tocaron y lo que hicieron otras funciones. Si se nombra un equipo, también lee el registro del servidor de ese equipo: la actividad de cada miembro." },
+          "mcpContribute": { "label": "Exponer herramientas a agentes de IA externos", "description": "Permite que esta función agregue sus propios comandos al servidor MCP de RoMix, para que cualquier agente de IA externo que hayas conectado pueda ejecutarlos, con los permisos de esta función." },
+          "vaultsRead": { "label": "Ver tus bóvedas", "description": "Ver los nombres de tus bóvedas, incluidas las de equipo, y cómo están organizadas." },
+          "vaultsWrite": { "label": "Crear y eliminar bóvedas", "description": "Crear, renombrar y eliminar tus bóvedas. Eliminar una bóveda puede eliminar todo lo que hay adentro." },
+          "foldersRead": { "label": "Ver tus carpetas", "description": "Ver las carpetas donde organizas hosts, claves, reenvíos de puerto y fragmentos." },
+          "foldersWrite": { "label": "Crear y eliminar carpetas", "description": "Crear, renombrar y eliminar carpetas. Eliminar una carpeta puede eliminar todo lo que hay adentro." },
+          "sessionsRead": { "label": "Ver tus sesiones", "description": "Ver qué sesiones de terminal están abiertas y cuándo cambian." },
+          "sessionsWrite": { "label": "Abrir y cerrar sesiones", "description": "Abrir sesiones de terminal nuevas y cerrar las existentes." },
+          "connectionsRead": { "label": "Leer tus conexiones", "description": "Leer tus conexiones guardadas y sus detalles." },
+          "connectionsWrite": { "label": "Administrar tus conexiones", "description": "Crear, editar y eliminar tus conexiones guardadas." },
+          "keysRead": { "label": "Leer tus claves SSH", "description": "Listar tus claves SSH guardadas y agregar una al authorized_keys de un host guardado por SSH." },
+          "keysWrite": { "label": "Administrar tus claves SSH", "description": "Crear y eliminar claves SSH en tu nombre." },
+          "identitiesRead": { "label": "Leer tus identidades", "description": "Listar tus identidades guardadas." },
+          "identitiesWrite": { "label": "Administrar tus identidades", "description": "Crear y eliminar identidades en tu nombre." },
+          "snippetsRead": { "label": "Leer tus fragmentos", "description": "Listar tus fragmentos guardados y los comandos que ejecutan." },
+          "snippetsWrite": { "label": "Administrar tus fragmentos", "description": "Crear, editar, mover y eliminar tus fragmentos guardados." },
+          "snippetsRun": { "label": "Ejecutar tus fragmentos en tus hosts", "description": "Ejecutar un fragmento guardado contra un host, conectándose si hace falta. Sus comandos corren con tu propio acceso, igual que si los ejecutaras tú." },
+          "portForwardingRead": { "label": "Leer tus reenvíos de puerto", "description": "Listar tus reglas de reenvío guardadas y los túneles abiertos ahora." },
+          "portForwardingWrite": { "label": "Administrar tus reenvíos de puerto", "description": "Crear, editar, mover y eliminar tus reglas de reenvío guardadas." },
+          "knownHostsRead": { "label": "Leer tus hosts conocidos", "description": "Listar las claves de host SSH en las que confiaste, con sus huellas." },
+          "knownHostsWrite": { "label": "Confiar y quitar claves de host", "description": "Autorizar una clave de host SSH, o eliminar una en la que confiaste. Una clave de confianza significa que las conexiones a ese host se aceptan sin preguntarte." },
+          "historyRead": { "label": "Leer tu historial de comandos", "description": "Buscar los comandos que escribiste en las terminales. Pueden contener contraseñas o tokens que escribiste en texto plano." },
+          "transfersRead": { "label": "Ver transferencias de archivos", "description": "Ver las transferencias en curso, incluidos nombres, progreso y errores." },
+          "transfersWrite": { "label": "Cancelar y reintentar transferencias", "description": "Cancelar una transferencia en curso, o volver a iniciar una fallida, incluidas las que empezaste tú." },
+          "healthRead": { "label": "Ver disponibilidad de hosts", "description": "Ver cuáles de tus hosts guardados respondieron a la última comprobación, y qué tan rápido." },
+          "vaultRead": { "label": "Leer tu bóveda", "description": "Leer datos guardados en tu bóveda." },
+          "vaultWrite": { "label": "Escribir en tu bóveda", "description": "Guardar y cambiar datos en tu bóveda." },
+          "syncRead": { "label": "Leer datos de sincronización", "description": "Leer los datos propios de esta función sincronizados entre tus dispositivos, y ver el estado de la sincronización de tu configuración." },
+          "syncWrite": { "label": "Escribir datos de sincronización", "description": "Guardar y cambiar datos sincronizados entre tus dispositivos." },
+          "panesRead": { "label": "Leer el diseño de la terminal", "description": "Ver tus pestañas y paneles divididos abiertos, y qué sesión hay en cada uno." },
+          "panesWrite": { "label": "Organizar paneles de terminal", "description": "Dividir, mover, desacoplar y enfocar paneles. Las sesiones siguen abiertas; no se cierra nada." },
+          "teamRead": { "label": "Leer tus equipos", "description": "Ver tus equipos, quién pertenece, sus roles y qué miembros tienen la clave de la bóveda del equipo." },
+          "teamWrite": { "label": "Administrar miembros del equipo", "description": "Invitar personas a tus equipos, quitar miembros y cambiar el rol que tienen." },
+          "sharingRead": { "label": "Leer terminales compartidas", "description": "Ver cuáles de tus sesiones están compartidas, quién las está viendo y quién tiene el control." },
+          "sharingWrite": { "label": "Compartir terminales en vivo", "description": "Transmitir una sesión de terminal en vivo a miembros de tus equipos, dejar de compartir y ceder el control a un participante que lo pidió." },
+          "settingsRead": { "label": "Leer los ajustes de la app", "description": "Ver cada ajuste de esta app y su valor actual." },
+          "settingsWrite": { "label": "Cambiar los ajustes de la app", "description": "Cambiar cualquier ajuste de esta app, incluidos los que desactivan una protección." },
+          "accountRead": { "label": "Leer tu suscripción", "description": "Ver tu plan, el estado de la prueba, los puestos y la facturación." },
+          "pluginsManage": { "label": "Administrar funciones", "description": "Instalar, actualizar, quitar, activar y desactivar funciones, y agregar fuentes. Una función instalada ejecuta código dentro de RoMix con los permisos que declara." },
+          "importExportRead": { "label": "Exportar tus datos", "description": "Exportar conexiones, identidades, claves SSH, fragmentos y reglas de reenvío. Los paquetes con contraseñas o claves privadas solo se pueden exportar cifrados." },
+          "importExportWrite": { "label": "Importar datos", "description": "Importar conexiones, identidades, claves SSH, fragmentos y reglas de reenvío a una bóveda. Los elementos existentes nunca se sobrescriben." },
+          "storage": { "label": "Guardar datos de la función", "description": "Guardar los ajustes y datos propios de esta función en tu dispositivo." },
+          "http": { "label": "Acceder a la red", "description": "Hacer solicitudes de red a servicios externos." },
+          "cryptoDerive": { "label": "Derivar claves de cifrado", "description": "Derivar una clave de cifrado a partir de una frase de contraseña que tú das. No da acceso a tus secretos guardados." },
+          "fs": { "label": "Acceder a archivos", "description": "Leer y escribir archivos en tu dispositivo." },
+          "ui": { "label": "Mostrar elementos de interfaz", "description": "Agregar sus propios paneles y controles a la app." },
+          "notifications": { "label": "Mostrar notificaciones", "description": "Mostrarte notificaciones y avisos." },
+          "settingsPage": { "label": "Agregar una página de ajustes", "description": "Agregar su propia página a Ajustes." },
+          "rightPanel": { "label": "Agregar un panel lateral", "description": "Agregar un panel al área lateral de la sesión." },
+          "globalPanel": { "label": "Agregar un panel de toda la app", "description": "Agregar un panel disponible en toda la app." },
+          "themes": { "label": "Agregar temas de color", "description": "Agregar sus propios temas de color para que los elijas en la app." },
+          "omniCommands": { "label": "Agregar acciones a la paleta de comandos", "description": "Agregar sus propias acciones a la paleta de comandos." },
+          "uiContributions": { "label": "Agregar elementos de interfaz", "description": "Agregar sus propios elementos a la interfaz de la app." }
+        }
+      }
+    },
+    "sftp": {
+      "downloads": {
+        "title": "Descargas",
+        "folderLabel": "Carpeta de descargas",
+        "notSet": "Sin definir. Se elige en la primera descarga",
+        "changeFolder": "Cambiar carpeta"
+      },
+      "transfers": {
+        "title": "Transferencias",
+        "tarAcceleration": {
+          "title": "Aceleración con tar",
+          "descPre": "Empaqueta directorios en un solo tar.gz antes de transferir. Mucho más rápido con muchos archivos chicos. Requiere ",
+          "descPost": " en ambos lados."
+        }
+      },
+      "filePanel": {
+        "showHidden": { "title": "Mostrar archivos ocultos" },
+        "title": "Panel de archivos",
+        "autoRefresh": {
+          "title": "Actualización automática",
+          "desc": "Vuelve a leer el contenido del directorio en segundo plano"
+        },
+        "refreshInterval": {
+          "title": "Intervalo de actualización",
+          "desc": "Mínimo 0,5 s",
+          "unit": "s"
+        }
+      },
+      "editor": {
+        "maxBytes": { "title": "Tamaño máximo de archivo editable" },
+        "title": "Editor",
+        "autoSave": {
+          "title": "Autoguardado",
+          "desc": "Guarda los cambios del archivo automáticamente mientras escribes"
+        }
+      }
+    },
+    "portForwarding": {
+      "automationTitle": "Automatización",
+      "autoForward": {
+        "title": "Reenvío automático de puertos",
+        "desc": "Los puertos en escucha que se detectan se reenvían solos durante las sesiones SSH"
+      },
+      "notifications": {
+        "title": "Notificaciones de reenvío",
+        "desc": "Muestra una notificación cada vez que un puerto se reenvía automáticamente"
+      }
+    },
+    "hosts": {
+      "connectivityTitle": "Conectividad",
+      "reachability": {
+        "title": "Comprobación de disponibilidad",
+        "desc": "Prueba el puerto SSH y muestra un punto de estado y la latencia en cada tarjeta de host. Se puede desactivar por host en sus ajustes."
+      },
+      "pollInterval": {
+        "title": "Intervalo de sondeo",
+        "desc": "Cadencia de la comprobación en segundo plano de la página de hosts."
+      },
+      "ms": "ms",
+      "activeInterval": {
+        "title": "Intervalo con sesión activa",
+        "desc": "Cadencia más rápida para el indicador de latencia en la barra de estado de la terminal."
+      },
+      "keepalive": {
+        "title": "Keepalive",
+        "desc": "Qué tan rápido se declara perdida una sesión cuando el servidor deja de responder. {{detail}}. Se puede cambiar por host."
+      },
+      "keepalivePresets": {
+        "fast": { "label": "Rápido", "detail": "Detecta una conexión caída en ~4 s" },
+        "balanced": { "label": "Equilibrado", "detail": "~9 s; tolera un corte breve de red" },
+        "tolerant": { "label": "Tolerante", "detail": "~20 s; para redes inestables" },
+        "off": { "label": "Desactivado", "detail": "Sin sondas de keepalive" }
+      },
+      "persistentSessions": {
+        "title": "Sesiones persistentes",
+        "desc": "Mantiene tu shell y los procesos en ejecución a través de desconexiones, envolviendo el shell remoto en tmux (si no está, usa screen). Requiere tmux o screen en el host. Se puede cambiar por host, en Avanzado de los ajustes de la conexión."
+      },
+      "terminalTitle": "Terminal",
+      "shellIntegration": {
+        "title": "Integración del shell",
+        "desc": "Engancha el shell remoto o local para que informe su directorio de trabajo (OSC 7) y los paneles de archivos lo sigan. Si el banner de bienvenida o el prompt de un host se ve mal, desactívalo ahí. Se puede cambiar por host, en Avanzado de los ajustes de la conexión."
+      },
+      "teamPresenceTitle": "Presencia del equipo",
+      "teamPresence": {
+        "title": "Compartir qué hosts de la bóveda de equipo estás usando",
+        "desc": "Cuando está activado, tu avatar aparece en la tarjeta de un host mientras tienes una terminal abierta hacia él. Solo lo ven los compañeros con acceso a ese host."
+      }
+    },
+    "toggleDefs": {
+      "cursorBlink": { "label": "Parpadeo del cursor" },
+      "selectToCopy": { "label": "Seleccionar para copiar" },
+      "dragSelectsText": { "label": "Arrastrar selecciona texto" },
+      "groupTabsByHost": { "label": "Agrupar pestañas por host" },
+      "ignoreBracketedPaste": { "label": "Pegado simple (sin bracketed paste)" },
+      "pasteImageAsPath": { "label": "Pegar imágenes como ruta de archivo" },
+      "keywordHighlight": { "label": "Resaltado de palabras" },
+      "autoForward": { "label": "Reenvío automático de puertos" },
+      "forwardingNotifications": { "label": "Notificaciones de reenvío de puertos" },
+      "sftpTar": { "label": "Aceleración SFTP con tar" },
+      "sftpAutoRefresh": { "label": "Actualización automática de SFTP" },
+      "reachability": { "label": "Comprobación de disponibilidad" },
+      "teamPresence": { "label": "Presencia del equipo" },
+      "shellIntegration": { "label": "Integración del shell" },
+      "persistentSessions": { "label": "Sesiones persistentes" },
+      "restoreWorkspace": { "label": "Restaurar el espacio de trabajo al iniciar" },
+      "crossDeviceSessions": { "label": "Sesiones entre dispositivos" },
+      "changelogPopup": { "label": "Mostrar novedades después de actualizar" },
+      "category": {
+        "appearance": "Apariencia",
+        "portForwarding": "Reenvío de puertos",
+        "sftp": "SFTP",
+        "hosts": "Hosts",
+        "updates": "Actualizaciones",
+        "plugins": "Funciones",
+        "integrations": "Integraciones"
+      },
+      "pluginInstallReview": { "label": "Revisar permisos antes de instalar funciones" },
+      "mcpServer": { "label": "Servidor MCP" },
+      "aiAutocomplete": { "label": "Autocompletado con IA" }
+    },
+    "shortcuts": {
+      "searchPlaceholder": "Buscar atajos…",
+      "clearSearch": "Limpiar búsqueda",
+      "resetAll": "Restablecer todos",
+      "resetAllTitle": "Restablecer todos los atajos a los valores predeterminados",
+      "statusRecording": "Presiona una combinación de teclas… (Esc para cancelar)",
+      "statusIdle": "Haz clic en un atajo para redefinirlo.",
+      "result_one": "{{count}} resultado",
+      "result_other": "{{count}} resultados",
+      "noMatch": "Ningún atajo coincide con \"{{query}}\"",
+      "bindingRecordingTitle": "Presiona una combinación o Esc para cancelar",
+      "bindingIdleTitle": "Haz clic para redefinir",
+      "pressKey": "Presiona una tecla…",
+      "conflict": "Conflicto",
+      "aliasTitle": "Atajo fijo. Siempre activo",
+      "group": {
+        "global": "Global",
+        "tabs": "Pestañas",
+        "navigation": "Navegación",
+        "editing": "Edición",
+        "other": "Otros"
+      },
+      "items": {
+        "omni": { "label": "Búsqueda Omni", "desc": "Accede a todo desde un solo lugar" },
+        "shortcuts": { "label": "Atajos de teclado", "desc": "Abrir los ajustes de atajos" },
+        "themes": { "label": "Ajustes", "desc": "Abrir ajustes" },
+        "newTab": { "label": "Nueva pestaña", "desc": "Abrir el selector de conexiones" },
+        "duplicateSession": { "label": "Duplicar sesión", "desc": "Abrir una segunda terminal en el mismo host" },
+        "duplicateSessionSplit": { "label": "Duplicar en un panel dividido", "desc": "Abrir una segunda terminal al lado de la actual" },
+        "splitVertical": { "label": "División vertical", "desc": "Abrir una segunda terminal en una división vertical" },
+        "splitHorizontal": { "label": "División horizontal", "desc": "Abrir una segunda terminal en una división horizontal" },
+        "closeTab": { "label": "Cerrar pestaña", "desc": "Cerrar la sesión activa" },
+        "nextTab": { "label": "Pestaña siguiente", "desc": "Cambiar a la pestaña siguiente" },
+        "prevTab": { "label": "Pestaña anterior", "desc": "Cambiar a la pestaña anterior" },
+        "sidebar": { "label": "Mostrar u ocultar la barra lateral", "desc": "Mostrar u ocultar la barra lateral" },
+        "delete": { "label": "Eliminar selección", "desc": "Eliminar los elementos seleccionados" },
+        "copy": { "label": "Copiar", "desc": "Copiar los elementos seleccionados al portapapeles" },
+        "cut": { "label": "Cortar", "desc": "Cortar los elementos seleccionados al portapapeles" },
+        "paste": { "label": "Pegar", "desc": "Pegar los elementos del portapapeles en la carpeta actual" },
+        "undo": { "label": "Deshacer", "desc": "Deshacer la última acción" },
+        "redo": { "label": "Rehacer", "desc": "Rehacer la última acción deshecha" },
+        "filter": { "label": "Enfocar el filtro", "desc": "Enfocar el filtro de búsqueda" },
+        "terminalSearch": { "label": "Buscar en la terminal", "desc": "Buscar en el historial de la terminal" },
+        "history": { "label": "Panel de historial", "desc": "Abrir el historial de comandos en el panel derecho" },
+        "snippets": { "label": "Panel de fragmentos", "desc": "Abrir fragmentos en el panel derecho" },
+        "panelThemes": { "label": "Panel de temas", "desc": "Abrir temas en el panel derecho" },
+        "panelNotes": { "label": "Panel de notas", "desc": "Abrir las notas del host en el panel derecho" }
+      }
+    },
+    "aiAutocomplete": {
+      "heading": "Autocompletado con IA",
+      "enabled": { "title": "Activar autocompletado con IA", "desc": "Mostrar sugerencias de comandos en el sidebar SSH." },
+      "provider": "Proveedor",
+      "baseUrl": "URL base",
+      "resetUrl": "Restablecer URL",
+      "apiKey": "Clave API",
+      "apiKeyPlaceholder": "Se guarda en la bóveda cifrada de la aplicación",
+      "authMethod": "Autenticación",
+      "apiKeyMethod": "Clave API",
+      "oauthMethod": "Plan de ChatGPT",
+      "oauthAccountsError": "No se pudieron cargar las cuentas de ChatGPT. Inténtalo de nuevo.",
+      "oauthAccountsLoading": "Cargando cuentas de ChatGPT…",
+      "oauthAccount": "Cuenta de ChatGPT",
+      "oauthSelectAccount": "Selecciona una cuenta",
+      "oauthAccountLabel": "{{account}} · Conexión {{number}}",
+      "oauthAccountUnnamed": "Cuenta de ChatGPT",
+      "oauthSignedOut": "Sesión cerrada. Continúa con ChatGPT para reconectar esta cuenta.",
+      "oauthStatusUnchecked": "Sesión sin comprobar. Actualiza los modelos o continúa con ChatGPT.",
+      "oauthAddAccount": "Añadir cuenta",
+      "oauthSignIn": "Continuar con ChatGPT",
+      "oauthLoading": "Abriendo ChatGPT…",
+      "oauthSignOut": "Cerrar sesión",
+      "oauthSignedIn": "Sesión iniciada como {{account}}",
+      "oauthTimeout": "El inicio de sesión de ChatGPT agotó el tiempo de espera. Inténtalo de nuevo.",
+      "oauthRevocationUnconfirmed": "Se cerró la sesión local. No se pudo confirmar la revocación remota. Si es necesario, desconecta RoMix en la configuración de ChatGPT.",
+      "oauthManageUsage": "Administrar uso de ChatGPT",
+      "oauthRequired": "Inicia sesión con ChatGPT para cargar los modelos.",
+      "oauthError": "No se pudo completar el inicio de sesión de ChatGPT.",
+      "apiKeyRequired": "Introduce una clave API antes de cargar los modelos.",
+      "model": "Modelo",
+      "refresh": "Actualizar modelos",
+      "loading": "Cargando modelos…",
+      "noModels": "Selecciona un modelo",
+      "modelsError": "No se pudieron cargar los modelos del proveedor.",
+      "timeout": "La actualización de modelos agotó el tiempo. Comprueba la URL y las credenciales.",
+      "credentialTimeout": "El acceso a la credencial agotó el tiempo. Desbloquea la bóveda e inténtalo de nuevo.",
+      "modelsTimeout": "La búsqueda de modelos agotó el tiempo al contactar con el proveedor.",
+      "privacy": "Solo se envían como contexto el shell, el sistema operativo/distribución y la arquitectura."
+    }
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "mobile": {
+    "tabBar": {
+      "terminal": "Terminal",
+      "sftp": "SFTP",
+      "more": "More"
+    },
+    "filterBar": {
+      "placeholder": "Filter…"
+    },
+    "header": {
+      "syncTooltip": "Sync: {{status}}",
+      "syncStatus": {
+        "idle": "Idle",
+        "syncing": "Syncing",
+        "success": "Synced",
+        "error": "Error",
+        "offline": "Offline"
+      }
+    },
+    "remoteSessions": {
+      "title": "Live on other devices",
+      "relativeTime": {
+        "justNow": "just now",
+        "minutesAgo": "{{count}}m ago",
+        "hoursAgo": "{{count}}h ago",
+        "daysAgo": "{{count}}d ago"
+      }
+    },
+    "snippets": {
+      "searchPlaceholder": "Search snippets",
+      "noMatches": "No matches",
+      "empty": "No snippets yet",
+      "insertAriaLabel": "Insert",
+      "executeAriaLabel": "Execute",
+      "moreAriaLabel": "More",
+      "newFolderTitle": "New folder"
+    },
+    "terminalGestures": {
+      "selectAll": "All",
+      "paste": "Paste"
+    },
+    "terminalTopBar": {
+      "exitAriaLabel": "Exit terminal",
+      "newSessionAriaLabel": "New session",
+      "panelsAriaLabel": "Panels"
+    },
+    "panelItems": {
+      "sftp": "SFTP",
+      "docker": "Docker",
+      "metrics": "Metrics",
+      "processes": "Processes",
+      "proxmox": "Proxmox"
+    },
+    "morePages": {
+      "keychain": "Keychain",
+      "portForwarding": "Port Forwarding",
+      "knownHosts": "Known Hosts",
+      "members": "Members",
+      "logs": "Logs"
+    },
+    "account": {
+      "title": "Account",
+      "email": "Email",
+      "notSignedIn": "Not signed in",
+      "plan": "Plan",
+      "cloudSync": "Cloud sync",
+      "off": "Off",
+      "proTrial": "Pro Trial — {{days}}d left",
+      "tier": {
+        "free": "Free",
+        "pro": "Pro",
+        "teams": "Teams",
+        "business": "Business"
+      },
+      "cancelsOn": "Cancels on {{date}}. You keep access until then.",
+      "periodEnd": "the period end",
+      "renewsOn": "Renews on {{date}}.",
+      "subscriptionActive": "Your subscription is active.",
+      "seats": "Seats",
+      "seatsUsed": "{{used}} / {{total}} used",
+      "upgradeToPro": "Upgrade to Pro",
+      "upgradeToTeams": "Try Teams free for {{days}} days",
+      "teamsTrialNote": "Card required · no charge during the trial",
+      "manageBilling": "Manage billing",
+      "viewAllPlans": "View all plans",
+      "signInToSync": "Sign in to sync",
+      "signOutConfirm": "Sign out? Your encrypted vault is removed from this device and re-synced when you sign back in.",
+      "signOut": "Sign out"
+    },
+    "more": {
+      "settings": "Settings",
+      "planLabel": "{{tier}} plan"
+    },
+    "host": {
+      "newTitle": "New host",
+      "editTitle": "Edit host"
+    },
+    "hostsScreen": {
+      "searchPlaceholder": "Search hosts",
+      "clearSearchAriaLabel": "Clear search",
+      "emptyNoHosts": "No hosts yet — tap + to add one"
+    },
+    "keychainScreen": {
+      "filterPlaceholder": "Filter keychain…",
+      "sshKeysHeader": "SSH KEYS",
+      "identitiesHeader": "IDENTITIES",
+      "addedOn": "added {{date}}",
+      "noSearchMatches": "Nothing matches your search",
+      "empty": "Keychain is empty"
+    },
+    "knownHostsScreen": {
+      "filterPlaceholder": "Filter hosts…",
+      "noSearchMatches": "No known hosts match your search",
+      "empty": "No known hosts yet — they appear when you connect to a server."
+    },
+    "logsScreen": {
+      "filterPlaceholder": "Filter logs…",
+      "retry": "Retry",
+      "prev": "Prev",
+      "next": "Next",
+      "pageIndicator": "Page {{page}} / {{total}}"
+    },
+    "portForwardingScreen": {
+      "filterPlaceholder": "Filter rules…",
+      "summary": "{{total}} total · {{active}} active",
+      "noSearchMatches": "No rules match your search",
+      "empty": "No port-forwarding rules yet",
+      "newRuleLabel": "New rule"
+    },
+    "snippetEdit": {
+      "editTitle": "Edit snippet",
+      "newTitle": "New snippet",
+      "namePlaceholder": "Snippet name",
+      "contentPlaceholder": "echo hello",
+      "delete": "Delete snippet"
+    },
+    "snippetsScreen": {
+      "newSnippetLabel": "New snippet"
+    },
+    "terminalScreen": {
+      "noActiveSessions": "No active sessions",
+      "pickHost": "Pick a host"
+    },
+    "sftp": {
+      "transferFailed": "Transfer failed",
+      "chooseHost": "Choose a host",
+      "hidden": "Hidden",
+      "visible": "Visible",
+      "connecting": "Connecting…",
+      "reconnecting": "Reconnecting…",
+      "reconnectNow": "Reconnect now",
+      "permissionDenied": "Permission denied",
+      "goUp": "Go up",
+      "emptyFolder": "Empty folder",
+      "selectedCount": "{{count}} selected",
+      "downloadSelectedAriaLabel": "Download selected",
+      "deleteSelectedAriaLabel": "Delete selected",
+      "clearSelectionAriaLabel": "Clear selection",
+      "copyToOtherPane": "Copy to other pane",
+      "download": "Download",
+      "details": "Details",
+      "copyPath": "Copy path",
+      "renameTitle": "Rename {{name}}",
+      "deleteConfirmTitle": "Delete {{name}}?",
+      "detail": {
+        "path": "Path",
+        "type": "Type",
+        "size": "Size",
+        "permissions": "Permissions",
+        "modified": "Modified"
+      },
+      "typeSymlink": "Symlink",
+      "typeFile": "File",
+      "batchDeleteTitle_one": "Delete {{count}} item?",
+      "batchDeleteTitle_other": "Delete {{count}} items?",
+      "newFileOption": "New file",
+      "folderNamePlaceholder": "Folder name",
+      "fileNamePlaceholder": "File name"
+    },
+    "folders": {
+      "home": "Home"
+    },
+    "sheets": {
+      "shared": {
+        "moveToVault": "Move to vault",
+        "copyToVault": "Copy to vault",
+        "moveToFolder": "Move to folder",
+        "back": "Back",
+        "duplicate": "Duplicate",
+        "pin": "Pin",
+        "unpin": "Unpin",
+        "confirmDeleteBody": "Permanently delete {{name}}? This can't be undone."
+      },
+      "folderActions": {
+        "renameTitle": "Rename folder",
+        "deleteTitle": "Delete folder?",
+        "deleteBody": "Delete {{name}} and everything inside it? This can't be undone."
+      },
+      "hostActions": {
+        "deleteTitle": "Delete host?",
+        "openFiles": "Open files",
+        "copyAddress": "Copy address",
+        "copiedAddress": "Copied {{host}}",
+        "enableCloudSync": "Enable cloud sync",
+        "disableCloudSync": "Disable cloud sync",
+        "enableReachabilityCheck": "Enable reachability check",
+        "disableReachabilityCheck": "Disable reachability check"
+      },
+      "keychainActions": {
+        "unnamedKey": "Unnamed key",
+        "deleteKeyTitle": "Delete key?",
+        "deleteIdentityTitle": "Delete identity?",
+        "copyPublicKey": "Copy public key",
+        "copiedPublicKey": "Copied public key",
+        "noPublicKeyStored": "No public key stored",
+        "copyUsername": "Copy username",
+        "copiedUsername": "Copied username"
+      },
+      "knownHostActions": {
+        "deleteTitle": "Delete known host?",
+        "deleteBody": "This removes the trusted fingerprint. The next connection to this host will be treated as new.",
+        "copyFingerprint": "Copy fingerprint",
+        "copiedFingerprint": "Copied fingerprint"
+      },
+      "logsExport": {
+        "title": "Export logs",
+        "exportCsv": "Export as CSV",
+        "exportJson": "Export as JSON"
+      },
+      "snippetActions": {
+        "deleteTitle": "Delete snippet?"
+      },
+      "snippetTarget": {
+        "executeTitle": "Execute \"{{name}}\"",
+        "insertTitle": "Insert \"{{name}}\"",
+        "confirmExecute_one": "Execute in {{count}} target",
+        "confirmExecute_other": "Execute in {{count}} targets",
+        "confirmInsert_one": "Insert to {{count}} target",
+        "confirmInsert_other": "Insert to {{count}} targets",
+        "activeSessions": "Active Sessions",
+        "openNewConnection": "Open New Connection",
+        "noHosts": "No hosts"
+      },
+      "ruleActions": {
+        "deleteTitle": "Delete rule?"
+      },
+      "sftpHostPicker": {
+        "noSshHosts": "No SSH hosts"
+      },
+      "vaultSwitcher": {
+        "newVault": "New vault",
+        "namePlaceholder": "Vault name"
+      }
+    },
+    "extraKeys": {
+      "showKeyboard": "Show keyboard",
+      "hideKeyboard": "Hide keyboard"
+    }
+  }
+}

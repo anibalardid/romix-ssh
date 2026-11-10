@@ -1,0 +1,21 @@
+{
+  "changelog": {
+    "title": "Novità",
+    "quickLinks": {
+      "documentation": "Documentazione"
+    },
+    "loading": "Caricamento del changelog…",
+    "unavailable": "Changelog non disponibile offline. Riconnettiti per vedere le novità.",
+    "hidePreviousReleases": "Nascondi le versioni precedenti",
+    "previousReleases": "Versioni precedenti ({{count}})",
+    "newBadge": "Nuovo",
+    "updateBanner": {
+      "checking": "Verifica degli aggiornamenti…",
+      "downloading": "Download di v{{version}}… {{progress}}%",
+      "ready": "v{{version}} è pronta per l'installazione",
+      "restartToUpdate": "Riavvia per aggiornare",
+      "available": "v{{version}} è disponibile",
+      "download": "Scarica"
+    }
+  }
+}

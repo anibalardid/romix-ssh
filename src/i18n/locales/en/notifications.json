@@ -1,0 +1,88 @@
+{
+  "notifications": {
+    "bell": {
+      "title": "Notifications",
+      "clearHistory": "Clear history",
+      "noNotifications": "No notifications",
+      "relativeTime": {
+        "justNow": "just now",
+        "minutesAgo": "{{count}}m ago",
+        "hoursAgo": "{{count}}h ago",
+        "daysAgo": "{{count}}d ago"
+      }
+    },
+    "emailVerification": {
+      "banner": {
+        "message": "Verify your email to unlock cloud features. We sent a link to {{email}}.",
+        "yourEmail": "your email",
+        "resend": "Resend email",
+        "resending": "Sending...",
+        "verified": "I've verified",
+        "checking": "Checking...",
+        "dismissAriaLabel": "Dismiss email verification banner"
+      },
+      "modal": {
+        "title": "Verify your email first",
+        "body": "Cloud upgrades require a verified email address. Check your inbox for the verification link, or send a new one.",
+        "resend": "Resend email",
+        "resending": "Sending..."
+      },
+      "toast": {
+        "sent": "Verification email sent.",
+        "sendFailed": "Could not resend verification email.",
+        "refreshFailed": "Could not refresh session.",
+        "verified": "Email verified.",
+        "verifiedPending": "Not verified yet. Open the link in your email, then try again.",
+        "verifiedOther": "Email verified for {{email}}.",
+        "verifiedSwitch": "Switch",
+        "verifiedUnknown": "Email verified. Sign in to continue."
+      }
+    },
+    "progressToast": {
+      "timedOut": "Operation timed out"
+    },
+    "seededPluginsFailed": {
+      "message": "Built-in plugins failed to load, so the app is running without them. This is a bug — please report it.",
+      "action": "Diagnostics"
+    },
+    "inbox": {
+      "someone": "Someone",
+      "invite": {
+        "message": "{{inviter}} invited you to {{team}}",
+        "accept": "Accept",
+        "decline": "Decline"
+      },
+      "session": {
+        "message": "A teammate shared {{name}}",
+        "join": "Join",
+        "joined": "Joined"
+      },
+      "sessionInvite": {
+        "message": "{{inviter}} invited you to {{name}}"
+      },
+      "sessionKnock": {
+        "message": "{{inviter}} wants to share a terminal",
+        "join": "Join",
+        "decline": "Decline",
+        "blockPermanently": "Block permanently"
+      },
+      "control": {
+        "request": "{{requester}} is requesting control",
+        "grant": "Grant",
+        "deny": "Deny",
+        "granted": "You have control"
+      },
+      "awaitingKey": {
+        "message": "Waiting for a {{team}} owner to grant vault access"
+      },
+      "membershipEnded": {
+        "message": "You were removed from {{team}}. Its hosts, keys and snippets are gone from this device, and credentials you used there should be rotated.",
+        "review": "Review credentials"
+      },
+      "secretsNotWiped": {
+        "message": "Some {{team}} credentials could not be removed from this device. They stay readable here until the wipe succeeds.",
+        "retry": "Remove them now"
+      }
+    }
+  }
+}

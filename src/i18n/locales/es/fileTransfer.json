@@ -1,0 +1,196 @@
+{
+  "fileTransfer": {
+    "common": {
+      "localMachine": "Equipo local",
+      "remoteFallback": "remoto",
+      "itemsCount_one": "{{count}} elemento",
+      "itemsCount_other": "{{count}} elementos"
+    },
+    "acceleratedBadge": {
+      "title": "Aceleración con tar",
+      "description": "Se empaqueta en un solo archivo y se extrae del otro lado: muchas menos idas y vueltas que archivo por archivo.",
+      "howItWorks": "Cómo funciona"
+    },
+    "perFileBadge": { "reason": "Archivo por archivo: este host no puede transmitir tar" },
+    "conflict": {
+      "title": "El archivo ya existe",
+      "conflictOf": "Conflicto {{number}} de {{total}}",
+      "description": "Ya hay un elemento con este nombre en el destino. ¿Qué quieres hacer?",
+      "skip": "Omitir",
+      "skipAll": "Omitir todos",
+      "overwrite": "Sobrescribir",
+      "overwriteAll": "Sobrescribir todos"
+    },
+    "pane": {
+      "toolbar": {
+        "parentDirectory": "Directorio superior",
+        "homeDirectory": "Directorio de inicio",
+        "browse": "Explorar…",
+        "selectFolder": "Seleccionar carpeta",
+        "newFolder": "Nueva carpeta",
+        "newFile": "Nuevo archivo",
+        "refresh": "Actualizar"
+      },
+      "dropToTransfer": "Suelta para transferir",
+      "placeholder": {
+        "folderName": "Nombre de la carpeta",
+        "fileName": "Nombre del archivo"
+      },
+      "emptyDirectory": "Directorio vacío",
+      "refreshFailed": "No se pudo actualizar: {{reason}}",
+      "selection": {
+        "selected": "{{count}} seleccionados",
+        "clear": "Limpiar"
+      },
+      "confirmDelete": {
+        "title": "Confirmar eliminación",
+        "messageSingle": "¿Eliminar \"{{name}}\"?",
+        "messageMulti": "¿Eliminar {{count}} elementos?"
+      },
+      "menu": {
+        "download_one": "Descargar",
+        "download_other": "Descargar {{count}} elementos",
+        "copyToTarget_one": "Copiar al destino",
+        "copyToTarget_other": "Copiar {{count}} elementos al destino",
+        "moveToTarget_one": "Mover al destino",
+        "moveToTarget_other": "Mover {{count}} elementos al destino",
+        "delete_one": "Eliminar",
+        "delete_other": "Eliminar {{count}} elementos",
+        "copyPath_one": "Copiar ruta",
+        "copyPath_other": "Copiar {{count}} rutas",
+        "permissions": "Permisos…",
+        "compress": "Comprimir a .tar.gz",
+        "extractHere": "Extraer aquí",
+        "openInTerminal": "Abrir en la terminal",
+        "uploadFiles": "Subir archivos",
+        "selectAll": "Seleccionar todo",
+        "deselect": "Quitar selección",
+        "disconnect": "Desconectar",
+        "hideHiddenFiles": "Ocultar archivos ocultos",
+        "showHiddenFiles": "Mostrar archivos ocultos",
+        "sizeColumn": "Columna de tamaño",
+        "dateColumn": "Columna de fecha",
+        "permissionsColumn": "Columna de permisos"
+      },
+      "columns": {
+        "name": "Nombre",
+        "size": "Tamaño",
+        "modified": "Modificado",
+        "permissions": "Permisos"
+      }
+    },
+    "permissions": {
+      "items_one": "{{count}} elemento",
+      "items_other": "{{count}} elementos",
+      "bit": "{{who}}: {{what}}",
+      "read": "Lectura",
+      "write": "Escritura",
+      "execute": "Ejecución",
+      "owner": "Propietario",
+      "group": "Grupo",
+      "others": "Otros",
+      "octal": "Modo octal",
+      "uid": "uid {{id}}",
+      "gid": "gid {{id}}",
+      "mixed": "mixto",
+      "noShell": "Cambiar el propietario o el contenido de una carpeta necesita un shell POSIX en el host.",
+      "recurse": "Recursivo",
+      "scopeAll": "Todo",
+      "scopeFiles": "Archivos",
+      "scopeDirs": "Carpetas",
+      "apply": "Aplicar",
+      "applyItems_one": "Aplicar a {{count}}",
+      "applyItems_other": "Aplicar a {{count}}"
+    },
+    "side": {
+      "chooseHost": "Elegir host…",
+      "back": "Atrás",
+      "forward": "Adelante",
+      "filterPlaceholder": "Filtrar…",
+      "uploadHere": "Subir archivos aquí",
+      "selectFilesToDownload": "Selecciona archivos para descargar",
+      "download_one": "Descargar \"{{name}}\"",
+      "download_other": "Descargar {{count}} elementos",
+      "viewOptions": "Opciones de vista",
+      "moreOptions": "Más opciones",
+      "tryAgain": "Intentar de nuevo",
+      "sparkline": {
+        "min": "mín. {{value}} ms",
+        "avg": "prom. {{value}} ms",
+        "max": "máx. {{value}} ms"
+      }
+    },
+    "page": {
+      "transferLeftToRight_one": "Transferir \"{{name}}\" →",
+      "transferLeftToRight_other": "Transferir {{count}} elementos →",
+      "transferRightToLeft_one": "Transferir \"{{name}}\" ←",
+      "transferRightToLeft_other": "Transferir {{count}} elementos ←",
+      "selectFileLeft": "Selecciona un archivo a la izquierda",
+      "selectFileRight": "Selecciona un archivo a la derecha",
+      "compareTitle": "Comparar \"{{leftName}}\" ↔ \"{{rightName}}\"",
+      "compareHint": "Selecciona un archivo de cada lado para comparar",
+      "selectFilesToUpload": "Selecciona archivos para subir",
+      "downloadToFolder": "Descargar a la carpeta",
+      "connectionLost": "Se perdió la conexión",
+      "moveSourceNotDeleted": "Se copió, pero no se pudo quitar el original de {{names}}: {{error}}"
+    },
+    "queue": {
+      "title": "Transferencias",
+      "transferCount_one": "{{count}} transferencia",
+      "transferCount_other": "{{count}} transferencias",
+      "activeSuffix_one": " · {{count}} activa",
+      "activeSuffix_other": " · {{count}} activas",
+      "combinedThroughput": "Rendimiento combinado",
+      "cancelAll": "Cancelar todas las transferencias",
+      "clearFinished": "Limpiar las transferencias terminadas",
+      "cancelTransfer": "Cancelar transferencia",
+      "retryTransfer": "Reintentar transferencia",
+      "waiting": "Esperando la conexión…",
+      "resumedAt": "Reanudada en {{size}}",
+      "resumedTooltip": "Continuó desde donde se detuvo la transferencia interrumpida",
+      "skipped_one": "Se omitió {{count}} nombre que este sistema no puede guardar:",
+      "skipped_other": "Se omitieron {{count}} nombres que este sistema no puede guardar:",
+      "mcpTooltip": "Iniciada por {{client}}",
+      "mcpTooltipUnknown": "Iniciada por un cliente MCP",
+      "status": {
+        "done": "Listo",
+        "error": "Error",
+        "cancelled": "Cancelada"
+      }
+    },
+    "editor": {
+      "common": {
+        "saveCtrlS": "Guardar (Ctrl+S)",
+        "saveFailed": "No se pudo guardar",
+        "retrySave": "Reintentar guardado",
+        "retry": "Reintentar",
+        "dismiss": "Cerrar"
+      },
+      "diff": {
+        "loadError": "No se pudo cargar uno o ambos archivos para la comparación.",
+        "loading": "Cargando comparación…",
+        "previousChange": "Cambio anterior",
+        "nextChange": "Cambio siguiente",
+        "saveErrorLine": "{{label}}: {{msg}}"
+      },
+      "tab": {
+        "autoSave": "Autoguardado",
+        "saveFailedReason": "No se pudo guardar: {{error}}",
+        "error": {
+          "default": "No se pudo abrir el archivo.",
+          "tooLarge": "El archivo es demasiado grande ({{size}} bytes, límite {{limit}}). Descárgalo en su lugar.",
+          "binary": "Archivo binario: no se puede editar. Descárgalo en su lugar."
+        }
+      },
+      "tabStrip": {
+        "filesTab": "Archivos",
+        "pendingNameFallback": "este archivo",
+        "pendingNameDiffFallback": "esta comparación",
+        "diffTitlePrefix": "diff: {{name}}",
+        "discardTitle": "¿Descartar los cambios sin guardar?",
+        "discardMessage": "\"{{name}}\" tiene cambios sin guardar. Si cierras esta pestaña, se van a perder.",
+        "discard": "Descartar"
+      }
+    }
+  }
+}

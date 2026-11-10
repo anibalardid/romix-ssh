@@ -1,0 +1,387 @@
+{
+  "terminal": {
+    "shared": {
+      "copied": "Copied",
+      "insert": "Insert",
+      "insertAndExecute": "Insert & execute",
+      "noActiveSession": "No active session"
+    },
+    "persistentSessions": {
+      "title": "Open sessions",
+      "looking": "Looking for sessions on this host…",
+      "resume": "Resume",
+      "newSession": "New session",
+      "inUse": "In use",
+      "detached": "Detached",
+      "killTitle": "Close this session?",
+      "killBody": "This ends the remote session. Anything still running in it will stop.",
+      "killBodyInUse": "Someone is attached to this session. Closing it stops whatever is running, including on another device.",
+      "killConfirm": "Close session",
+      "closeSession": "Close session",
+      "killFailed": "Could not close that session."
+    },
+    "closeTab": {
+      "title": "Close this tab?",
+      "body": "Close leaves the remote session running so you can resume it. End session stops it, the same way Ctrl+D does.",
+      "close": "Close",
+      "end": "End session"
+    },
+    "historyPanel": {
+      "relativeTime": {
+        "justNow": "just now",
+        "secondsAgo": "{{count}}s ago",
+        "minutesAgo": "{{count}}m ago",
+        "hoursAgo": "{{count}}h ago",
+        "daysAgo": "{{count}}d ago"
+      },
+      "removeFromHistory": "Remove from history",
+      "searchPlaceholder": "Search history…",
+      "showCurrentOnly": "Showing current connection only",
+      "showAllConnections": "Show all connections",
+      "clearAllTitle": "Clear all history",
+      "noCommandsMatch": "No commands match",
+      "noHistoryForConnection": "No history for this connection yet",
+      "noHistoryYet": "No command history yet.\nCommands you type will appear here."
+    },
+    "multiplayerBar": {
+      "ended": "Ended",
+      "sharing": "Sharing",
+      "watching": "Watching",
+      "requestControl": "Request Control",
+      "requestPending": "Requested — waiting for host",
+      "youHaveControl": "You have control",
+      "controlRequested": "Control requested",
+      "grant": "Grant",
+      "deny": "Deny",
+      "revoke": "Revoke",
+      "stopSharingTitle": "Stop sharing",
+      "leaveSessionTitle": "Leave session",
+      "stop": "Stop",
+      "leave": "Leave"
+    },
+    "sftp": {
+      "hostLabel": {
+        "remote": "remote",
+        "localMachine": "Local Machine"
+      },
+      "uploadDialogTitle": "Select files to upload",
+      "downloadDialogTitle": "Download to folder",
+      "waitingForSession": "Waiting for session",
+      "connecting": "Connecting…",
+      "notSupportedForSessionType": "SFTP not supported for this session type",
+      "followPinned": "Following terminal cwd · click to unpin",
+      "followWaiting": "Following terminal cwd · waiting for shell to report cwd (requires shell integration)",
+      "followTitle": "Follow terminal cwd",
+      "uploadFiles": "Upload files",
+      "downloadTitle_one": "Download \"{{name}}\"",
+      "downloadTitle_other": "Download {{count}} items",
+      "selectFilesToDownload": "Select files to download",
+      "viewOptions": "View options",
+      "moreOptions": "More options"
+    },
+    "ports": {
+      "badge": {
+        "auto": "Auto",
+        "adHoc": "Ad-hoc"
+      },
+      "pauseForwarding": "Pause forwarding",
+      "resumeForwarding": "Resume forwarding",
+      "saveAsRule": "Save as rule",
+      "copyAddress": "Copy localhost:{{port}}",
+      "openUrl": "Open {{url}}",
+      "sshRequired": "Port forwarding requires an SSH session.",
+      "empty": "No forwarded ports. Ports detected on the remote host will appear here automatically.",
+      "sectionSaved": "SAVED",
+      "sectionActive": "ACTIVE",
+      "sectionSuppressed": "SUPPRESSED",
+      "header": {
+        "title": "Ports",
+        "activeCount": "{{count}} active",
+        "addTitle": "Forward a port"
+      },
+      "quickForwardPlaceholder": "Forward a Port (e.g. 3000 or 3000:8080)",
+      "quickForwardErrors": {
+        "emptyInput": "Enter a port",
+        "tooManyParts": "Use port or remote:local",
+        "invalidRemotePort": "Port must be 1–65535",
+        "invalidLocalPort": "Local port must be 1–65535"
+      }
+    },
+    "rightPanel": {
+      "font": "Font",
+      "themes": "Themes",
+      "themeActive": "active",
+      "themeBuiltin": "built-in",
+      "themeCustom": "custom",
+      "createNewTheme": "Create New Theme",
+      "closePanelTitle": "Close panel",
+      "sections": {
+        "history": "History",
+        "sftp": "SFTP",
+        "notes": "Notes"
+      },
+      "pluginUnavailable": "This panel is no longer available. The plugin that provided it was removed or turned off.",
+      "pluginUnavailableAction": "Back to Themes"
+    },
+    "share": {
+      "signInToShare": "Sign in to share",
+      "signInDescription": "Connect a server account to share your terminal with teammates.",
+      "signInButton": "Sign in / Sign up",
+      "proRequired": "Pro required",
+      "proRequiredDescription": "Terminal sharing is available on Pro and above.",
+      "features": [
+        "1 invite-link session · 1 participant",
+        "Real-time cloud sync",
+        "Teams: 5 sessions · 10 participants + shared vaults"
+      ],
+      "upgradeToPro": "Upgrade to Pro",
+      "shareTerminal": "Share terminal",
+      "sessionNamePlaceholder": "Session name…",
+      "tabPeople": "People",
+      "tabTeam": "Team vault",
+      "tabInviteLink": "Link",
+      "sessionLimitReached": "Session limit reached for your plan.",
+      "failedToShare": "Failed to share",
+      "failedToGenerateLink": "Failed to generate link",
+      "noVaultsCreateTeamFirst": "No vaults — create a team first",
+      "allRoles": "all roles",
+      "startSharingWithVault_one": "Start sharing with {{count}} vault",
+      "startSharingWithVault_other": "Start sharing with {{count}} vaults",
+      "selectVaultToShare": "Select a vault to share",
+      "shareCodeDescription": "Share this code — anyone with it can join:",
+      "generateLinkDescription": "Generate a one-time link. Anyone with a RoMix account can join.",
+      "generateInviteLink": "Generate invite link",
+      "upToParticipants_one": "Up to {{count}} participant",
+      "upToParticipants_other": "Up to {{count}} participants",
+      "upgradeToTeamsForParticipants": "Upgrade to Teams for 10 participants + shared vaults",
+      "live": "Live",
+      "waitingForGuests": "Waiting for someone to join…",
+      "participantsRatio_one": "{{participantCount}} / {{guestCap}} participant",
+      "participantsRatio_other": "{{participantCount}} / {{guestCap}} participants",
+      "guestsRatio_one": "{{participantCount}} of {{guestCap}} guest",
+      "guestsRatio_other": "{{participantCount}} of {{guestCap}} guests",
+      "upgradeToTeams": "Upgrade to Teams",
+      "upgradeToBusiness": "Upgrade to Business",
+      "stopSharing": "Stop sharing",
+      "inviteHasAccess": "Has access",
+      "inviteSent": "Invited",
+      "inviteCapReached": "Cap reached",
+      "inviteFailed": "Could not invite {{name}}",
+      "withdrawInvite": "Withdraw",
+      "uninviteFailed": "Could not withdraw the invite",
+      "inviteNoTeammates": "No teammates yet",
+      "inviteLoadFailed": "Could not load teammates",
+      "peopleSearchPlaceholder": "Search by @handle or email…",
+      "peopleNoMatch": "No one in your teams matches \"{{query}}\".",
+      "peopleFindRule": "People outside your teams are found by their @handle or their full email address.",
+      "recentLabel": "Recent",
+      "recentEmpty": "People you invite will show up here.",
+      "yourTeamsLabel": "Your teams",
+      "elsewhereLabel": "Elsewhere on RoMix",
+      "notInYourTeams": "Not in your teams",
+      "presenceOnline": "Online",
+      "presenceOffline": "Offline",
+      "forgetPerson": "Remove from recent",
+      "deepLinkJoinTitle": "Join shared terminal?",
+      "deepLinkJoinBody": "Someone shared a live terminal session with you. Joining connects you to it now.",
+      "deepLinkJoinUnknownHost": "RoMix can't identify who shared it until you join.",
+      "deepLinkJoinAction": "Join session",
+      "deepLinkJoinFailed": "Couldn't join that session — the link may have expired.",
+      "deepLinkInviteTitle": "Invite @{{handle}}?",
+      "deepLinkInviteBody": "This link asks you to invite @{{handle}} into the terminal you are sharing. They will see everything in that terminal.",
+      "deepLinkInviteUnknownUser": "No RoMix account matches @{{handle}} exactly.",
+      "deepLinkInviteNoActiveSession": "You are not sharing a terminal right now. Start sharing one, then open this link again.",
+      "deepLinkInviteAction": "Invite",
+      "deepLinkInviteFailed": "Could not send the invite",
+      "getSpokenCode": "Get a code to read aloud",
+      "codeExpired": "Code expired — get a new one",
+      "newCode": "New code",
+      "readAloudHint": "Say it out loud",
+      "expiresIn": "expires in {{time}}",
+      "failedToMintCode": "Failed to create code"
+    },
+    "snippetVariableModal": {
+      "on": "On",
+      "off": "Off",
+      "masked": "masked",
+      "preview": "Preview",
+      "execute": "Execute"
+    },
+    "snippets": {
+      "renameFolder": "Rename folder",
+      "newFolder": "New folder",
+      "folderNamePlaceholder": "Folder name",
+      "notRelevantForConnection": "Not relevant for current connection",
+      "removeFromFavorites": "Remove from favorites",
+      "addToFavorites": "Add to favorites",
+      "duplicate": "Duplicate",
+      "moveToFolder": "Move to folder",
+      "back": "Back",
+      "unfiled": "Unfiled",
+      "searchPlaceholder": "Search snippets…",
+      "newSnippetTitle": "New snippet",
+      "favorites": "Favorites",
+      "recent": "Recent",
+      "noSnippetsMatch": "No snippets match",
+      "noSnippetsYet": "No snippets yet.\nClick + to create one."
+    },
+    "search": {
+      "placeholder": "Find",
+      "invalid": "Invalid",
+      "noResults": "No results",
+      "resultCounter": "{{index}} of {{count}}",
+      "matchCase": "Match Case (Alt+C)",
+      "matchWholeWord": "Match Whole Word (Alt+W)",
+      "useRegex": "Use Regular Expression (Alt+R)",
+      "previousMatch": "Previous Match (Shift+Enter)",
+      "nextMatch": "Next Match (Enter)",
+      "closeTitle": "Close (Escape)"
+    },
+    "overlay": {
+      "continue": "Continue",
+      "connectAndSave": "Connect & Save",
+      "continueAndSave": "Continue & Save",
+      "steps": {
+        "tcpConnection": "TCP connection",
+        "sshHandshake": "SSH handshake",
+        "authenticating": "Authenticating",
+        "openingShell": "Opening shell",
+        "sftpSubsystem": "SFTP subsystem",
+        "openingPort": "Opening port",
+        "ready": "Ready"
+      },
+      "connectionLost": {
+        "title": "Connection lost",
+        "subtitle": "Reconnecting…"
+      },
+      "reconnectWait": {
+        "offline": {
+          "title": "You're offline",
+          "subtitle": "Reconnecting when the network is back"
+        },
+        "slow": {
+          "title": "Host still unreachable",
+          "subtitle": "Retrying every {{seconds}} seconds"
+        },
+        "retryNow": "Retry now"
+      },
+      "connectionError": {
+        "title": "Connection failed",
+        "retry": "Retry",
+        "dismiss": "Dismiss"
+      },
+      "hostKeyConflict": {
+        "title": "HOST KEY CHANGED",
+        "descriptionPrefix": "The fingerprint for ",
+        "descriptionSuffix": " has changed.",
+        "replace": "Replace",
+        "addAsNew": "Add as new",
+        "abort": "Abort",
+        "stored": "Stored",
+        "received": "Received"
+      },
+      "passphrasePrompt": {
+        "title": "KEY PASSPHRASE REQUIRED",
+        "description": "This key is encrypted. Enter the passphrase to continue.",
+        "placeholder": "Passphrase"
+      },
+      "usernamePrompt": {
+        "title": "USERNAME REQUIRED",
+        "description": "This host has no username set. Enter one or pick an identity to continue.",
+        "placeholder": "root"
+      },
+      "authPrompt": {
+        "title": "AUTHENTICATION REQUIRED",
+        "description": "This host has no authentication method. Choose one to continue.",
+        "modePassword": "Password",
+        "modeKey": "Key",
+        "modeIdentity": "Identity",
+        "passwordPlaceholder": "Password",
+        "keyPassphrasePlaceholder": "Key passphrase (optional)"
+      },
+      "vaultError": {
+        "unreadableTitle": "Vault could not be read",
+        "unreadableBody": "This host's credentials are stored, but the local vault could not be decrypted with the current key. Nothing has been deleted — unlock the vault to connect.",
+        "lockedTitle": "Vault is locked",
+        "lockedBody": "This host's credentials are stored in the vault, which is locked. Unlock it to connect.",
+        "unlock": "Unlock vault",
+        "retry": "Try again",
+        "dismiss": "Close tab"
+      }
+    },
+    "statusBar": {
+      "badge": {
+        "ssh": "SSH",
+        "serial": "SERIAL",
+        "local": "LOCAL"
+      },
+      "localSystemFallback": "Local system",
+      "serialFallback": "serial",
+      "pingUp": "Up · {{ms}}ms",
+      "pingDown": "Down",
+      "pingUnknown": "Unknown",
+      "copyLabel": "Copy {{text}}",
+      "openPortsPanel": "Open ports panel",
+      "reconnectTitle": "Reconnect",
+      "serialClose": "Close the serial port (keeps the tab)",
+      "serialReopen": "Reopen the serial port",
+      "serialAutoReconnectOn": "Auto-reconnect on — click to stop reclaiming the port",
+      "serialAutoReconnectOff": "Auto-reconnect off — the port stays free after a drop",
+      "serialLineOn": "{{line}} on — click to turn it off",
+      "serialLineOff": "{{line}} off — click to turn it on",
+      "serialRtsFlowControlled": "RTS is driven by RTS/CTS flow control",
+      "serialBreak": "Send a break signal",
+      "systemMetricsTitle": "System metrics",
+      "activeTunnels_one": "{{count}} active tunnel",
+      "activeTunnels_other": "{{count}} active tunnels",
+      "cpu": "CPU {{pct}}%",
+      "copiedBang": "Copied!",
+      "loadingEllipsis": "loading…",
+      "sparklineMin": "min {{value}}ms",
+      "sparklineAvg": "avg {{value}}ms",
+      "sparklineMax": "max {{value}}ms"
+    },
+    "xterm": {
+      "linkTooltip": "Alt+click to open",
+      "sessionClosed": "Session closed",
+      "serialClosed": "Serial connection closed"
+    },
+    "pasteImage": {
+      "uploading": "Uploading screenshot",
+      "uploadingDetail": "to {{host}} · {{size}} · {{width}}×{{height}}",
+      "pasted": "Screenshot pasted",
+      "pastedDetail": "{{host}} · {{name}}",
+      "firstUse": "On the host for 7 days, only you can read it",
+      "settings": "Image paste settings",
+      "deleteFromHost": "Delete from host",
+      "deleted": "Screenshot deleted from the host",
+      "deleteFailed": "Couldn't delete the screenshot",
+      "failed": "Couldn't upload the screenshot",
+      "retry": "Retry",
+      "broadcast": "Image paste is off while you type into several panes at once."
+    },
+    "aiAutocomplete": {
+      "title": "AI Autocomplete",
+      "desc": "Describe what you want to do and choose a command to paste it without running it.",
+      "placeholder": "What do you want to do?",
+      "generating": "Generating…",
+      "generate": "Generate commands",
+      "selectModel": "Choose a model in Settings first.",
+      "error": "Could not generate commands.",
+      "oauthRequired": "Sign in with ChatGPT before generating commands.",
+      "timeout": "The request timed out. Check the provider and try again.",
+      "multilinePasteUnsupported": "This terminal cannot paste multiple lines without submitting them. Copy the suggestion into an editor instead.",
+      "pasteError": "The SSH terminal is unavailable. Reconnect and try again.",
+      "clickToPaste": "Click to paste without running",
+      "tabs": { "generate": "Generate", "history": "History" },
+      "historyPrivacy": "Saved locally; SSH context is not stored.",
+      "clearHistory": "Clear",
+      "removeHistory": "Remove from history",
+      "confirmRemoveTitle": "Delete history item?",
+      "confirmRemoveMessage": "This request and its command suggestions will be permanently deleted.",
+      "confirmClearTitle": "Clear AI history?",
+      "confirmClearMessage": "All saved AI requests and command suggestions will be permanently deleted.",
+      "noHistory": "No AI requests saved yet."
+    }
+  }
+}

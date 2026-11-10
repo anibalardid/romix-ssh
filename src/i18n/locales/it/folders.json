@@ -1,0 +1,30 @@
+{
+  "folders": {
+    "card": {
+      "pin": "Fissa",
+      "unpin": "Togli il pin",
+      "openFolder": "Apri cartella",
+      "cloudSyncDisabled": "Sincronizzazione cloud disattivata",
+      "unpinForMe": "Togli il pin per me",
+      "showInMyView": "Mostra nella mia vista",
+      "hideForMe": "Nascondi per me",
+      "pinForMe": "Fissa per me",
+      "unpinForTeam": "Togli il pin per il team",
+      "pinForTeam": "Fissa per il team",
+      "exportFolder": "Esporta cartella",
+      "disableCloudSync": "Disattiva la sincronizzazione cloud",
+      "enableCloudSync": "Attiva la sincronizzazione cloud",
+      "deleteFolder": "Elimina cartella",
+      "itemCount_one": "{{count}} elemento",
+      "itemCount_other": "{{count}} elementi"
+    },
+    "editPanel": {
+      "nameLabel": "Nome",
+      "cloudSyncLabel": "Sincronizzazione cloud",
+      "syncedToCloud": "Sincronizzato con il cloud",
+      "notSynced": "Non sincronizzato",
+      "syncDisabledGlobally": "La sincronizzazione delle cartelle è disattivata globalmente in Impostazioni → Sincronizzazione cloud.",
+      "createdLabel": "Creato"
+    }
+  }
+}

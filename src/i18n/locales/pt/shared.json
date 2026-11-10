@@ -1,0 +1,135 @@
+{
+  "shared": {
+    "errorBanner": {
+      "dismiss": "dispensar"
+    },
+    "trialExpiredModal": {
+      "title": "O seu período experimental Pro terminou",
+      "subtitle": "Estas três deixam de funcionar hoje:",
+      "freeNote": "Cofre local, registos de auditoria e sincronização com o GitHub Gist continuam gratuitos, para sempre.",
+      "teamsPrompt": "Trabalha com outras pessoas? Experimente o Teams gratuitamente durante {{days}} dias (cartão necessário).",
+      "upgradeButton": "Atualizar para Pro",
+      "laterButton": "Talvez mais tarde"
+    },
+    "createVaultModal": {
+      "title": "Novo cofre",
+      "subtitle": "Os cofres mantêm as suas credenciais organizadas",
+      "nameLabel": "Nome do cofre",
+      "namePlaceholder": "p. ex. Trabalho, Pessoal, Preparação…",
+      "createButton": "Criar cofre"
+    },
+    "vaultCascadeModal": {
+      "headingMove": "Mover itens ligados para",
+      "headingCopy": "Copiar itens ligados para",
+      "fallbackDescriptionMoved": "Os seguintes itens ligados estão noutro cofre e também serão movidos:",
+      "fallbackDescriptionCopied": "Os seguintes itens ligados estão noutro cofre e também serão copiados:",
+      "confirmMove": "Mover tudo",
+      "confirmCopy": "Copiar tudo",
+      "typeLabel": {
+        "identity": "Identidade",
+        "key": "Chave SSH"
+      }
+    },
+    "formSelect": {
+      "title": "Selecionar"
+    },
+    "folderSelector": {
+      "noFolder": "Sem pasta",
+      "namePlaceholder": "Nome da pasta",
+      "newFolder": "Nova pasta"
+    },
+    "tagSelector": {
+      "placeholder": "Adicionar etiquetas…",
+      "removeTag": "Remover etiqueta {{tag}}"
+    },
+    "portInput": {
+      "placeholder": "/dev/ttyUSB0 ou COM3"
+    },
+    "avatarStack": {
+      "participantCount_one": "{{count}} participante",
+      "participantCount_other": "{{count}} participantes"
+    },
+    "presence": {
+      "hasControl": "Tem o controlo"
+    },
+    "panel": {
+      "saveState": {
+        "dirty": "A editar...",
+        "saving": "A guardar...",
+        "saved": "Guardado"
+      }
+    },
+    "vaultPicker": {
+      "memberBadge": "membro"
+    },
+    "pickers": {
+      "thisComputer": "Este computador"
+    },
+    "sessionPicker": {
+      "insertTitle": "Inserir em...",
+      "executeTitle": "Executar em...",
+      "insertConfirm_one": "Inserir em {{count}} destino",
+      "insertConfirm_other": "Inserir em {{count}} destinos",
+      "executeConfirm_one": "Executar em {{count}} destino",
+      "executeConfirm_other": "Executar em {{count}} destinos",
+      "noActiveSessions": "Sem sessões ativas",
+      "activeSessionsHeader": "Sessões ativas",
+      "openNewConnectionHeader": "Abrir nova ligação",
+      "localShellFallbackName": "Shell local",
+      "sshSessionSub": "Sessão SSH",
+      "noRemoteHostsFound": "Nenhum host remoto encontrado",
+      "noHostsFound": "Nenhum host encontrado"
+    },
+    "hostPicker": {
+      "selectHostTitle": "Selecionar host",
+      "filterPlaceholder": "Filtrar hosts...",
+      "localMachineName": "Máquina local",
+      "wslSub": "WSL",
+      "noHostsConfigured": "Nenhum host configurado",
+      "noHostsMatch": "Nenhum host corresponde"
+    },
+    "sort": {
+      "nameAsc": "A → Z",
+      "nameDesc": "Z → A",
+      "newest": "Mais recentes primeiro",
+      "oldest": "Mais antigos primeiro"
+    },
+    "tagFilter": {
+      "filterByTag": "Filtrar por etiqueta",
+      "emptyTitle": "Adicionar etiquetas",
+      "emptyDescription": "As etiquetas ajudam a filtrar os seus hosts. Pode adicionar uma etiqueta ao editar um host.",
+      "searchPlaceholder": "Filtrar etiquetas...",
+      "clearSelection": "Limpar seleção ({{count}})",
+      "noTagsMatch": "Nenhuma etiqueta corresponde a \"{{search}}\"",
+      "deleteTagTitle": "Eliminar a etiqueta \"{{tag}}\"?",
+      "deleteTagBody_one": "Isto irá remover a etiqueta de {{count}} host. Os hosts em si não serão eliminados.",
+      "deleteTagBody_other": "Isto irá remover a etiqueta de {{count}} hosts. Os hosts em si não serão eliminados.",
+      "renameTagTitle": "Renomear etiqueta",
+      "deleteTagButtonTitle": "Eliminar etiqueta"
+    },
+    "vaultUnavailable": {
+      "note": "O cofre não pôde ser lido, pelo que os segredos guardados não são mostrados aqui. Deixe um campo vazio para manter o que está guardado; escrever um novo valor substitui-o."
+    },
+    "storedSecrets": {
+      "forbidden": "A sua função neste cofre não pode ver segredos guardados, pelo que estes campos ficam vazios. Ligar continua a funcionar — a credencial guardada é usada sem ser mostrada."
+    },
+    "teamCredentials": {
+      "unavailable": "Não foi possível carregar as credenciais guardadas deste cofre de equipa, pelo que os hosts que precisam de uma palavra-passe, chave ou frase de acesso guardada não conseguirão ligar-se. Peça a um administrador do cofre para conceder à sua função acesso aos segredos do cofre."
+    },
+    "vaultBackups": {
+      "title": "Cópias de segurança do cofre",
+      "description": "Ficheiros de cofre postos de lado quando não puderam ser abertos. Restaurar um volta a colocá-lo como o seu cofre e mantém o atual como uma nova cópia de segurança — nada é eliminado.",
+      "empty": "Não há cópias de segurança do cofre neste dispositivo.",
+      "restore": "Restaurar",
+      "confirm": "Restaurar esta cópia de segurança",
+      "cancel": "Cancelar",
+      "warn": "Esta cópia de segurança passa a ser o seu cofre. Abre com a palavra-passe mestra que estava em uso quando foi criada, pelo que será terminada a sessão e ser-lhe-á pedido que desbloqueie.",
+      "warnReadable": "O seu cofre atual pode ser lido. Restaurar substitui-o — é mantido como uma nova cópia de segurança, e a sua sessão será terminada e ser-lhe-á pedido que desbloqueie com a palavra-passe que criou o ficheiro restaurado.",
+      "restoredToast": "Cópia de segurança restaurada. O seu cofre anterior foi mantido como {{file}}.",
+      "restoredToastNoPrevious": "Cópia de segurança restaurada."
+    },
+    "tunnelStatus": {
+      "noRemoteListener": "Nada está à escuta na porta remota"
+    }
+  }
+}

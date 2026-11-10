@@ -1,0 +1,92 @@
+{
+  "omni": {
+    "searchPlaceholder": "Cerca host, chiavi, identità e comandi...",
+    "categoryBadges": {
+      "all": "Tutto",
+      "join": "partecipa> Sessioni",
+      "snippets": "> Snippet",
+      "marketplace": "m> Marketplace",
+      "settings": "@ Impostazioni"
+    },
+    "sections": {
+      "quickConnect": "Connessione rapida",
+      "activeConnections": "Connessioni attive",
+      "teamSessions": "Sessioni di team",
+      "recent": "Recenti",
+      "hosts": "Host",
+      "local": "Locale",
+      "keychain": "Portachiavi",
+      "snippets": "Snippet",
+      "actions": "Azioni",
+      "quickSettings": "Impostazioni rapide",
+      "settings": "Impostazioni",
+      "joinByInviteCode": "Partecipa con codice di invito"
+    },
+    "settingsDescription": "Impostazioni",
+    "pluginSettingsDescription": "Impostazioni dei plugin",
+    "editHost": "Modifica host",
+    "deleteHost": "Elimina host",
+    "resume": "Riprendi",
+    "join": "Partecipa",
+    "participantCount_one": "{{count}} persona",
+    "participantCount_other": "{{count}} persone",
+    "joinCodePrompt": {
+      "title": "Partecipa con codice di invito...",
+      "subtitle": "Incolla qui il tuo codice di invito per partecipare a una sessione privata"
+    },
+    "joinCodeEntered": {
+      "title": "Partecipa con codice di invito"
+    },
+    "quickConnect": {
+      "connectTo": "Connetti a {{user}}@{{host}}",
+      "portSsh": "Porta {{port}} — SSH",
+      "serialConnection": "Connessione seriale",
+      "configurePortAndBaud": "Configura porta e baud",
+      "localShellNamed": "Shell locale ({{shell}})",
+      "localShell": "Shell locale",
+      "openLocalTerminal": "Apri un terminale locale"
+    },
+    "localShellDefault": "Shell locale",
+    "emptyState": {
+      "noSnippets": "Nessuno snippet ancora",
+      "marketplaceComingSoon": "Marketplace in arrivo",
+      "noSessionsMatch": "Nessuna sessione corrisponde a \"{{query}}\"",
+      "noActiveTeamSessions": "Nessuna sessione di team attiva",
+      "noResultsFor": "Nessun risultato per \"{{query}}\""
+    },
+    "theme": {
+      "toggle": "Attiva/disattiva tema chiaro/scuro",
+      "toggleDesc": "Passa tra i tuoi temi chiaro e scuro",
+      "switch": "Cambia tema…",
+      "switchDesc": "Scegli un tema, anteprima dal vivo",
+      "automation": "Automazione del tema…",
+      "automationDesc": "Manuale, segue il sistema, programmato o alba/tramonto",
+      "backSwitch": "Cambia tema",
+      "backAutomation": "Automazione del tema",
+      "searchThemes": "Cerca temi…",
+      "roleLight": "Chiaro",
+      "roleDark": "Scuro",
+      "setAsLight": "Imposta come chiaro",
+      "setAsDark": "Imposta come scuro",
+      "keyHints": "Alt+L imposta chiaro · Alt+D imposta scuro · Invio applica",
+      "modeManual": "Manuale",
+      "modeManualDesc": "Usa il tema che scegli, nessuna automazione",
+      "modeSystem": "Segui il sistema",
+      "modeSystemDesc": "Segue l'impostazione chiaro/scuro del sistema operativo",
+      "modeSchedule": "Programma",
+      "modeScheduleDesc": "Cambia a orari fissi",
+      "modeSunset": "Alba / tramonto",
+      "modeSunsetDesc": "Chiaro di giorno, scuro di notte, per la tua posizione",
+      "lightStarts": "Il tema chiaro inizia",
+      "darkStarts": "Il tema scuro inizia",
+      "useMyLocation": "Usa la mia posizione",
+      "latitude": "Latitudine",
+      "longitude": "Longitudine",
+      "locationNeeded": "Imposta una posizione per usare alba/tramonto",
+      "sunToday": "Oggi: alba {{sunrise}}, tramonto {{sunset}}",
+      "statusManual": "Manuale",
+      "statusSystem": "Auto · segue il sistema",
+      "statusUntil": "Auto · {{phase}} fino alle {{time}}"
+    }
+  }
+}

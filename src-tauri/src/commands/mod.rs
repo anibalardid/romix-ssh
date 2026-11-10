@@ -1,0 +1,54 @@
+pub mod connections;
+pub mod crdt;
+pub mod crypto;
+pub mod diagnostics;
+pub mod docker;
+pub mod downloads;
+pub mod folders;
+pub mod fonts;
+pub mod fs;
+pub mod host_command;
+pub mod http;
+pub mod identities;
+pub mod keychain;
+pub mod keygen;
+pub mod keys;
+pub mod known_hosts;
+pub mod local;
+pub mod local_store;
+pub mod mcp;
+pub mod metrics;
+pub mod mobaxterm;
+pub mod openai_oauth;
+pub mod ping;
+pub mod plugin_registry;
+pub mod plugin_storage;
+pub mod plugins;
+pub mod port_forwarding_rules;
+pub mod port_forwarding_tunnels;
+pub mod processes;
+pub mod proxmox;
+pub mod putty;
+pub mod sftp;
+pub mod snippets;
+pub mod ssh;
+pub mod sync;
+pub mod sysinfo;
+pub mod termius;
+pub mod vault;
+pub mod vault_object;
+pub mod win_proc;
+pub mod wsl;
+
+#[tauri::command]
+pub fn greet(name: &str) -> String {
+    format!("Hello, {}! Welcome to RoMix.", name)
+}
+
+/// Host OS the client is running on: "android" | "ios" | "linux" | "macos" |
+/// "windows". Lets the frontend hide host-integration features the platform
+/// sandbox can't support (local terminal, serial, local Docker — UX only).
+#[tauri::command]
+pub fn get_platform() -> &'static str {
+    std::env::consts::OS
+}

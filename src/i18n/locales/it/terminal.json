@@ -1,0 +1,387 @@
+{
+  "terminal": {
+    "shared": {
+      "copied": "Copiato",
+      "insert": "Inserisci",
+      "insertAndExecute": "Inserisci ed esegui",
+      "noActiveSession": "Nessuna sessione attiva"
+    },
+    "persistentSessions": {
+      "title": "Sessioni aperte",
+      "looking": "Ricerca di sessioni su questo host…",
+      "resume": "Riprendi",
+      "newSession": "Nuova sessione",
+      "inUse": "In uso",
+      "detached": "Staccata",
+      "killTitle": "Chiudere questa sessione?",
+      "killBody": "Questo termina la sessione remota. Qualsiasi cosa ancora in esecuzione al suo interno si fermerà.",
+      "killBodyInUse": "Qualcuno è collegato a questa sessione. Chiuderla ferma ciò che è in esecuzione, anche su un altro dispositivo.",
+      "killConfirm": "Chiudi sessione",
+      "closeSession": "Chiudi sessione",
+      "killFailed": "Impossibile chiudere quella sessione."
+    },
+    "closeTab": {
+      "title": "Chiudere questa scheda?",
+      "body": "Chiudi lascia la sessione remota in esecuzione così puoi riprenderla. Termina sessione la ferma, come fa Ctrl+D.",
+      "close": "Chiudi",
+      "end": "Termina sessione"
+    },
+    "historyPanel": {
+      "relativeTime": {
+        "justNow": "adesso",
+        "secondsAgo": "{{count}}s fa",
+        "minutesAgo": "{{count}}m fa",
+        "hoursAgo": "{{count}}h fa",
+        "daysAgo": "{{count}}g fa"
+      },
+      "removeFromHistory": "Rimuovi dalla cronologia",
+      "searchPlaceholder": "Cerca nella cronologia…",
+      "showCurrentOnly": "Mostra solo la connessione attuale",
+      "showAllConnections": "Mostra tutte le connessioni",
+      "clearAllTitle": "Cancella tutta la cronologia",
+      "noCommandsMatch": "Nessun comando corrisponde",
+      "noHistoryForConnection": "Nessuna cronologia per questa connessione ancora",
+      "noHistoryYet": "Nessuna cronologia dei comandi ancora.\nI comandi che digiti appariranno qui."
+    },
+    "multiplayerBar": {
+      "ended": "Terminato",
+      "sharing": "Condivisione",
+      "watching": "In osservazione",
+      "requestControl": "Richiedi controllo",
+      "requestPending": "Richiesto — in attesa dell'host",
+      "youHaveControl": "Hai il controllo",
+      "controlRequested": "Controllo richiesto",
+      "grant": "Concedi",
+      "deny": "Nega",
+      "revoke": "Revoca",
+      "stopSharingTitle": "Interrompi condivisione",
+      "leaveSessionTitle": "Lascia la sessione",
+      "stop": "Ferma",
+      "leave": "Lascia"
+    },
+    "sftp": {
+      "hostLabel": {
+        "remote": "remoto",
+        "localMachine": "Macchina locale"
+      },
+      "uploadDialogTitle": "Seleziona i file da caricare",
+      "downloadDialogTitle": "Scarica nella cartella",
+      "waitingForSession": "In attesa della sessione",
+      "connecting": "Connessione…",
+      "notSupportedForSessionType": "SFTP non supportato per questo tipo di sessione",
+      "followPinned": "Segue la cwd del terminale · clicca per togliere il pin",
+      "followWaiting": "Segue la cwd del terminale · in attesa che la shell riporti la cwd (richiede l'integrazione shell)",
+      "followTitle": "Segui la cwd del terminale",
+      "uploadFiles": "Carica file",
+      "downloadTitle_one": "Scarica \"{{name}}\"",
+      "downloadTitle_other": "Scarica {{count}} elementi",
+      "selectFilesToDownload": "Seleziona i file da scaricare",
+      "viewOptions": "Opzioni di visualizzazione",
+      "moreOptions": "Altre opzioni"
+    },
+    "ports": {
+      "badge": {
+        "auto": "Auto",
+        "adHoc": "Ad-hoc"
+      },
+      "pauseForwarding": "Metti in pausa l'inoltro",
+      "resumeForwarding": "Riprendi l'inoltro",
+      "saveAsRule": "Salva come regola",
+      "copyAddress": "Copia localhost:{{port}}",
+      "openUrl": "Apri {{url}}",
+      "sshRequired": "L'inoltro porte richiede una sessione SSH.",
+      "empty": "Nessuna porta inoltrata. Le porte rilevate sull'host remoto appariranno qui automaticamente.",
+      "sectionSaved": "SALVATE",
+      "sectionActive": "ATTIVE",
+      "sectionSuppressed": "SOPPRESSE",
+      "header": {
+        "title": "Porte",
+        "activeCount": "{{count}} attive",
+        "addTitle": "Inoltra una porta"
+      },
+      "quickForwardPlaceholder": "Inoltra una porta (es. 3000 o 3000:8080)",
+      "quickForwardErrors": {
+        "emptyInput": "Inserisci una porta",
+        "tooManyParts": "Usa porta o remoto:locale",
+        "invalidRemotePort": "La porta deve essere tra 1–65535",
+        "invalidLocalPort": "La porta locale deve essere tra 1–65535"
+      }
+    },
+    "rightPanel": {
+      "font": "Font",
+      "themes": "Temi",
+      "themeActive": "attivo",
+      "themeBuiltin": "integrato",
+      "themeCustom": "personalizzato",
+      "createNewTheme": "Crea nuovo tema",
+      "closePanelTitle": "Chiudi pannello",
+      "sections": {
+        "history": "Cronologia",
+        "sftp": "SFTP",
+        "notes": "Note"
+      },
+      "pluginUnavailable": "Questo pannello non è più disponibile. Il plugin che lo forniva è stato rimosso o disattivato.",
+      "pluginUnavailableAction": "Torna ai temi"
+    },
+    "share": {
+      "signInToShare": "Accedi per condividere",
+      "signInDescription": "Collega un account server per condividere il tuo terminale con i compagni di team.",
+      "signInButton": "Accedi / Registrati",
+      "proRequired": "Pro richiesto",
+      "proRequiredDescription": "La condivisione del terminale è disponibile su Pro e superiore.",
+      "features": [
+        "1 sessione con link di invito · 1 partecipante",
+        "Sincronizzazione cloud in tempo reale",
+        "Teams: 5 sessioni · 10 partecipanti + casseforti condivise"
+      ],
+      "upgradeToPro": "Passa a Pro",
+      "shareTerminal": "Condividi terminale",
+      "sessionNamePlaceholder": "Nome sessione…",
+      "tabPeople": "Persone",
+      "tabTeam": "Cassaforte di team",
+      "tabInviteLink": "Link",
+      "sessionLimitReached": "Limite di sessioni raggiunto per il tuo piano.",
+      "failedToShare": "Condivisione non riuscita",
+      "failedToGenerateLink": "Generazione del link non riuscita",
+      "noVaultsCreateTeamFirst": "Nessuna cassaforte — crea prima un team",
+      "allRoles": "tutti i ruoli",
+      "startSharingWithVault_one": "Inizia a condividere con {{count}} cassaforte",
+      "startSharingWithVault_other": "Inizia a condividere con {{count}} casseforti",
+      "selectVaultToShare": "Seleziona una cassaforte da condividere",
+      "shareCodeDescription": "Condividi questo codice — chiunque lo possieda può entrare:",
+      "generateLinkDescription": "Genera un link monouso. Chiunque abbia un account RoMix può entrare.",
+      "generateInviteLink": "Genera link di invito",
+      "upToParticipants_one": "Fino a {{count}} partecipante",
+      "upToParticipants_other": "Fino a {{count}} partecipanti",
+      "upgradeToTeamsForParticipants": "Passa a Teams per 10 partecipanti + casseforti condivise",
+      "live": "Dal vivo",
+      "waitingForGuests": "In attesa che qualcuno entri…",
+      "participantsRatio_one": "{{participantCount}} / {{guestCap}} partecipante",
+      "participantsRatio_other": "{{participantCount}} / {{guestCap}} partecipanti",
+      "guestsRatio_one": "{{participantCount}} di {{guestCap}} ospite",
+      "guestsRatio_other": "{{participantCount}} di {{guestCap}} ospiti",
+      "upgradeToTeams": "Passa a Teams",
+      "upgradeToBusiness": "Passa a Business",
+      "stopSharing": "Interrompi condivisione",
+      "inviteHasAccess": "Ha accesso",
+      "inviteSent": "Invitato",
+      "inviteCapReached": "Limite raggiunto",
+      "inviteFailed": "Impossibile invitare {{name}}",
+      "withdrawInvite": "Ritira",
+      "uninviteFailed": "Impossibile ritirare l'invito",
+      "inviteNoTeammates": "Nessun compagno di team ancora",
+      "inviteLoadFailed": "Impossibile caricare i compagni di team",
+      "peopleSearchPlaceholder": "Cerca per @handle o email…",
+      "peopleNoMatch": "Nessuno nei tuoi team corrisponde a \"{{query}}\".",
+      "peopleFindRule": "Le persone fuori dai tuoi team vengono trovate tramite il loro @handle o il loro indirizzo email completo.",
+      "recentLabel": "Recenti",
+      "recentEmpty": "Le persone che inviti appariranno qui.",
+      "yourTeamsLabel": "I tuoi team",
+      "elsewhereLabel": "Altrove su RoMix",
+      "notInYourTeams": "Non nei tuoi team",
+      "presenceOnline": "Online",
+      "presenceOffline": "Offline",
+      "forgetPerson": "Rimuovi dai recenti",
+      "deepLinkJoinTitle": "Entrare nel terminale condiviso?",
+      "deepLinkJoinBody": "Qualcuno ha condiviso con te una sessione di terminale dal vivo. Entrare ti connette ora.",
+      "deepLinkJoinUnknownHost": "RoMix non può identificare chi l'ha condivisa finché non entri.",
+      "deepLinkJoinAction": "Entra nella sessione",
+      "deepLinkJoinFailed": "Impossibile entrare in quella sessione — il link potrebbe essere scaduto.",
+      "deepLinkInviteTitle": "Invitare @{{handle}}?",
+      "deepLinkInviteBody": "Questo link ti chiede di invitare @{{handle}} nel terminale che stai condividendo. Vedrà tutto ciò che c'è in quel terminale.",
+      "deepLinkInviteUnknownUser": "Nessun account RoMix corrisponde esattamente a @{{handle}}.",
+      "deepLinkInviteNoActiveSession": "Non stai condividendo un terminale in questo momento. Inizia a condividerne uno, poi apri di nuovo questo link.",
+      "deepLinkInviteAction": "Invita",
+      "deepLinkInviteFailed": "Impossibile inviare l'invito",
+      "getSpokenCode": "Ottieni un codice da leggere ad alta voce",
+      "codeExpired": "Codice scaduto — ottienine uno nuovo",
+      "newCode": "Nuovo codice",
+      "readAloudHint": "Dillo ad alta voce",
+      "expiresIn": "scade tra {{time}}",
+      "failedToMintCode": "Impossibile creare il codice"
+    },
+    "snippetVariableModal": {
+      "on": "Attivo",
+      "off": "Disattivo",
+      "masked": "mascherato",
+      "preview": "Anteprima",
+      "execute": "Esegui"
+    },
+    "snippets": {
+      "renameFolder": "Rinomina cartella",
+      "newFolder": "Nuova cartella",
+      "folderNamePlaceholder": "Nome cartella",
+      "notRelevantForConnection": "Non rilevante per la connessione attuale",
+      "removeFromFavorites": "Rimuovi dai preferiti",
+      "addToFavorites": "Aggiungi ai preferiti",
+      "duplicate": "Duplica",
+      "moveToFolder": "Sposta nella cartella",
+      "back": "Indietro",
+      "unfiled": "Non archiviato",
+      "searchPlaceholder": "Cerca snippet…",
+      "newSnippetTitle": "Nuovo snippet",
+      "favorites": "Preferiti",
+      "recent": "Recenti",
+      "noSnippetsMatch": "Nessuno snippet corrisponde",
+      "noSnippetsYet": "Nessuno snippet ancora.\nClicca + per crearne uno."
+    },
+    "search": {
+      "placeholder": "Trova",
+      "invalid": "Non valido",
+      "noResults": "Nessun risultato",
+      "resultCounter": "{{index}} di {{count}}",
+      "matchCase": "Maiuscole/minuscole (Alt+C)",
+      "matchWholeWord": "Parola intera (Alt+W)",
+      "useRegex": "Usa espressione regolare (Alt+R)",
+      "previousMatch": "Corrispondenza precedente (Shift+Invio)",
+      "nextMatch": "Corrispondenza successiva (Invio)",
+      "closeTitle": "Chiudi (Escape)"
+    },
+    "overlay": {
+      "continue": "Continua",
+      "connectAndSave": "Connetti e salva",
+      "continueAndSave": "Continua e salva",
+      "steps": {
+        "tcpConnection": "Connessione TCP",
+        "sshHandshake": "Handshake SSH",
+        "authenticating": "Autenticazione",
+        "openingShell": "Apertura shell",
+        "sftpSubsystem": "Sottosistema SFTP",
+        "openingPort": "Apertura porta",
+        "ready": "Pronto"
+      },
+      "connectionLost": {
+        "title": "Connessione persa",
+        "subtitle": "Riconnessione…"
+      },
+      "reconnectWait": {
+        "offline": {
+          "title": "Sei offline",
+          "subtitle": "Riconnessione quando la rete torna"
+        },
+        "slow": {
+          "title": "Host ancora non raggiungibile",
+          "subtitle": "Nuovo tentativo ogni {{seconds}} secondi"
+        },
+        "retryNow": "Riprova ora"
+      },
+      "connectionError": {
+        "title": "Connessione non riuscita",
+        "retry": "Riprova",
+        "dismiss": "Chiudi"
+      },
+      "hostKeyConflict": {
+        "title": "CHIAVE HOST CAMBIATA",
+        "descriptionPrefix": "Il fingerprint di ",
+        "descriptionSuffix": " è cambiato.",
+        "replace": "Sostituisci",
+        "addAsNew": "Aggiungi come nuova",
+        "abort": "Annulla",
+        "stored": "Salvata",
+        "received": "Ricevuta"
+      },
+      "passphrasePrompt": {
+        "title": "FRASE SEGRETA DELLA CHIAVE RICHIESTA",
+        "description": "Questa chiave è crittografata. Inserisci la frase segreta per continuare.",
+        "placeholder": "Frase segreta"
+      },
+      "usernamePrompt": {
+        "title": "NOME UTENTE RICHIESTO",
+        "description": "Questo host non ha un nome utente impostato. Inseriscine uno o scegli un'identità per continuare.",
+        "placeholder": "root"
+      },
+      "authPrompt": {
+        "title": "AUTENTICAZIONE RICHIESTA",
+        "description": "Questo host non ha un metodo di autenticazione. Scegline uno per continuare.",
+        "modePassword": "Password",
+        "modeKey": "Chiave",
+        "modeIdentity": "Identità",
+        "passwordPlaceholder": "Password",
+        "keyPassphrasePlaceholder": "Frase segreta della chiave (facoltativo)"
+      },
+      "vaultError": {
+        "unreadableTitle": "Impossibile leggere la cassaforte",
+        "unreadableBody": "Le credenziali di questo host sono salvate, ma la cassaforte locale non ha potuto essere decrittografata con la chiave attuale. Niente è stato eliminato — sblocca la cassaforte per connetterti.",
+        "lockedTitle": "La cassaforte è bloccata",
+        "lockedBody": "Le credenziali di questo host sono salvate nella cassaforte, che è bloccata. Sbloccala per connetterti.",
+        "unlock": "Sblocca cassaforte",
+        "retry": "Riprova",
+        "dismiss": "Chiudi scheda"
+      }
+    },
+    "statusBar": {
+      "badge": {
+        "ssh": "SSH",
+        "serial": "SERIALE",
+        "local": "LOCALE"
+      },
+      "localSystemFallback": "Sistema locale",
+      "serialFallback": "seriale",
+      "pingUp": "Attivo · {{ms}}ms",
+      "pingDown": "Giù",
+      "pingUnknown": "Sconosciuto",
+      "copyLabel": "Copia {{text}}",
+      "openPortsPanel": "Apri pannello porte",
+      "reconnectTitle": "Riconnetti",
+      "serialClose": "Chiudi la porta seriale (mantiene la scheda)",
+      "serialReopen": "Riapri la porta seriale",
+      "serialAutoReconnectOn": "Riconnessione automatica attiva — clicca per smettere di riprendere la porta",
+      "serialAutoReconnectOff": "Riconnessione automatica disattiva — la porta resta libera dopo una caduta",
+      "serialLineOn": "{{line}} attivo — clicca per disattivarlo",
+      "serialLineOff": "{{line}} disattivo — clicca per attivarlo",
+      "serialRtsFlowControlled": "RTS è pilotato dal controllo di flusso RTS/CTS",
+      "serialBreak": "Invia un segnale di break",
+      "systemMetricsTitle": "Metriche di sistema",
+      "activeTunnels_one": "{{count}} tunnel attivo",
+      "activeTunnels_other": "{{count}} tunnel attivi",
+      "cpu": "CPU {{pct}}%",
+      "copiedBang": "Copiato!",
+      "loadingEllipsis": "caricamento…",
+      "sparklineMin": "min {{value}}ms",
+      "sparklineAvg": "media {{value}}ms",
+      "sparklineMax": "max {{value}}ms"
+    },
+    "xterm": {
+      "linkTooltip": "Alt+clic per aprire",
+      "sessionClosed": "Sessione chiusa",
+      "serialClosed": "Connessione seriale chiusa"
+    },
+    "pasteImage": {
+      "uploading": "Caricamento dello screenshot",
+      "uploadingDetail": "su {{host}} · {{size}} · {{width}}×{{height}}",
+      "pasted": "Screenshot incollato",
+      "pastedDetail": "{{host}} · {{name}}",
+      "firstUse": "Sull'host per 7 giorni, solo tu puoi leggerlo",
+      "settings": "Impostazioni incolla immagine",
+      "deleteFromHost": "Elimina dall'host",
+      "deleted": "Screenshot eliminato dall'host",
+      "deleteFailed": "Impossibile eliminare lo screenshot",
+      "failed": "Impossibile caricare lo screenshot",
+      "retry": "Riprova",
+      "broadcast": "L'incolla immagine è disattivo mentre digiti in più riquadri contemporaneamente."
+    },
+    "aiAutocomplete": {
+      "title": "Completamento automatico IA",
+      "desc": "Descrivi cosa vuoi fare e scegli un comando per incollarlo senza eseguirlo.",
+      "placeholder": "Cosa vuoi fare?",
+      "generating": "Generazione…",
+      "generate": "Genera comandi",
+      "selectModel": "Scegli prima un modello in Impostazioni.",
+      "error": "Impossibile generare i comandi.",
+      "oauthRequired": "Accedi con ChatGPT prima di generare comandi.",
+      "timeout": "La richiesta è scaduta. Controlla il provider e riprova.",
+      "multilinePasteUnsupported": "Questo terminale non può incollare più righe senza inviarle. Copia il suggerimento in un editor.",
+      "pasteError": "Il terminale SSH non è disponibile. Riconnetti e riprova.",
+      "clickToPaste": "Clicca per incollare senza eseguire",
+      "tabs": { "generate": "Genera", "history": "Cronologia" },
+      "historyPrivacy": "Salvato localmente; il contesto SSH non viene memorizzato.",
+      "clearHistory": "Cancella",
+      "removeHistory": "Rimuovi dalla cronologia",
+      "confirmRemoveTitle": "Eliminare l'elemento della cronologia?",
+      "confirmRemoveMessage": "Questa richiesta e i suoi suggerimenti di comandi verranno eliminati definitivamente.",
+      "confirmClearTitle": "Cancellare la cronologia IA?",
+      "confirmClearMessage": "Tutte le richieste IA salvate e i suggerimenti di comandi verranno eliminati definitivamente.",
+      "noHistory": "Nessuna richiesta IA salvata ancora."
+    }
+  }
+}

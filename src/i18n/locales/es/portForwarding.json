@@ -1,0 +1,151 @@
+{
+  "portForwarding": {
+    "toolbar": {
+      "filterPlaceholder": "Filtrar reglas…",
+      "deleteSelected": "Eliminar selección",
+      "deleteButton": "ELIMINAR",
+      "newRule": "Nueva regla",
+      "newFolder": "Nueva carpeta"
+    },
+    "reach": { "copied": "{{address}} se copió al portapapeles" },
+    "page": {
+      "all": "Todas",
+      "folders": "Carpetas",
+      "new": "Nueva",
+      "noRulesMatchSearch": "Ninguna regla coincide con la búsqueda.",
+      "folderEmpty": "Esta carpeta está vacía.",
+      "noRulesYet": "Todavía no hay reglas. Crea una para empezar.",
+      "addRule": "Agregar regla",
+      "ejectMoveTo": "Mover a {{name}}",
+      "ejectRemoveFromFolder": "Sacar de la carpeta",
+      "total": "{{count}} en total",
+      "activeCount": "{{count}} activas",
+      "errorCount": "{{count}} con error",
+      "contextMenu": {
+        "newRule": "Nueva regla"
+      },
+      "confirmDelete": {
+        "title": "Eliminar regla",
+        "message": "Esta regla se va a eliminar de forma permanente."
+      },
+      "confirmDeleteBulk": {
+        "title_one": "Eliminar {{count}} regla",
+        "title_other": "Eliminar {{count}} reglas",
+        "message_one": "¿Seguro que quieres eliminar {{count}} regla? No se puede deshacer.",
+        "message_other": "¿Seguro que quieres eliminar {{count}} reglas? No se puede deshacer."
+      },
+      "confirmDeleteFolder": {
+        "title": "Eliminar carpeta",
+        "message_one": "Se eliminará la carpeta, sus subcarpetas y la {{count}} regla que contiene. No se puede deshacer.",
+        "message_other": "Se eliminará la carpeta, sus subcarpetas y las {{count}} reglas que contiene. No se puede deshacer.",
+        "messageEmpty": "Se eliminará la carpeta y todo lo que hay dentro. No se puede deshacer."
+      },
+      "vaultCascade": {
+        "moveDescription": "Al mover \"{{folderName}}\" también se moverán estas reglas a {{targetVaultName}}:",
+        "copyDescription": "Al copiar \"{{folderName}}\" también se copiarán estas reglas a {{targetVaultName}}:"
+      },
+      "bulk": {
+        "duplicateRules": "Duplicar {{count}} reglas",
+        "exportRules": "Exportar {{count}} reglas",
+        "deleteRules": "Eliminar {{count}} reglas"
+      }
+    },
+    "ruleCard": {
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "openWebLink": "Abrir enlace web",
+      "activateInSession": "Activar en la sesión",
+      "duplicate": "Duplicar",
+      "enableCloudSync": "Activar sincronización en la nube",
+      "disableCloudSync": "Desactivar sincronización en la nube",
+      "pauseForwarding": "Pausar reenvío",
+      "resumeForwarding": "Reanudar reenvío",
+      "active": "Activo",
+      "error": "Error",
+      "stopped": "Detenido",
+      "noSshSession": "Sin sesión SSH",
+      "openUrl": "Abrir {{url}}",
+      "scopedToConnections_one": "Limitado a {{count}} conexión",
+      "scopedToConnections_other": "Limitado a {{count}} conexiones",
+      "connectionsCount_one": "{{count}} conexión",
+      "connectionsCount_other": "{{count}} conexiones"
+    },
+    "activeTunnels": {
+      "sectionTitle": "Reenvíos de la sesión activa",
+      "hostCount_one": "{{count}} host",
+      "hostCount_other": "{{count}} hosts",
+      "tunnelCount_one": "{{count}} túnel",
+      "tunnelCount_other": "{{count}} túneles",
+      "forwardCount_one": "{{count}} reenvío",
+      "forwardCount_other": "{{count}} reenvíos",
+      "errorCount": "{{count}} con error",
+      "activeCountLabel": "{{count}} activos",
+      "connected": "Conectado",
+      "local": "Local",
+      "remote": "Remoto",
+      "socks5": "SOCKS5",
+      "auto": "Auto",
+      "adHoc": "Ad hoc",
+      "portLabel": "Puerto {{port}}",
+      "socksPortLabel": "SOCKS5 :{{port}}",
+      "pauseForwarding": "Pausar reenvío",
+      "resumeForwarding": "Reanudar reenvío",
+      "openUrl": "Abrir {{url}}"
+    },
+    "ruleForm": {
+      "editRule": "Editar regla",
+      "newRule": "Nueva regla",
+      "general": "General",
+      "name": "Nombre",
+      "namePlaceholder": "Mi túnel",
+      "description": "Descripción",
+      "descriptionPlaceholder": "Servidor de desarrollo, proxy de base de datos…",
+      "type": "Tipo",
+      "ports": "Puertos",
+      "scope": "Alcance",
+      "tunnelTypes": {
+        "local": {
+          "label": "Local",
+          "title": "Túnel local",
+          "summary": "Abre en tu equipo algo que está en el servidor SSH.",
+          "example": "Usa localhost:3000 en tu computadora para llegar a 127.0.0.1:3000 en el servidor.",
+          "diagram": ["Tu computadora", "Servidor SSH", "Servicio remoto"]
+        },
+        "remote": {
+          "label": "Remoto",
+          "title": "Túnel remoto",
+          "summary": "Expone en el servidor SSH algo que está en tu equipo.",
+          "example": "El servidor escucha en un puerto y reenvía el tráfico de vuelta a tu computadora.",
+          "diagram": ["Usuarios remotos", "Servidor SSH", "Tu computadora"]
+        },
+        "dynamic": {
+          "label": "Dinámico",
+          "title": "Proxy SOCKS dinámico",
+          "summary": "Crea un proxy SOCKS5 local que envía el tráfico de las apps por el servidor SSH.",
+          "example": "Apunta un navegador o una app a localhost:1080 para enrutar el tráfico por el servidor.",
+          "diagram": ["Tu app", "Proxy SOCKS", "Servidor SSH"]
+        }
+      },
+      "localPortOnComputer": "Puerto en tu computadora",
+      "localPortHelp": "Te conectas a este puerto en local, normalmente como localhost:{{port}}.",
+      "remotePortOnServer": "Puerto en el servidor SSH",
+      "remotePortOnServerHelp": "El puerto donde corre el servicio, visto desde el servidor.",
+      "hostOnServer": "Host en el servidor SSH",
+      "hostOnServerHelp": "Usa 127.0.0.1 si el servicio corre en el propio servidor SSH.",
+      "remotePortOpenedOnServer": "Puerto abierto en el servidor SSH",
+      "remotePortOpenedOnServerHelp": "Las personas o servicios del lado del servidor se conectan a este puerto.",
+      "localPortReceivingHelp": "La app o el servicio local que debe recibir el tráfico reenviado.",
+      "bindAddressOnServer": "Dirección de enlace en el servidor SSH",
+      "bindAddressOnServerHelp": "127.0.0.1 lo deja privado en el servidor. 0.0.0.0 puede exponerlo a la red.",
+      "bindWarning": "0.0.0.0 expone este puerto a través del servidor remoto en todas sus interfaces de red.",
+      "hostOnComputer": "Host en tu computadora",
+      "hostOnComputerHelp": "Usa 127.0.0.1 si la app de destino corre en esta computadora.",
+      "socksProxyPort": "Puerto del proxy SOCKS en tu computadora",
+      "socksProxyPortHelp": "Configura las apps para usar localhost:{{port}} como proxy SOCKS5.",
+      "applyTo": "Aplicar a",
+      "allConnections": "Todas las conexiones",
+      "specificConnections": "Conexiones específicas",
+      "noSavedConnections": "No hay conexiones guardadas."
+    }
+  }
+}

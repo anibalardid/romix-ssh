@@ -1,0 +1,1156 @@
+import { disposeClosedTerminals, reattachTerminal, setTerminalVisible, useTerminalMount, type CachedTerminal } from "@/components/terminal/terminalContainer";
+import { pasteClipboardImage } from "@/services/terminalImagePaste";
+import { useEffect, useCallback } from "react";
+import { Terminal, type IBufferRange, type IDisposable } from "@xterm/xterm";
+import { FitAddon } from "@xterm/addon-fit";
+import { createWebglAddon } from "@/utils/webglAddon";
+import { WebLinksAddon } from "@xterm/addon-web-links";
+import { SearchAddon, type ISearchOptions } from "@xterm/addon-search";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { onSshOutput, onSshClosed, onSshCwd, onSshMuxMode, sshSetOutputPaused, sshSetTerminalColors, type SshMuxMode } from "@/services/ssh";
+import { createOutputFlow, type OutputFlow } from "@/components/terminal/outputFlow";
+import { suppressTerminalQueries } from "@/components/terminal/terminalQueries";
+import { createCommandTracker, type CommandRegion, type CommandTracker } from "@/components/terminal/commandMarks";
+import { attachKeywordHighlighter, eraseRange, type KeywordHighlighter } from "@/components/terminal/keywordHighlighter";
+import { currentTerminalColors } from "@/utils/terminalColors";
+import { localReady, onLocalOutput, onLocalClosed } from "@/services/local";
+import { onSerialOutput, onSerialClosed } from "@/services/serial";
+import { sendSessionInput as sendSessionInputRaw, sendSessionResize } from "@/services/sessionInput";
+import { log } from "@/lib/logger";
+import { useThemeStore } from "@/stores/themeStore";
+import { useUIStore } from "@/stores/uiStore";
+import { useTerminalSettingsStore } from "@/stores/terminalSettingsStore";
+import { getToggle, useToggleSettingsStore } from "@/stores/toggleSettingsStore";
+import { matchShortcut } from "@/stores/shortcutStore";
+import { matchPanelShortcut } from "@/hooks/panelShortcuts";
+import { useSessionStore } from "@/stores/sessionStore";
+import { useTerminalCwdStore } from "@/stores/terminalCwdStore";
+import { broadcastActiveForSession, findLeaf, getPaneSessionIds, useLayoutStore } from "@/stores/layoutStore";
+import { broadcastTargets } from "@/services/broadcast";
+import { useCommandHistoryStore } from "@/stores/commandHistoryStore";
+import { consumeLatchForChar } from "@/stores/modifierLatchStore";
+import { attachTerminalWheel } from "@/components/terminal/selectionWheel";
+import { isArrowKeySequence, shouldSwallowSwipeArrow, swipeArrowGateActive } from "@/services/swipeArrowGate";
+import { handleDuplicateShortcut } from "@/services/duplicateSession";
+import { activateNumberedTab } from "@/services/tabActivation";
+import type { UnlistenFn } from "@tauri-apps/api/event";
+import { terminalFontStack } from "@/utils/fontStack";
+import { applyTerminalTheme, clampTerminalLineHeight, subscribeTerminalCursor, subscribeTerminalTheme } from "@/utils/terminalTheme";
+import { getPlatform } from "@/utils/platform";
+import { createOutputDecoder, encodeTerminalInput, type OutputDecoder } from "@/utils/terminalEncoding";
+
+interface UseTerminalOptions {
+  sessionId: string;
+  sessionType: "ssh" | "local" | "serial";
+  onClosed?: (remoteExit: boolean) => void;
+  /** If provided, input is only sent to the process when this returns true. */
+  inputGate?: React.RefObject<() => boolean>;
+  encoding?: string;
+  onResize?: (cols: number, rows: number) => void;
+}
+
+/** The interactive terminal must never reject on a dropped keystroke; the
+ *  shared helper rejects, so the swallow lives here at the call site — logged,
+ *  not silent, since a rejected transport write is a real symptom. */
+function sendSessionInput(sessionId: string, sessionType: "ssh" | "local" | "serial", data: Uint8Array) {
+  void sendSessionInputRaw(sessionId, sessionType, data).catch((err) => {
+    log.debug(`terminal input write failed for ${sessionType} session ${sessionId}`, err);
+  });
+}
+
+/** Same contract as `sendSessionInput` for the resize path: a resize aimed at a
+ *  session the backend hasn't registered yet (the terminal mounts while the
+ *  transport is still connecting) must not surface as an unhandled rejection. */
+function sendResize(sessionId: string, sessionType: "ssh" | "local" | "serial", cols: number, rows: number) {
+  void sendSessionResize(sessionId, sessionType, cols, rows).catch((err) => {
+    log.debug(`terminal resize failed for ${sessionType} session ${sessionId}`, err);
+  });
+}
+
+function isHttpUrl(uri: string) {
+  try {
+    const url = new URL(uri);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+// Single opener for every link path in a terminal: the regex matcher
+// (WebLinksAddon), OSC 8 hyperlinks (linkHandler), and the alt+click capture
+// that runs while a TUI holds the mouse.
+function openTerminalLink(event: MouseEvent, uri: string) {
+  if (!event.altKey || !isHttpUrl(uri)) return;
+  openUrl(uri).catch(() => {});
+}
+
+function focusPaneInDirection(direction: "left" | "right" | "up" | "down") {
+  const layout = useLayoutStore.getState();
+  if (!layout.activePaneId) return;
+  const activeEl = document.querySelector<HTMLElement>(`[data-pane-id="${layout.activePaneId}"]`);
+  if (!activeEl) return;
+  const activeRect = activeEl.getBoundingClientRect();
+  const activeCenter = { x: activeRect.left + activeRect.width / 2, y: activeRect.top + activeRect.height / 2 };
+  const candidates = Array.from(document.querySelectorAll<HTMLElement>("[data-pane-id]")).filter((el) => el.dataset.paneId !== layout.activePaneId);
+
+  let best: { paneId: string; distance: number } | null = null;
+  for (const el of candidates) {
+    const rect = el.getBoundingClientRect();
+    const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    const dx = center.x - activeCenter.x;
+    const dy = center.y - activeCenter.y;
+    if (direction === "left" && dx >= 0) continue;
+    if (direction === "right" && dx <= 0) continue;
+    if (direction === "up" && dy >= 0) continue;
+    if (direction === "down" && dy <= 0) continue;
+    const primary = direction === "left" || direction === "right" ? Math.abs(dx) : Math.abs(dy);
+    const secondary = direction === "left" || direction === "right" ? Math.abs(dy) : Math.abs(dx);
+    const distance = primary * primary + secondary * secondary * 2;
+    if (!best || distance < best.distance) best = { paneId: el.dataset.paneId!, distance };
+  }
+
+  if (!best) return;
+  const leaf = findLeaf(layout.root, best.paneId);
+  if (!leaf) return;
+  layout.setActivePane(leaf.id);
+  useSessionStore.getState().setActive(leaf.sessionId);
+}
+
+// ─── Module-level terminal cache ──────────────────────────────────────────────
+// Xterm instances are keyed by sessionId and survive component remounts.
+// This prevents the scrollback buffer from being wiped when pane layouts change.
+
+export interface TerminalSearchSnapshot {
+  open: boolean;
+  query: string;
+  caseSensitive: boolean;
+  wholeWord: boolean;
+  regex: boolean;
+  resultIndex: number;  // -1 when no active match
+  resultCount: number;
+  invalidRegex: boolean;
+  /** Increments on every open() call so the input can re-focus + select-all even when already open. */
+  focusTick: number;
+}
+
+interface SearchState {
+  snapshot: TerminalSearchSnapshot;
+  subscribers: Set<() => void>;
+}
+
+type CacheEntry = CachedTerminal & {
+  muxMode?: SshMuxMode;
+  muxReady?: boolean;
+  searchAddon: SearchAddon;
+  search: SearchState;
+  commands: CommandTracker;
+  highlighter: KeywordHighlighter | null;
+  sessionType: "ssh" | "local" | "serial";
+  connectedRef: { current: boolean };
+  /** The session's terminal encoding (undefined = UTF-8), for input and output alike. */
+  encoding: string | undefined;
+  outputDecoder: OutputDecoder;
+  /** Mirror of the useTerminal `inputGate` so module-level senders (writeToSession)
+   *  honor the same multiplayer control-holder gate as the onData handler. */
+  inputGateRef: { current: (() => boolean) | undefined };
+  onClosedRef: { current: ((remoteExit: boolean) => void) | undefined };
+  onResizeRef: { current: ((cols: number, rows: number) => void) | undefined };
+  dispose: () => void; // full teardown, called only when the session is deleted
+};
+
+const terminalCache = new Map<string, CacheEntry>();
+
+/** Whether the session is connected and its input gate allows input. */
+export function sessionAcceptsInput(sessionId: string): boolean {
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return false;
+  if (entry.inputGateRef.current && !entry.inputGateRef.current()) return false;
+  return entry.connectedRef.current;
+}
+
+
+
+// ─── Search controller (module-level, callable from anywhere) ────────────────
+
+const EMPTY_SNAPSHOT: TerminalSearchSnapshot = {
+  open: false,
+  query: "",
+  caseSensitive: false,
+  wholeWord: false,
+  regex: false,
+  resultIndex: -1,
+  resultCount: 0,
+  invalidRegex: false,
+  focusTick: 0,
+};
+
+function notifySearch(entry: CacheEntry) {
+  entry.search.subscribers.forEach((fn) => fn());
+}
+
+// Scroll position lives in the xterm buffer, not a store, so the workspace
+// snapshot can't subscribe to it directly. Terminals notify these listeners on
+// scroll; the snapshot sync registers a debounced write so the persisted offset
+// tracks the viewport like cwd/layout do.
+const scrollListeners = new Set<() => void>();
+
+/** Subscribe to "a terminal scrolled" — returns an unsubscribe fn. */
+export function subscribeTerminalScroll(fn: () => void): () => void {
+  scrollListeners.add(fn);
+  return () => scrollListeners.delete(fn);
+}
+
+function notifyScrollListeners(): void {
+  scrollListeners.forEach((fn) => fn());
+}
+
+/** Lines the viewport is scrolled up from the live prompt (0 = at bottom).
+ * Read by the workspace snapshot so restore can re-apply the position. */
+export function getScrollOffset(sessionId: string): number {
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return 0;
+  const buffer = entry.terminal.buffer.active;
+  return Math.max(0, buffer.baseY - buffer.viewportY);
+}
+
+// ─── Restore scroll position ─────────────────────────────────────────────────
+// On workspace restore the buffer is rebuilt from a history replay + attach
+// redraw streamed as plain output, with no "replay complete" signal. We re-arm
+// a settle timer on each write and apply the saved offset once output goes
+// quiet, with a hard cap so it fires even if output never fully settles.
+
+const RESTORE_SETTLE_MS = 400;
+const RESTORE_HARD_CAP_MS = 3000;
+const pendingRestoreScroll = new Map<string, number>();
+const restoreScrollTimers = new Map<
+  string,
+  { settle: ReturnType<typeof setTimeout> | null; cap: ReturnType<typeof setTimeout> }
+>();
+
+function applyRestoreScroll(sessionId: string): void {
+  const offset = pendingRestoreScroll.get(sessionId);
+  const timers = restoreScrollTimers.get(sessionId);
+  if (timers) {
+    if (timers.settle) clearTimeout(timers.settle);
+    clearTimeout(timers.cap);
+    restoreScrollTimers.delete(sessionId);
+  }
+  pendingRestoreScroll.delete(sessionId);
+  if (!offset) return;
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return;
+  // Anchor to the bottom (where the attach redraw leaves us) then scroll up the
+  // saved offset; xterm clamps at the top if the rebuilt buffer is shorter.
+  entry.terminal.scrollToBottom();
+  entry.terminal.scrollLines(-offset);
+}
+
+/** Record a scroll offset to re-apply after this session's restore replay.
+ * Called before reconnect; a no-op for 0 (the session was at the bottom). */
+export function setRestoreScrollOffset(sessionId: string, offset: number): void {
+  if (offset <= 0) return;
+  pendingRestoreScroll.set(sessionId, offset);
+  restoreScrollTimers.set(sessionId, {
+    settle: null,
+    cap: setTimeout(() => applyRestoreScroll(sessionId), RESTORE_HARD_CAP_MS),
+  });
+}
+
+function noteRestoreOutput(sessionId: string): void {
+  const timers = restoreScrollTimers.get(sessionId);
+  if (!timers) return;
+  if (timers.settle) clearTimeout(timers.settle);
+  timers.settle = setTimeout(() => applyRestoreScroll(sessionId), RESTORE_SETTLE_MS);
+}
+
+function searchDecorations() {
+  const css = getComputedStyle(document.documentElement);
+  const accent = css.getPropertyValue("--t-accent").trim() || "#6366f1";
+  return {
+    matchBackground: accent + "55",
+    matchBorder: accent,
+    matchOverviewRuler: accent,
+    activeMatchBackground: accent,
+    activeMatchBorder: accent,
+    activeMatchColorOverviewRuler: accent,
+  };
+}
+
+function isRegexValid(pattern: string): boolean {
+  try { new RegExp(pattern); return true; } catch { return false; }
+}
+
+function runSearch(entry: CacheEntry, direction: "next" | "prev", incremental: boolean) {
+  const s = entry.search.snapshot;
+  if (!s.query) {
+    entry.searchAddon.clearDecorations();
+    entry.search.snapshot = { ...s, resultIndex: -1, resultCount: 0, invalidRegex: false };
+    notifySearch(entry);
+    return;
+  }
+  if (s.regex && !isRegexValid(s.query)) {
+    entry.searchAddon.clearDecorations();
+    entry.search.snapshot = { ...s, resultIndex: -1, resultCount: 0, invalidRegex: true };
+    notifySearch(entry);
+    return;
+  }
+  if (s.invalidRegex) {
+    entry.search.snapshot = { ...s, invalidRegex: false };
+  }
+  const opts: ISearchOptions = {
+    regex: s.regex,
+    caseSensitive: s.caseSensitive,
+    wholeWord: s.wholeWord,
+    incremental,
+    decorations: searchDecorations(),
+  };
+  if (direction === "next") entry.searchAddon.findNext(s.query, opts);
+  else entry.searchAddon.findPrevious(s.query, opts);
+}
+
+export interface TerminalSearchController {
+  subscribe: (fn: () => void) => () => void;
+  getSnapshot: () => TerminalSearchSnapshot;
+  open: () => void;
+  close: () => void;
+  setQuery: (q: string) => void;
+  next: () => void;
+  prev: () => void;
+  toggleCaseSensitive: () => void;
+  toggleWholeWord: () => void;
+  toggleRegex: () => void;
+}
+
+/** Live terminal dimensions, so request_pty starts at the real window size
+ * (screen/tmux pin their layout to the size at creation). */
+export function getTerminalDims(sessionId: string): { cols: number; rows: number } | null {
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return null;
+  const { cols, rows } = entry.terminal;
+  if (!cols || !rows) return null;
+  return { cols, rows };
+}
+
+/** Re-fit a session's xterm to its current container (call on viewport/keyboard resize).
+ *  Fast-path complement to the per-container ResizeObserver: fires immediately on the
+ *  caller's frame rather than after the observer's debounce, for snappier keyboard reflow. */
+export function refitSession(sessionId: string): void {
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return;
+  try { entry.fitAddon.fit(); } catch { /* container not laid out yet */ }
+}
+
+/** Programmatically send input to a session's PTY (used by the mobile extra-keys row).
+ *  Mirrors the onData path: honors the multiplayer input gate, respects connected state,
+ *  records history, encodes + sends. Does not replicate the split-pane broadcast branch
+ *  (mobile sends to the active session only). */
+export function writeToSession(sessionId: string, data: string): void {
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return;
+  if (entry.inputGateRef.current && !entry.inputGateRef.current()) return;
+  if (!entry.connectedRef.current) return;
+  const sess = useSessionStore.getState().sessions.find((s) => s.id === sessionId);
+  if (sess) {
+    useCommandHistoryStore.getState().addInput(sessionId, sess.connectionName, sess.connectionId, data);
+  }
+  sendSessionInput(sessionId, entry.sessionType, encodeTerminalInput(data, entry.encoding));
+}
+
+/** Whether the session's xterm is in application-cursor-keys mode (DECCKM).
+ *  Arrows must send ESC O x instead of ESC [ x when set. */
+export function getAppCursorMode(sessionId: string): boolean {
+  const entry = terminalCache.get(sessionId);
+  return entry?.terminal.modes.applicationCursorKeysMode ?? false;
+}
+
+export interface TerminalApi {
+  scrollLines(delta: number): void;
+  /** Lines stored in the active buffer, including the visible page. */
+  bufferLength(): number;
+  /** Move the viewport so `line` is the top row, and redraw. */
+  scrollToLine(line: number): void;
+  /** True while a full-screen app (less, vim) owns the screen. No scrollback to move. */
+  inAltScreen(): boolean;
+  cols(): number;
+  rows(): number;
+  /** Absolute buffer line at the top of the viewport. */
+  viewportTop(): number;
+  /** The live `.xterm-screen` element (for cell-metric measurement), or null. */
+  screenEl(): HTMLElement | null;
+  /** Rendered text of an absolute buffer line (trimmed-right false). */
+  lineText(line: number): string;
+  select(col: number, line: number, len: number): void;
+  selectLines(start: number, end: number): void;
+  selectAll(): void;
+  clearSelection(): void;
+  getSelection(): string;
+  getSelectionPosition(): IBufferRange | undefined;
+  /** True when the remote app enables bracketed paste and the user permits it. */
+  bracketedPasteEnabled(): boolean;
+  paste(text: string): void;
+}
+
+/** Give the keyboard back to a session's terminal — after an inline rename, a
+ * modal, anything that borrowed focus. No-op when nothing is cached. */
+export function focusSession(sessionId: string): void {
+  terminalCache.get(sessionId)?.terminal.focus();
+}
+
+/** Narrow facade over a cached terminal for the mobile gesture layer. Null when no
+ *  terminal is cached for the session yet. */
+export function getTerminalApi(sessionId: string): TerminalApi | null {
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return null;
+  const term = entry.terminal;
+  return {
+    scrollLines: (delta) => {
+      // scrollLines only moves the buffer index. The canvas refresh is wired to
+      // the viewport's own scroll event, which a finger on the overlay never
+      // fires. Without refresh the swipe changes nothing on screen. delta 0
+      // still refreshes so the frame lands when the finger lifts.
+      if (delta !== 0) term.scrollLines(delta);
+      term.refresh(0, Math.max(term.rows - 1, 0));
+    },
+    bufferLength: () => term.buffer.active.length,
+    scrollToLine: (line) => {
+      term.scrollToLine(line);
+      term.refresh(0, Math.max(term.rows - 1, 0));
+    },
+    inAltScreen: () => term.buffer.active.type === "alternate",
+    cols: () => term.cols,
+    rows: () => term.rows,
+    viewportTop: () => term.buffer.active.viewportY,
+    screenEl: () => term.element?.querySelector<HTMLElement>(".xterm-screen") ?? null,
+    lineText: (line) => term.buffer.active.getLine(line)?.translateToString(false) ?? "",
+    select: (col, line, len) => term.select(col, line, len),
+    selectLines: (start, end) => term.selectLines(start, end),
+    selectAll: () => term.selectAll(),
+    clearSelection: () => term.clearSelection(),
+    getSelection: () => term.getSelection(),
+    getSelectionPosition: () => term.getSelectionPosition(),
+    bracketedPasteEnabled: () => term.modes.bracketedPasteMode && !term.options.ignoreBracketedPasteMode,
+    paste: (text) => term.paste(text),
+  };
+}
+
+/**
+ * Snapshot of the last `maxLines` buffer lines of a session as text (trailing
+ * blank lines trimmed). "" when no terminal is cached. Backs the gated
+ * `terminal:read` plugin verb. Reads the xterm buffer directly — no Rust.
+ */
+export function readTerminalSnapshot(sessionId: string, maxLines = 200): string {
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return "";
+  const buffer = entry.terminal.buffer.active;
+  let end = buffer.length;
+  while (end > 0 && !buffer.getLine(end - 1)?.translateToString(true)) {
+    end -= 1;
+  }
+  const start = Math.max(0, end - maxLines);
+  const lines: string[] = [];
+  for (let i = start; i < end; i += 1) {
+    lines.push(buffer.getLine(i)?.translateToString(true) ?? "");
+  }
+  return lines.join("\n");
+}
+
+/**
+ * The session's current selection as text, or "" when nothing is selected or
+ * no terminal is cached. Backs the gated `terminal:read` plugin verb.
+ */
+export function readTerminalSelection(sessionId: string): string {
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return "";
+  return entry.terminal.getSelection();
+}
+
+/** Test seam: replace the module-private terminal cache. Do not use in app code. */
+/** The session's prompts and commands, oldest first, as reported by OSC 133. Empty
+ *  for shells that send no marks. */
+export function getCommandRegions(sessionId: string): CommandRegion[] {
+  return terminalCache.get(sessionId)?.commands.regions() ?? [];
+}
+
+export function __setTerminalCacheForTest(next: typeof terminalCache): void {
+  terminalCache.clear();
+  for (const [k, v] of next) terminalCache.set(k, v);
+}
+
+export function getTerminalSearchController(sessionId: string): TerminalSearchController | null {
+  const entry = terminalCache.get(sessionId);
+  if (!entry) return null;
+  const sub = entry.search.subscribers;
+  return {
+    subscribe: (fn) => { sub.add(fn); return () => { sub.delete(fn); }; },
+    getSnapshot: () => entry.search.snapshot,
+    open: () => {
+      const cur = entry.search.snapshot;
+      const wasOpen = cur.open;
+      // Only pre-fill from a single-line terminal selection on the first open.
+      const selection = entry.terminal.getSelection();
+      const initialQuery =
+        !wasOpen && selection && !selection.includes("\n") ? selection : cur.query;
+      entry.search.snapshot = {
+        ...cur,
+        open: true,
+        query: initialQuery,
+        focusTick: cur.focusTick + 1,
+      };
+      notifySearch(entry);
+      if (!wasOpen && initialQuery && initialQuery !== cur.query) runSearch(entry, "next", true);
+    },
+    close: () => {
+      entry.searchAddon.clearDecorations();
+      entry.search.snapshot = { ...entry.search.snapshot, open: false, resultIndex: -1, resultCount: 0, invalidRegex: false };
+      notifySearch(entry);
+      entry.terminal.focus();
+    },
+    setQuery: (q) => {
+      entry.search.snapshot = { ...entry.search.snapshot, query: q };
+      runSearch(entry, "next", true);
+    },
+    next: () => runSearch(entry, "next", false),
+    prev: () => runSearch(entry, "prev", false),
+    toggleCaseSensitive: () => {
+      entry.search.snapshot = { ...entry.search.snapshot, caseSensitive: !entry.search.snapshot.caseSensitive };
+      runSearch(entry, "next", true);
+    },
+    toggleWholeWord: () => {
+      entry.search.snapshot = { ...entry.search.snapshot, wholeWord: !entry.search.snapshot.wholeWord };
+      runSearch(entry, "next", true);
+    },
+    toggleRegex: () => {
+      entry.search.snapshot = { ...entry.search.snapshot, regex: !entry.search.snapshot.regex };
+      runSearch(entry, "next", true);
+    },
+  };
+}
+
+/** Open the search widget for a given session (no-op if the session has no cached terminal yet). */
+export function openTerminalSearch(sessionId: string): void {
+  getTerminalSearchController(sessionId)?.open();
+}
+
+/**
+ * Take a chord for the terminal canvas and return xterm's "skip this key" verdict.
+ *
+ * xterm returns early on a false verdict *without* calling its own cancel(), so
+ * the event keeps propagating to useKeyboard's window listener. That listener
+ * runs the Ctrl+F and Ctrl+G branches above its `isInput` guard — the canvas is
+ * a textarea, so every other shortcut it owns is already unreachable from here —
+ * and would run its copy of the shortcut on top of this one.
+ */
+function claimChord(e: KeyboardEvent): false {
+  e.preventDefault();
+  e.stopPropagation();
+  return false;
+}
+
+/** Ctrl+G / Shift+Ctrl+G — the search widget's find-next / find-previous chord. */
+export function isTerminalSearchNavKey(e: KeyboardEvent): boolean {
+  return e.ctrlKey && !e.altKey && (e.key === "g" || e.key === "G");
+}
+
+/**
+ * Move an open search widget to its next (or, with shift, previous) hit.
+ *
+ * Returns whether the chord was consumed. A closed widget consumes nothing:
+ * Ctrl+G then still belongs to the shell as ^G, which is readline's `abort` and
+ * the only way out of a Ctrl+R reverse-i-search (#208).
+ */
+export function handleTerminalSearchNav(sessionId: string, e: KeyboardEvent): boolean {
+  const ctrl = getTerminalSearchController(sessionId);
+  if (!ctrl?.getSnapshot().open) return false;
+  // The chord is consumed for keyup/keypress too, but only keydown moves the hit.
+  if (e.type === "keydown") {
+    if (e.shiftKey) ctrl.prev();
+    else ctrl.next();
+  }
+  return true;
+}
+
+useSessionStore.subscribe((state, prev) => {
+  disposeClosedTerminals(terminalCache, state.sessions);
+
+  // Local sessions ride the same transition as SSH: the terminal mounts while
+  // the session is still "connecting", so treating it as connected before the
+  // backend registered it sent resizes at a session id the backend answered
+  // with "Session not found".
+  for (const [id, entry] of terminalCache) {
+    const session = state.sessions.find((s) => s.id === id);
+    const nowConnected = session?.status === "connected";
+    // A character cut off by the drop must not prefix the reconnect's output.
+    if (!nowConnected && prev.sessions.find((s) => s.id === id)?.status === "connected") entry.outputDecoder.reset();
+    if (entry.sessionType === "serial") continue;
+    if (nowConnected && !entry.connectedRef.current) {
+      entry.connectedRef.current = true;
+      entry.fitAddon.fit();
+      sendResize(id, entry.sessionType, entry.terminal.cols, entry.terminal.rows);
+    } else if (!nowConnected) {
+      entry.connectedRef.current = false;
+      if (prev.sessions.find((s) => s.id === id)?.status === "connected") {
+        entry.muxMode = undefined;
+        entry.muxReady = false;
+      }
+    }
+  }
+});
+
+// ─── Hook ────────────────────────────────────────────────────────────────────
+
+export function useTerminal({ sessionId, sessionType, onClosed, inputGate, encoding, onResize }: UseTerminalOptions) {
+  // Keep the cached entry's callback refs current on every render
+  useEffect(() => {
+    const entry = terminalCache.get(sessionId);
+    if (entry) {
+      entry.inputGateRef.current = inputGate?.current;
+      entry.onClosedRef.current = onClosed;
+      entry.onResizeRef.current = onResize;
+    }
+  });
+
+  const attach = useTerminalMount(
+    (container): CacheEntry => {
+      const existing = terminalCache.get(sessionId);
+
+      // ── Reuse existing terminal ───────────────────────────────────────────
+      if (existing) {
+        existing.inputGateRef.current = inputGate?.current;
+        existing.onClosedRef.current = onClosed;
+        existing.onResizeRef.current = onResize;
+        reattachTerminal(existing, container);
+        return existing;
+      }
+
+      // ── Create new terminal ───────────────────────────────────────────────
+      const activeTheme = useThemeStore.getState().getActiveTheme();
+      const { scrollbackLines: scrollback, cursorStyle } = useTerminalSettingsStore.getState();
+      const term = new Terminal({
+        altClickMovesCursor: false,
+        // macOS has no Shift bypass for mouse-reporting apps; Alt+click is the only one.
+        macOptionClickForcesSelection: true,
+        cursorBlink: getToggle("cursor-blink"),
+        cursorStyle,
+        fontSize: activeTheme.terminalFontSize,
+        lineHeight: clampTerminalLineHeight(activeTheme.terminalLineHeight),
+        fontFamily: terminalFontStack(activeTheme.terminalFontFamily),
+        scrollback,
+        theme: activeTheme.terminal,
+        overviewRuler: { width: 4 },
+        allowProposedApi: true,
+        // Some remote prompts/programs (e.g. sudo password entry) don't
+        // support bracketed paste and echo the \x1b[200~/201~ markers back
+        // literally, corrupting the buffer. Let users opt out entirely.
+        ignoreBracketedPasteMode: getToggle("ignore-bracketed-paste"),
+      });
+
+      const fitAddon = new FitAddon();
+      term.loadAddon(fitAddon);
+
+      const searchAddon = new SearchAddon();
+      term.loadAddon(searchAddon);
+
+      let linkTooltip: HTMLDivElement | null = null;
+      // The link under the cursor, mirrored out of the hover callbacks so the
+      // alt+click capture below knows whether the click lands on one.
+      let hoveredLink: string | null = null;
+      const hideLinkTooltip = () => {
+        hoveredLink = null;
+        linkTooltip?.remove();
+        linkTooltip = null;
+      };
+      const showLinkTooltip = (event: MouseEvent, uri: string) => {
+        if (!isHttpUrl(uri)) return;
+        hoveredLink = uri;
+        if (!linkTooltip) {
+          linkTooltip = document.createElement("div");
+          linkTooltip.className = "xterm-hover";
+          Object.assign(linkTooltip.style, {
+            position: "fixed",
+            zIndex: "10000",
+            pointerEvents: "none",
+            padding: "4px 8px",
+            borderRadius: "6px",
+            background: "var(--t-bg-card)",
+            border: "1px solid var(--t-border)",
+            color: "var(--t-text)",
+            fontFamily: terminalFontStack(activeTheme.terminalFontFamily),
+            fontSize: "12px",
+            boxShadow: "0 8px 24px rgba(0, 0, 0, 0.28)",
+            opacity: "0",
+            transform: "translateY(4px)",
+            transition: "opacity 150ms ease-out, transform 150ms ease-out",
+            willChange: "opacity, transform",
+            whiteSpace: "nowrap",
+          });
+          document.body.appendChild(linkTooltip);
+          const tooltip = linkTooltip;
+          requestAnimationFrame(() => {
+            if (linkTooltip !== tooltip) return;
+            tooltip.style.opacity = "1";
+            tooltip.style.transform = "translateY(0)";
+          });
+        }
+        linkTooltip.textContent = "Alt+click to open";
+        linkTooltip.style.left = `${event.clientX + 12}px`;
+        linkTooltip.style.top = `${event.clientY + 12}px`;
+      };
+
+      term.loadAddon(new WebLinksAddon(openTerminalLink, {
+        hover: showLinkTooltip,
+        leave: hideLinkTooltip,
+      }));
+
+      // xterm always registers its own OSC 8 provider, which outranks the addon
+      // above on hyperlinked text. Without a handler it falls back to xterm's
+      // default: a confirm() that Tauri turns async (so its Promise always reads
+      // truthy) followed by a window.open() the webview refuses — the click was
+      // swallowed and nothing opened. Route it through the same policy instead.
+      term.options.linkHandler = {
+        activate: openTerminalLink,
+        hover: showLinkTooltip,
+        leave: hideLinkTooltip,
+      };
+
+      // Build the cache entry first so closures below can reference it
+      const entry: CacheEntry = {
+        terminal: term,
+        fitAddon,
+        searchAddon,
+        search: { snapshot: { ...EMPTY_SNAPSHOT }, subscribers: new Set() },
+        commands: createCommandTracker({
+          mark: (line) => {
+            const buf = term.buffer.active;
+            if (buf.type !== "normal") return null;
+            return term.registerMarker(line === undefined ? 0 : line - buf.baseY - buf.cursorY) ?? null;
+          },
+          col: () => term.buffer.active.cursorX,
+          now: Date.now,
+        }),
+        highlighter: null,
+        sessionType,
+        // Serial is live the moment its port opens (the store marks it
+        // connected before the terminal mounts); ssh and local flip in the
+        // store subscription above, once the backend owns the session.
+        connectedRef: { current: sessionType === "serial" },
+        encoding,
+        outputDecoder: createOutputDecoder(encoding),
+        clip: null,
+        inputGateRef: { current: inputGate?.current },
+        onClosedRef: { current: onClosed },
+        onResizeRef: { current: onResize },
+        dispose: () => {}, // filled in below
+      };
+      terminalCache.set(sessionId, entry);
+
+      const searchResultsDispose = searchAddon.onDidChangeResults(({ resultIndex, resultCount }) => {
+        entry.search.snapshot = { ...entry.search.snapshot, resultIndex, resultCount };
+        notifySearch(entry);
+      });
+
+      const scrollDispose = term.onScroll(() => {
+        notifyScrollListeners();
+      });
+
+      // Intercept app shortcuts before xterm processes them
+      term.attachCustomKeyEventHandler((e: KeyboardEvent) => {
+        if (
+          e.type === "keydown" &&
+          shouldSwallowSwipeArrow(e.key, { ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, meta: e.metaKey }, Date.now())
+        ) {
+          return false;
+        }
+        const layout = useLayoutStore.getState();
+        const isSplitPaneTerminal = layout.splitTabActive && getPaneSessionIds(layout.root).includes(sessionId);
+        if (isSplitPaneTerminal && e.ctrlKey && e.shiftKey && e.key === "Enter") {
+          if (e.type === "keydown") {
+            const activePaneId = layout.activePaneId;
+            if (activePaneId) layout.setMaximized(layout.maximizedPaneId === activePaneId ? null : activePaneId);
+          }
+          return false;
+        }
+        if (isSplitPaneTerminal && e.ctrlKey && e.shiftKey && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+          if (e.type === "keydown") {
+            const direction = e.key === "ArrowLeft" ? "left" : e.key === "ArrowRight" ? "right" : e.key === "ArrowUp" ? "up" : "down";
+            focusPaneInDirection(direction);
+          }
+          return false;
+        }
+        if (matchShortcut("omni", e)) {
+          if (e.type === "keydown") useUIStore.getState().setOmniOpen(true);
+          return false;
+        }
+        if (matchShortcut("new-tab", e)) {
+          if (e.type === "keydown") {
+            e.preventDefault();
+            e.stopPropagation();
+            window.dispatchEvent(new Event("romix:open-new-session"));
+          }
+          return false;
+        }
+        const tabNumber = /^[1-9]$/.test(e.key) ? Number(e.key) : null;
+        if (tabNumber !== null && (e.altKey || e.metaKey) && !e.ctrlKey && !e.shiftKey && e.type === "keydown") {
+          if (activateNumberedTab(tabNumber)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+          }
+        }
+        const clipResult = entry.clip?.handleKeyEvent(e);
+        if (clipResult != null) return clipResult;
+        if (matchShortcut("terminal-search", e)) {
+          if (e.type === "keydown") getTerminalSearchController(sessionId)?.open();
+          return claimChord(e);
+        }
+        // Returning false makes xterm skip the key entirely — correct while the
+        // search widget owns Ctrl+G, wrong once it is closed, when the shell needs
+        // ^G. xterm marks ctrl+letter cancel:true and calls preventDefault itself,
+        // so the webview's native find-next stays suppressed on the pass-through.
+        // This pane owns its own widget; useKeyboard keys off activeSessionId.
+        if (isTerminalSearchNavKey(e)) {
+          if (!handleTerminalSearchNav(sessionId, e)) return true;
+          return claimChord(e);
+        }
+        const panelSection = matchPanelShortcut(e);
+        if (panelSection) {
+          if (e.type === "keydown") useUIStore.getState().toggleRightPanel(panelSection);
+          return false;
+        }
+        if (handleDuplicateShortcut(e, sessionId)) return false;
+        return true;
+      });
+
+      // Route input to the PTY, fanning out to every pane (each in its own encoding) under split-pane
+      // broadcast. Shared by typed input and synthesized alt-screen scroll arrows.
+      const routeInput = (data: string) => {
+        if (broadcastActiveForSession(sessionId)) {
+          for (const target of broadcastTargets()) {
+            sendSessionInput(target.id, target.type === "serial" ? "serial" : target.type as "ssh" | "local", encodeTerminalInput(data, target.encoding));
+          }
+          return;
+        }
+        sendSessionInput(sessionId, sessionType, encodeTerminalInput(data, encoding));
+      };
+
+      term.open(container);
+      const disposeWheel = attachTerminalWheel(term, () => {
+        const session = useSessionStore.getState().sessions.find((s) => s.id === sessionId);
+        return entry.connectedRef.current && (!session?.persist || entry.muxReady === true);
+      });
+
+      // While a TUI holds the mouse, xterm only keeps a click for itself when
+      // Shift is down (Alt on macOS) — so on Windows/Linux our alt+click was
+      // *both* reported to the app and matched locally, and an app that opens
+      // URLs itself (Claude Code) opened a second copy. Claim alt+click over a
+      // link before xterm's own listeners see it, and open it ourselves since
+      // stopping propagation also stops xterm's link activation.
+      if (term.element) {
+        const claimAltClickOnLink = (e: MouseEvent) => {
+          if (e.button !== 0 || !e.altKey || !hoveredLink) return;
+          if (term.modes.mouseTrackingMode === "none") return;
+          e.stopPropagation();
+          if (e.type === "mouseup") openTerminalLink(e, hoveredLink);
+        };
+        for (const type of ["mousedown", "mouseup", "click"] as const) {
+          term.element.addEventListener(type, claimAltClickOnLink, true);
+        }
+      }
+
+      // Android: stop xterm's hidden textarea from summoning the WebView's own (broken) IME —
+      // a native overlay owns the soft keyboard instead (see services/androidKeyboard.ts, #34).
+      //
+      // iOS is the mirror image: there is no native overlay, so xterm's own textarea has to be
+      // the editor. xterm ships it as `width:0; height:0; left:-9999em`, and WebKit refuses to
+      // present the keyboard for a zero-size or off-screen input — so tapping the terminal
+      // focused nothing. Giving it real dimensions inside the viewport is what makes the soft
+      // keyboard appear; xterm still reads the input and routes it to the pty as usual.
+      void getPlatform().then((os) => {
+        if (os !== "android" && os !== "ios") return;
+        const ta = term.element?.querySelector<HTMLTextAreaElement>(".xterm-helper-textarea");
+        if (!ta) return;
+        if (os === "ios") {
+          Object.assign(ta.style, {
+            position: "absolute",
+            top: "0",
+            left: "0",
+            width: "1px",
+            height: "1px",
+            // Transparent, but still laid out and hit-testable — `display:none` or
+            // `visibility:hidden` would put us back to WKWebView not presenting a keyboard.
+            opacity: "0",
+            zIndex: "-5",
+          } satisfies Partial<CSSStyleDeclaration>);
+          return;
+        }
+        // Keep xterm's textarea from ever becoming a live IME target: inputmode=none stops it
+        // summoning the WebView's own (broken) keyboard, readOnly stops Chromium binding an
+        // editable InputConnection to it. The native overlay is the sole editor; input is fed
+        // back via window.__romixTermInput (see services/androidKeyboard.ts, #34).
+        ta.readOnly = true;
+        ta.setAttribute("inputmode", "none");
+        ta.setAttribute("autocorrect", "off");
+        ta.setAttribute("autocapitalize", "off");
+        ta.setAttribute("autocomplete", "off");
+        ta.spellcheck = false;
+      });
+
+      try {
+        term.loadAddon(createWebglAddon());
+      } catch {
+        // WebGL not available, use default canvas renderer
+      }
+
+      // OSC 7 — shell-reported cwd (file://host/path). Used by the right-panel
+      // SFTP tab's "follow cwd" feature. Silently no-ops for shells that don't
+      // emit it.
+      const oscCwdDispose = term.parser.registerOscHandler(7, (data) => {
+        try {
+          if (!data.startsWith("file://")) return false;
+          // Manual parse — URL constructor mangles Windows backslashes and
+          // throws on unencoded characters that cmd's $P happily includes.
+          const rest = data.slice("file://".length);
+          const slashIdx = rest.indexOf("/");
+          if (slashIdx === -1) return true;
+          const host = rest.slice(0, slashIdx);
+          const raw = rest.slice(slashIdx);
+          let path: string;
+          try { path = decodeURIComponent(raw); } catch { path = raw; }
+          // Windows drive paths arrive as `/C:\Users\foo` (from cmd's $P) —
+          // strip the leading slash, normalize backslashes for display.
+          if (/^\/[A-Za-z]:/.test(path)) path = path.slice(1);
+          path = path.replace(/\\/g, "/");
+          // WSL sessions emit host=wsl.localhost with the distro embedded as
+          // the first path segment. Convert to a UNC path that Windows' fs
+          // API can actually read (`\\wsl.localhost\<distro>\…`).
+          if (host === "wsl.localhost" || host === "wsl$") {
+            path = `//${host}${path}`;
+          }
+          if (path) useTerminalCwdStore.getState().setCwd(sessionId, path);
+        } catch { /* malformed OSC 7 payload */ }
+        return true;
+      });
+
+      const oscMarkDispose = term.parser.registerOscHandler(133, (data) => {
+        entry.commands.handle(data);
+        return true;
+      });
+
+      entry.highlighter = attachKeywordHighlighter({
+        term,
+        spans: (top, bottom, bufferEnd) => entry.commands.outputSpans(top, bottom, bufferEnd),
+        isVisible: () => !entry.hidden,
+      });
+
+      // Erase in Display disposes the markers on the lines it wipes, so both mark holders hear of it first.
+      const eraseDispose = term.parser.registerCsiHandler({ final: "J" }, (params) => {
+        const buf = term.buffer.active;
+        if (buf.type !== "normal") return false;
+        const mode = Number(params[0] ?? 0);
+        const cursor = buf.baseY + buf.cursorY;
+        entry.commands.erased(mode === 3 ? buf.cursorY : cursor);
+        entry.highlighter?.erasing(...eraseRange(mode, buf.baseY, cursor));
+        return false;
+      });
+
+      const onDataDispose = term.onData((data) => {
+        if (inputGate && !inputGate.current?.()) return;
+        if (!entry.connectedRef.current) return;
+        // A finger-drag can arrive here as arrow bytes with no keydown. Drop
+        // them so the shell does not recall history while the viewport scrolls.
+        if (swipeArrowGateActive(Date.now()) && isArrowKeySequence(data)) return;
+
+        // Mobile extra-keys row: apply a latched virtual Ctrl/Alt to this typed char
+        // (e.g. latch Ctrl, type "c" → Ctrl-C). Inert on desktop (latch never armed).
+        const latched = consumeLatchForChar(data);
+        if (latched !== null) data = latched;
+
+        const sess = useSessionStore.getState().sessions.find((s) => s.id === sessionId);
+        if (sess) {
+          useCommandHistoryStore
+            .getState()
+            .addInput(sessionId, sess.connectionName, sess.connectionId, data);
+        }
+
+        routeInput(data);
+      });
+
+      let queryGuard: IDisposable | null = null;
+      const unlistenPromises: Promise<UnlistenFn>[] = [];
+      const writeOutput = (data: Uint8Array, flow?: OutputFlow) => {
+        const text = entry.outputDecoder.decode(data);
+        flow?.written(text.length);
+        term.write(text, () => {
+          flow?.processed(text.length);
+        });
+      };
+
+      if (sessionType === "local") {
+        const localListeners = [
+          onLocalOutput(sessionId, writeOutput),
+          onLocalClosed(sessionId, () => {
+            term.write("\r\n\x1b[90m--- Session closed ---\x1b[0m\r\n");
+            entry.onClosedRef.current?.(false);
+          }),
+        ];
+        unlistenPromises.push(...localListeners);
+        // A PTY writes its banner and first prompt before these listeners are
+        // registered — Tauri drops an emit with no listener, which left the
+        // terminal blank behind a live shell. The backend holds that output
+        // until this ack, then replays it.
+        void Promise.all(localListeners)
+          .then(() => localReady(sessionId))
+          .catch((err) => log.debug(`local session ${sessionId} readiness ack failed`, err));
+      } else if (sessionType === "serial") {
+        unlistenPromises.push(
+          onSerialOutput(sessionId, writeOutput),
+        );
+        unlistenPromises.push(
+          onSerialClosed(sessionId, () => {
+            term.write("\r\n\x1b[90m--- Serial connection closed ---\x1b[0m\r\n");
+            entry.onClosedRef.current?.(false);
+          }),
+        );
+      } else {
+        const sshFlow = createOutputFlow((paused) => {
+          sshSetOutputPaused(sessionId, paused).catch(() => {});
+        });
+        unlistenPromises.push(
+          onSshOutput(sessionId, (data) => {
+            writeOutput(data, sshFlow);
+            noteRestoreOutput(sessionId);
+          }),
+        );
+        unlistenPromises.push(
+          onSshClosed(sessionId, (remoteExit) => {
+            entry.onClosedRef.current?.(remoteExit);
+          }),
+        );
+        // Persistent sessions (tmux/screen) hide the shell's OSC 7 from the
+        // terminal, so the backend polls the multiplexer for the cwd instead.
+        unlistenPromises.push(
+          onSshCwd(sessionId, (cwd) => {
+            if (cwd) useTerminalCwdStore.getState().setCwd(sessionId, cwd);
+          }),
+        );
+        unlistenPromises.push(
+          onSshMuxMode(sessionId, (mode) => {
+            entry.muxMode = mode;
+            entry.muxReady = false;
+            // The backend emits restored output before ready. Wait for xterm's
+            // parser before treating its alternate buffer as an inner app.
+            if (mode.ready && !mode.error) term.write("", () => {
+              if (entry.muxMode === mode) entry.muxReady = true;
+            });
+            if (mode.control && !queryGuard) queryGuard = suppressTerminalQueries(term);
+            if (!mode.control) {
+              queryGuard?.dispose();
+              queryGuard = null;
+            }
+            if (mode.error) term.write(`\r\n\x1b[31m${mode.error}\x1b[0m\r\n`);
+          }),
+        );
+      }
+
+      const onResizeDispose = term.onResize(({ cols, rows }) => {
+        entry.onResizeRef.current?.(cols, rows);
+        if (!entry.connectedRef.current) return;
+        sendResize(sessionId, sessionType, cols, rows);
+      });
+
+      fitAddon.fit();
+
+      // Full teardown — only called when the session is deleted from the store
+      entry.dispose = () => {
+        onDataDispose.dispose();
+        onResizeDispose.dispose();
+        oscCwdDispose.dispose();
+        oscMarkDispose.dispose();
+        eraseDispose.dispose();
+        searchResultsDispose.dispose();
+        scrollDispose.dispose();
+        disposeWheel();
+        entry.search.subscribers.clear();
+        hideLinkTooltip();
+        Promise.all(unlistenPromises).then((fns) => fns.forEach((fn) => fn()));
+        queryGuard?.dispose();
+        entry.highlighter?.dispose();
+        term.dispose();
+      };
+
+      return entry;
+    },
+    { osc52: true, pasteImage: sessionType === "ssh" ? () => pasteClipboardImage(sessionId) : undefined },
+    [sessionId, sessionType, encoding],
+  );
+
+  // Live bracketed-paste toggle updates
+  useEffect(() => {
+    return useToggleSettingsStore.subscribe(() => {
+      const entry = terminalCache.get(sessionId);
+      if (!entry) return;
+      entry.terminal.options.ignoreBracketedPasteMode = getToggle("ignore-bracketed-paste");
+    });
+  }, [sessionId]);
+
+  // Live theme updates
+  useEffect(() => {
+    return subscribeTerminalTheme(() => {
+      const entry = terminalCache.get(sessionId);
+      return { term: entry?.terminal, fit: entry?.fitAddon };
+    });
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (sessionType === "local" || sessionType === "serial") return;
+    let last = JSON.stringify(currentTerminalColors());
+    return useThemeStore.subscribe(() => {
+      const colors = currentTerminalColors();
+      const next = JSON.stringify(colors);
+      if (!colors || next === last) return;
+      last = next;
+      sshSetTerminalColors(sessionId, colors).catch(() => {});
+    });
+  }, [sessionId, sessionType]);
+
+  // Live cursor style/blink updates
+  useEffect(() => {
+    return subscribeTerminalCursor(() => terminalCache.get(sessionId)?.terminal);
+  }, [sessionId]);
+
+  // Live theme preview
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const entry = terminalCache.get(sessionId);
+      if (!entry) return;
+      const { terminal: term, fitAddon } = entry;
+      applyTerminalTheme(term, fitAddon, (e as CustomEvent).detail);
+    };
+    window.addEventListener("theme-preview", handler);
+    return () => window.removeEventListener("theme-preview", handler);
+  }, [sessionId]);
+
+  const focus = useCallback(() => {
+    terminalCache.get(sessionId)?.terminal.focus();
+  }, [sessionId]);
+
+  const fit = useCallback(() => {
+    const entry = terminalCache.get(sessionId);
+    if (!entry) return;
+    const { terminal: term, fitAddon } = entry;
+    fitAddon.fit();
+    // Force-send current dimensions — xterm suppresses onResize when cols/rows
+    // haven't changed, which causes the PTY to stay at its initial 80x24 when
+    // the session becomes active after connecting.
+    if (!entry.connectedRef.current) return;
+    sendResize(sessionId, sessionType, term.cols, term.rows);
+  }, [sessionId, sessionType]);
+
+  const setVisible = useCallback((visible: boolean) => {
+    const entry = terminalCache.get(sessionId);
+    if (!entry) return;
+    setTerminalVisible(entry, visible);
+    if (visible) entry.highlighter?.refresh();
+  }, [sessionId]);
+
+  return { attach, focus, fit, setVisible };
+}

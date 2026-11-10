@@ -1,0 +1,92 @@
+{
+  "omni": {
+    "searchPlaceholder": "Buscar hosts, claves, identidades y comandos...",
+    "categoryBadges": {
+      "all": "Todo",
+      "join": "unirse> Sesiones",
+      "snippets": "> Fragmentos",
+      "marketplace": "m> Tienda",
+      "settings": "@ Ajustes"
+    },
+    "sections": {
+      "quickConnect": "Conexión rápida",
+      "activeConnections": "Conexiones activas",
+      "teamSessions": "Sesiones del equipo",
+      "recent": "Recientes",
+      "hosts": "Hosts",
+      "local": "Local",
+      "keychain": "Llavero",
+      "snippets": "Fragmentos",
+      "actions": "Acciones",
+      "quickSettings": "Ajustes rápidos",
+      "settings": "Ajustes",
+      "joinByInviteCode": "Unirse con un código de invitación"
+    },
+    "settingsDescription": "Ajustes",
+    "pluginSettingsDescription": "Ajustes de funciones",
+    "editHost": "Editar host",
+    "deleteHost": "Eliminar host",
+    "resume": "Reanudar",
+    "join": "Unirse",
+    "participantCount_one": "{{count}} persona",
+    "participantCount_other": "{{count}} personas",
+    "joinCodePrompt": {
+      "title": "Unirse con un código de invitación...",
+      "subtitle": "Pega el código de invitación para entrar a una sesión privada"
+    },
+    "joinCodeEntered": {
+      "title": "Unirse con un código de invitación"
+    },
+    "quickConnect": {
+      "connectTo": "Conectar a {{user}}@{{host}}",
+      "portSsh": "Puerto {{port}} — SSH",
+      "serialConnection": "Conexión serie",
+      "configurePortAndBaud": "Configurar puerto y baudios",
+      "localShellNamed": "Shell local ({{shell}})",
+      "localShell": "Shell local",
+      "openLocalTerminal": "Abrir una terminal local"
+    },
+    "localShellDefault": "Shell local",
+    "emptyState": {
+      "noSnippets": "Todavía no hay fragmentos",
+      "marketplaceComingSoon": "La tienda llega pronto",
+      "noSessionsMatch": "Ninguna sesión coincide con \"{{query}}\"",
+      "noActiveTeamSessions": "No hay sesiones de equipo activas",
+      "noResultsFor": "No hay resultados para \"{{query}}\""
+    },
+    "theme": {
+      "toggle": "Alternar tema claro / oscuro",
+      "toggleDesc": "Cambia entre tus temas claro y oscuro",
+      "switch": "Cambiar tema…",
+      "switchDesc": "Elige un tema y míralo en vivo",
+      "automation": "Automatización del tema…",
+      "automationDesc": "Manual, seguir el sistema, horario, o amanecer/atardecer",
+      "backSwitch": "Cambiar tema",
+      "backAutomation": "Automatización del tema",
+      "searchThemes": "Buscar temas…",
+      "roleLight": "Claro",
+      "roleDark": "Oscuro",
+      "setAsLight": "Usar como claro",
+      "setAsDark": "Usar como oscuro",
+      "keyHints": "Alt+L claro · Alt+D oscuro · Enter aplicar",
+      "modeManual": "Manual",
+      "modeManualDesc": "Usa el tema que elijas, sin automatización",
+      "modeSystem": "Seguir el sistema",
+      "modeSystemDesc": "Igual que el modo claro/oscuro del sistema",
+      "modeSchedule": "Horario",
+      "modeScheduleDesc": "Cambiar a horas fijas",
+      "modeSunset": "Amanecer / atardecer",
+      "modeSunsetDesc": "Claro de día, oscuro de noche, según tu ubicación",
+      "lightStarts": "Empieza el claro",
+      "darkStarts": "Empieza el oscuro",
+      "useMyLocation": "Usar mi ubicación",
+      "latitude": "Latitud",
+      "longitude": "Longitud",
+      "locationNeeded": "Define una ubicación para usar amanecer/atardecer",
+      "sunToday": "Hoy: amanecer {{sunrise}}, atardecer {{sunset}}",
+      "statusManual": "Manual",
+      "statusSystem": "Auto · siguiendo el sistema",
+      "statusUntil": "Auto · {{phase}} hasta {{time}}"
+    }
+  }
+}

@@ -1,0 +1,104 @@
+import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import RightPanel from "./RightPanel";
+import { usePluginStore } from "@/stores/pluginStore";
+import { useUIStore } from "@/stores/uiStore";
+import { useSessionStore } from "@/stores/sessionStore";
+import { useStatusBarStore } from "@/stores/statusBarStore";
+import { useToggleSettingsStore } from "@/stores/toggleSettingsStore";
+
+// A `plugin:*` right-panel selection is persisted, so it outlives the plugin that
+// registered the section. Uninstalling or disabling that plugin used to leave the
+// panel open and completely empty, with no rail tab highlighted.
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async () => undefined) }));
+vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn(async () => () => {}) }));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  initReactI18next: { type: "3rdParty", init: () => {} },
+}));
+vi.mock("@iconify/react", () => ({ Icon: () => null }));
+const aiPanel = vi.hoisted(() => vi.fn(() => <div>ai-panel</div>));
+vi.mock("@/components/terminal/AIAutocompletePanel", () => ({ AIAutocompletePanel: aiPanel }));
+vi.mock("@/components/terminal/SnippetsPanel", () => ({ SnippetsPanel: () => <div>snippets-panel</div> }));
+vi.mock("@/components/terminal/PortsPanel", () => ({ PortsPanel: () => <div>ports-panel</div> }));
+vi.mock("@/components/terminal/HistoryPanel", () => ({ HistoryPanel: () => <div>history-panel</div> }));
+vi.mock("@/components/terminal/PanelSftpSection", () => ({ default: () => <div>sftp-panel</div> }));
+vi.mock("@/components/terminal/NotesPanel", () => ({ NotesPanel: () => <div>notes-panel</div> }));
+vi.mock("@/hooks/useCurrentSessionTunnelCount", () => ({ useCurrentSessionTunnelCount: () => 0 }));
+vi.mock("@/hooks/useActiveHostConnection", () => ({ useActiveHostConnection: () => ({ session: undefined, connection: undefined }) }));
+
+function renderPanel(rightPanelSection: string) {
+  useUIStore.setState({ rightPanelOpen: true, rightPanelSection, activeNav: "terminal" });
+  useSessionStore.setState({
+    sessions: [{ id: "s1", status: "connected", connectionId: "c1", connectionName: "c", type: "ssh" }],
+    activeSessionId: "s1",
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } as any);
+  return render(<RightPanel />);
+}
+
+describe("RightPanel with a stale plugin:* selection", () => {
+  beforeEach(() => {
+    aiPanel.mockClear();
+    useToggleSettingsStore.setState({ values: {} });
+    usePluginStore.setState({ rightPanelSections: new Map() });
+    useStatusBarStore.setState({ mountedCount: 0 });
+  });
+  afterEach(cleanup);
+
+  test("renders the unavailable placeholder instead of nothing", () => {
+    renderPanel("plugin:plugin-gone:panel");
+    expect(screen.getByText("terminal.rightPanel.pluginUnavailable")).toBeTruthy();
+  });
+
+  test("the placeholder's action restores a built-in section", () => {
+    renderPanel("plugin:plugin-gone:panel");
+    fireEvent.click(screen.getByText("terminal.rightPanel.pluginUnavailableAction"));
+    expect(useUIStore.getState().rightPanelSection).toBe("themes");
+  });
+
+  test("a resolving plugin section still renders its own component", () => {
+    usePluginStore.setState({
+      rightPanelSections: new Map([
+        ["plugin-live:panel", {
+          id: "plugin-live:panel",
+          label: "Live",
+          component: () => <div>live-plugin-panel</div>,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } as any],
+      ]),
+    });
+    renderPanel("plugin:plugin-live:panel");
+    expect(screen.getByText("live-plugin-panel")).toBeTruthy();
+    expect(screen.queryByText("terminal.rightPanel.pluginUnavailable")).toBeNull();
+  });
+
+  test("paints a status-bar-colored filler beneath the card when a status bar is mounted", () => {
+    useStatusBarStore.getState().increment();
+    renderPanel("themes");
+    expect(screen.getByTestId("right-panel-status-filler")).toBeTruthy();
+  });
+
+  test("has no filler when no status bar is mounted", () => {
+    renderPanel("themes");
+    expect(screen.queryByTestId("right-panel-status-filler")).toBeNull();
+  });
+
+  test("AI is the first built-in tab when enabled", () => {
+    useToggleSettingsStore.setState({ values: { "ai-autocomplete": true } });
+    renderPanel("ai-autocomplete");
+    const tabs = screen.getAllByRole("button");
+    expect(tabs[0].title).toBe("terminal.aiAutocomplete.title");
+    expect(tabs[1].title).toBe("common.entity.snippets");
+    expect(screen.getByText("ai-panel")).toBeTruthy();
+  });
+
+  test("a disabled persisted AI selection never mounts AI and falls back to snippets", () => {
+    renderPanel("ai-autocomplete");
+    expect(screen.queryByTitle("terminal.aiAutocomplete.title")).toBeNull();
+    expect(aiPanel).not.toHaveBeenCalled();
+    expect(screen.getByText("snippets-panel")).toBeTruthy();
+    expect(useUIStore.getState().rightPanelSection).toBe("snippets");
+  });
+});

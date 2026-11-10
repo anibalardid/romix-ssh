@@ -1,0 +1,88 @@
+{
+  "notifications": {
+    "bell": {
+      "title": "Notificações",
+      "clearHistory": "Limpar histórico",
+      "noNotifications": "Sem notificações",
+      "relativeTime": {
+        "justNow": "agora mesmo",
+        "minutesAgo": "há {{count}}m",
+        "hoursAgo": "há {{count}}h",
+        "daysAgo": "há {{count}}d"
+      }
+    },
+    "emailVerification": {
+      "banner": {
+        "message": "Verifique o seu e-mail para desbloquear as funcionalidades de nuvem. Enviámos uma ligação para {{email}}.",
+        "yourEmail": "o seu e-mail",
+        "resend": "Reenviar e-mail",
+        "resending": "A enviar...",
+        "verified": "Já verifiquei",
+        "checking": "A verificar...",
+        "dismissAriaLabel": "Dispensar faixa de verificação de e-mail"
+      },
+      "modal": {
+        "title": "Verifique o seu e-mail primeiro",
+        "body": "As atualizações de nuvem requerem um endereço de e-mail verificado. Consulte a sua caixa de entrada para encontrar a ligação de verificação, ou envie uma nova.",
+        "resend": "Reenviar e-mail",
+        "resending": "A enviar..."
+      },
+      "toast": {
+        "sent": "E-mail de verificação enviado.",
+        "sendFailed": "Não foi possível reenviar o e-mail de verificação.",
+        "refreshFailed": "Não foi possível atualizar a sessão.",
+        "verified": "E-mail verificado.",
+        "verifiedPending": "Ainda não verificado. Abra a ligação no seu e-mail e tente novamente.",
+        "verifiedOther": "E-mail verificado para {{email}}.",
+        "verifiedSwitch": "Alternar",
+        "verifiedUnknown": "E-mail verificado. Inicie sessão para continuar."
+      }
+    },
+    "progressToast": {
+      "timedOut": "A operação expirou"
+    },
+    "seededPluginsFailed": {
+      "message": "Os plugins integrados não carregaram, pelo que a aplicação está a funcionar sem eles. Isto é um erro — por favor, reporte-o.",
+      "action": "Diagnóstico"
+    },
+    "inbox": {
+      "someone": "Alguém",
+      "invite": {
+        "message": "{{inviter}} convidou-o para {{team}}",
+        "accept": "Aceitar",
+        "decline": "Recusar"
+      },
+      "session": {
+        "message": "Um colega partilhou {{name}}",
+        "join": "Entrar",
+        "joined": "Entrou"
+      },
+      "sessionInvite": {
+        "message": "{{inviter}} convidou-o para {{name}}"
+      },
+      "sessionKnock": {
+        "message": "{{inviter}} quer partilhar um terminal",
+        "join": "Entrar",
+        "decline": "Recusar",
+        "blockPermanently": "Bloquear permanentemente"
+      },
+      "control": {
+        "request": "{{requester}} está a pedir o controlo",
+        "grant": "Conceder",
+        "deny": "Negar",
+        "granted": "Tem o controlo"
+      },
+      "awaitingKey": {
+        "message": "A aguardar que um proprietário de {{team}} conceda acesso ao cofre"
+      },
+      "membershipEnded": {
+        "message": "Foi removido de {{team}}. Os seus hosts, chaves e snippets desapareceram deste dispositivo, e as credenciais que usou lá devem ser trocadas.",
+        "review": "Rever credenciais"
+      },
+      "secretsNotWiped": {
+        "message": "Algumas credenciais de {{team}} não puderam ser removidas deste dispositivo. Continuam legíveis aqui até a limpeza ter sucesso.",
+        "retry": "Removê-las agora"
+      }
+    }
+  }
+}

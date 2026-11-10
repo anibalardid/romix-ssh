@@ -1,0 +1,326 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export type NavItem = "hosts" | "keychain" | "port-forwarding" | "snippets" | "aliases" | "known-hosts" | "logs" | "terminal";
+
+export type BuiltinRightPanelSection = "snippets" | "history" | "notes" | "themes" | "ports" | "sftp";
+/** Widened to allow plugin-contributed section IDs (prefixed with "plugin:") */
+export type RightPanelSection = BuiltinRightPanelSection | (string & {});
+/**
+ * The list, not the union, is the source of truth: a deep link has to check a
+ * section id it received from outside, and a type alone cannot be checked at
+ * runtime.
+ */
+export const SETTINGS_SECTIONS = ["appearance", "security", "plugins", "integrations", "aiAutocomplete", "terminal", "sftp", "portForwarding", "hosts", "shortcuts", "diagnostics", "about"] as const;
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+
+export function isSettingsSection(value: string): value is SettingsSection {
+  return (SETTINGS_SECTIONS as readonly string[]).includes(value);
+}
+
+export type LayoutMode = "grid" | "list";
+export type SortMode   = "name-asc" | "name-desc" | "newest" | "oldest" | "role-asc";
+
+export const MIN_UI_SCALE = 0.75;
+export const MAX_UI_SCALE = 1.5;
+
+export function clampUiScale(value: number): number {
+  return Math.min(MAX_UI_SCALE, Math.max(MIN_UI_SCALE, Number.isFinite(value) ? value : 1));
+}
+
+export const MIN_TERMINAL_FONT_SIZE = 8;
+export const MAX_TERMINAL_FONT_SIZE = 32;
+
+export function clampTerminalFontSize(value: number): number {
+  return Math.min(MAX_TERMINAL_FONT_SIZE, Math.max(MIN_TERMINAL_FONT_SIZE, Math.round(value)));
+}
+
+export type ImportExportSection = "vaults" | "user-data";
+
+/** Monotonic counter for import/export modal opens — drives a fresh remount per invocation. */
+let ieNonce = 0;
+
+export type ImportExportModalState = {
+  open: boolean;
+  mode: "import" | "export";
+  section: ImportExportSection;
+  preselectedTypes?: string[];
+  /** Single-item export: one entity of a handler key (e.g. { key: "keys", id }). */
+  single?: { key: string; id: string };
+  /** Bulk export: handler key → selected ids (e.g. { connections: [...] }). */
+  bulk?: Partial<Record<string, string[]>>;
+  source?: string;
+  autoTrigger?: boolean;
+  /** Bumped on every open() call so the modal can force a fresh mount per invocation. */
+  nonce?: number;
+};
+export type ImportExportOpenOpts = {
+  section?: ImportExportSection;
+  preselectedTypes?: string[];
+  single?: { key: string; id: string };
+  bulk?: Partial<Record<string, string[]>>;
+  source?: string;
+  autoTrigger?: boolean;
+};
+
+export type HomePendingAction = { action: "create" } | { action: "edit"; id: string } | null;
+export type SnippetsPendingAction = { action: "create" } | null;
+export type PortForwardingPendingAction =
+  | { action: "create" }
+  | { action: "edit"; id: string }
+  | null;
+export type KeychainPendingAction =
+  | { action: "create-key" }
+  | { action: "create-identity" }
+  | { action: "edit-key"; id: string }
+  | { action: "edit-identity"; id: string }
+  | null;
+
+interface UIStore {
+  sidebarOpen: boolean;
+  homeView: boolean;
+  activeNav: NavItem;
+  omniOpen: boolean;
+  globalPanelOpen: Record<string, boolean>;
+  setGlobalPanelOpen: (id: string, open: boolean) => void;
+  toggleGlobalPanel: (id: string) => void;
+  /** Width (px) reserved for a docked global panel; 0 = none docked. Generic — not tied to any single plugin. */
+  dockedPanelWidth: number;
+  setDockedPanelWidth: (width: number) => void;
+  settingsOpen: boolean;
+  /** The notification bell's popover. In the store so a deep link can open it. */
+  notificationCenterOpen: boolean;
+  /** Inbox entry a deep link asked for; the bell clears it once shown. */
+  notificationFocusId: string | null;
+  settingsSection: SettingsSection;
+  /** Mobile drill-down page: null = section list, otherwise the open section. */
+  settingsSubPage: SettingsSection | null;
+  settingsPluginPageId: string | null;
+  /** Whether the Plugins nav group is expanded. Persisted; a selected child force-expands regardless. */
+  pluginsNavExpanded: boolean;
+  rightPanelOpen: boolean;
+  rightPanelSection: RightPanelSection;
+  sftpPanelOpen: boolean;
+  pendingSftpConnectionId: string | null;
+  uiScale: number;
+  /**
+   * Overrides the active theme's `terminalFontSize` when set. Null follows the
+   * theme, which is the only place the size used to live — changing it meant
+   * cloning a theme, or scaling the whole UI (#159).
+   */
+  terminalFontSize: number | null;
+  homeLayoutMode: LayoutMode;
+  homeSortMode: SortMode;
+  keychainLayoutMode: LayoutMode;
+  keychainSortMode: SortMode;
+  homePendingAction: HomePendingAction;
+  portForwardingLayoutMode: LayoutMode;
+  portForwardingSortMode: SortMode;
+  snippetsLayoutMode: LayoutMode;
+  prefsUpdatedAt: string;
+  portForwardingPendingAction: PortForwardingPendingAction;
+  keychainPendingAction: KeychainPendingAction;
+  importExportModal: ImportExportModalState;
+  themeCreatorOpen: boolean;
+  themeCreatorEditId: string | null;
+  openImportExport: (mode: "import" | "export", opts?: ImportExportOpenOpts) => void;
+  closeImportExport: () => void;
+  openThemeImportExport: (mode: "import" | "export") => void;
+  openThemeCreator: (editId?: string) => void;
+  closeThemeCreator: () => void;
+  toggleSidebar: () => void;
+  setSidebarOpen: (open: boolean) => void;
+  setHomeView: (v: boolean) => void;
+  setActiveNav: (nav: NavItem) => void;
+  setOmniOpen: (open: boolean) => void;
+  setSettingsOpen: (open: boolean) => void;
+  setNotificationCenterOpen: (open: boolean) => void;
+  openNotificationCenter: (focusId?: string | null) => void;
+  clearNotificationFocus: () => void;
+  setSettingsSection: (section: SettingsSection) => void;
+  setSettingsSubPage: (section: SettingsSection | null) => void;
+  setSettingsPluginPageId: (id: string | null) => void;
+  setPluginsNavExpanded: (expanded: boolean) => void;
+  /** Select a plugin settings page as the current settings target (both shells). */
+  selectPluginPage: (pageId: string) => void;
+  openSettings: (section?: SettingsSection, pluginPageId?: string) => void;
+  setRightPanelOpen: (open: boolean) => void;
+  setRightPanelSection: (section: RightPanelSection) => void;
+  toggleRightPanel: (section?: RightPanelSection) => void;
+  setSftpPanelOpen: (open: boolean) => void;
+  openSftpWith: (connectionId: string) => void;
+  clearPendingSftpConnection: () => void;
+  setUiScale: (value: number) => void;
+  setTerminalFontSize: (value: number | null) => void;
+  setHomeLayoutMode: (v: LayoutMode) => void;
+  setHomeSortMode: (v: SortMode) => void;
+  setKeychainLayoutMode: (v: LayoutMode) => void;
+  setKeychainSortMode: (v: SortMode) => void;
+  setHomePendingAction: (action: HomePendingAction) => void;
+  setPortForwardingLayoutMode: (v: LayoutMode) => void;
+  setPortForwardingSortMode: (v: SortMode) => void;
+  setPortForwardingPendingAction: (action: PortForwardingPendingAction) => void;
+  setKeychainPendingAction: (action: KeychainPendingAction) => void;
+  setSnippetsLayoutMode: (v: LayoutMode) => void;
+  snippetsPendingAction: SnippetsPendingAction;
+  setSnippetsPendingAction: (action: SnippetsPendingAction) => void;
+  whatsNewOpen: boolean;
+  lastSeenChangelogVersion: string | null;
+  openWhatsNew: () => void;
+  closeWhatsNew: () => void;
+  markChangelogSeen: (version: string) => void;
+  imagePasteNoticeSeen: boolean;
+  markImagePasteNoticeSeen: () => void;
+  terminalPanelsRowOpen: boolean;
+  toggleTerminalPanelsRow: () => void;
+  hostPanelPinned: boolean;
+  setHostPanelPinned: (pinned: boolean) => void;
+}
+
+export const useUIStore = create<UIStore>()(
+  persist(
+    (set) => {
+      /** A preference edit: stamp the section clock. */
+      const setPref = (patch: Partial<UIStore>) => {
+        set({ ...patch, prefsUpdatedAt: new Date().toISOString() });
+      };
+      return {
+        sidebarOpen: true,
+        homeView: true,
+        activeNav: "hosts" as NavItem,
+        omniOpen: false,
+        globalPanelOpen: {},
+        dockedPanelWidth: 0,
+        settingsOpen: false,
+        notificationCenterOpen: false,
+        notificationFocusId: null as string | null,
+        settingsSection: "appearance" as SettingsSection,
+        settingsSubPage: null as SettingsSection | null,
+        settingsPluginPageId: null as string | null,
+        pluginsNavExpanded: true,
+        rightPanelOpen: false,
+        rightPanelSection: "themes" as RightPanelSection,
+        sftpPanelOpen: false,
+        pendingSftpConnectionId: null as string | null,
+        uiScale: 1,
+        terminalFontSize: null as number | null,
+        homeLayoutMode: "grid" as LayoutMode,
+        homeSortMode: "newest" as SortMode,
+        keychainLayoutMode: "list" as LayoutMode,
+        keychainSortMode: "newest" as SortMode,
+        homePendingAction: null as HomePendingAction,
+        portForwardingLayoutMode: "list" as LayoutMode,
+        portForwardingSortMode: "newest" as SortMode,
+        portForwardingPendingAction: null as PortForwardingPendingAction,
+        snippetsLayoutMode: "list" as LayoutMode,
+        snippetsPendingAction: null as SnippetsPendingAction,
+        whatsNewOpen: false,
+        lastSeenChangelogVersion: null as string | null,
+        imagePasteNoticeSeen: false,
+        terminalPanelsRowOpen: false,
+        hostPanelPinned: false,
+        prefsUpdatedAt: new Date(0).toISOString(),
+        keychainPendingAction: null as KeychainPendingAction,
+        importExportModal: { open: false, mode: "export" as const, section: "vaults" as ImportExportSection },
+        themeCreatorOpen: false,
+        themeCreatorEditId: null as string | null,
+        openImportExport: (mode, opts) => set({ importExportModal: { open: true, mode, section: opts?.section ?? "vaults", preselectedTypes: opts?.preselectedTypes, single: opts?.single, bulk: opts?.bulk, source: opts?.source, autoTrigger: opts?.autoTrigger, nonce: ieNonce++ } }),
+        closeImportExport: () => set((s) => ({ importExportModal: { ...s.importExportModal, open: false } })),
+        openThemeImportExport: (mode) => set({ importExportModal: { open: true, mode, section: "user-data" as ImportExportSection, nonce: ieNonce++ } }),
+        openThemeCreator: (editId) => set({ themeCreatorOpen: true, themeCreatorEditId: editId ?? null, settingsOpen: false }),
+        closeThemeCreator: () => set({ themeCreatorOpen: false, themeCreatorEditId: null }),
+        toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
+        setSidebarOpen: (open) => set({ sidebarOpen: open }),
+        setHomeView: (v) => set({ homeView: v }),
+        setActiveNav: (nav) => set({ activeNav: nav }),
+        setOmniOpen: (open) => set({ omniOpen: open }),
+        setGlobalPanelOpen: (id, open) => set((s) => ({ globalPanelOpen: { ...s.globalPanelOpen, [id]: open } })),
+        toggleGlobalPanel: (id) => set((s) => ({ globalPanelOpen: { ...s.globalPanelOpen, [id]: !s.globalPanelOpen[id] } })),
+        setDockedPanelWidth: (width) => set({ dockedPanelWidth: width }),
+        setSettingsOpen: (open) => set((s) => ({ settingsOpen: open, settingsSubPage: open ? s.settingsSubPage : null })),
+        setNotificationCenterOpen: (open) => set((s) => ({ notificationCenterOpen: open, notificationFocusId: open ? s.notificationFocusId : null })),
+        openNotificationCenter: (focusId) => set({ notificationCenterOpen: true, notificationFocusId: focusId ?? null }),
+        clearNotificationFocus: () => set({ notificationFocusId: null }),
+        // Selecting a builtin section must drop any plugin target, or
+        // `settingsPluginPageId ?? settingsSection` would keep showing the plugin pane.
+        setSettingsSection: (section) => set({ settingsSection: section, settingsPluginPageId: null }),
+        setSettingsSubPage: (section) => set({ settingsSubPage: section, settingsPluginPageId: null }),
+        setSettingsPluginPageId: (id) => set({ settingsPluginPageId: id }),
+        setPluginsNavExpanded: (expanded) => set({ pluginsNavExpanded: expanded }),
+        selectPluginPage: (pageId) =>
+          set({ settingsSection: "plugins", settingsSubPage: "plugins", settingsPluginPageId: pageId }),
+        // section given = deep-link → mobile drills straight in; no section = plain open → mobile lands on the list.
+        openSettings: (section, pluginPageId) => set((s) => ({ settingsOpen: true, settingsSection: section ?? s.settingsSection, settingsSubPage: section ?? null, settingsPluginPageId: pluginPageId ?? null })),
+        setRightPanelOpen: (open) => set({ rightPanelOpen: open }),
+        setRightPanelSection: (section) => set({ rightPanelSection: section }),
+        toggleRightPanel: (section) =>
+          set((s) => ({
+            rightPanelOpen: section && section !== s.rightPanelSection ? true : !s.rightPanelOpen,
+            rightPanelSection: section ?? s.rightPanelSection,
+          })),
+        setSftpPanelOpen: (open) => set({ sftpPanelOpen: open }),
+        openSftpWith: (connectionId) => set({ sftpPanelOpen: true, pendingSftpConnectionId: connectionId }),
+        clearPendingSftpConnection: () => set({ pendingSftpConnectionId: null }),
+        setUiScale: (value) => setPref({ uiScale: clampUiScale(value) }),
+        setTerminalFontSize: (value) => setPref({ terminalFontSize: value === null ? null : clampTerminalFontSize(value) }),
+        setHomeLayoutMode: (v) => setPref({ homeLayoutMode: v }),
+        setHomeSortMode: (v) => setPref({ homeSortMode: v }),
+        setKeychainLayoutMode: (v) => setPref({ keychainLayoutMode: v }),
+        setKeychainSortMode: (v) => setPref({ keychainSortMode: v }),
+        setHomePendingAction: (action) => set({ homePendingAction: action }),
+        setPortForwardingLayoutMode: (v) => setPref({ portForwardingLayoutMode: v }),
+        setPortForwardingSortMode: (v) => setPref({ portForwardingSortMode: v }),
+        setPortForwardingPendingAction: (action) => set({ portForwardingPendingAction: action }),
+        setKeychainPendingAction: (action) => set({ keychainPendingAction: action }),
+        setSnippetsLayoutMode: (v) => setPref({ snippetsLayoutMode: v }),
+        setSnippetsPendingAction: (action) => set({ snippetsPendingAction: action }),
+        openWhatsNew: () => set({ whatsNewOpen: true }),
+        closeWhatsNew: () => set({ whatsNewOpen: false }),
+        markChangelogSeen: (version) => set({ lastSeenChangelogVersion: version }),
+        markImagePasteNoticeSeen: () => set({ imagePasteNoticeSeen: true }),
+        toggleTerminalPanelsRow: () => set((s) => ({ terminalPanelsRowOpen: !s.terminalPanelsRowOpen })),
+        setHostPanelPinned: (pinned) => set({ hostPanelPinned: pinned }),
+      };
+    },
+    {
+      name: "romix-ui",
+      version: 2,
+      // v0 → v1: plugin right-panel section ids became "${pluginId}:${sectionId}"
+      // (namespaced). A persisted "plugin:<oldId>" selection from before that
+      // change no longer matches any registered section — drop it back to the
+      // default rather than leaving the panel blank after upgrade.
+      // v1 → v2: the cloud "account" and "sync" settings sections were removed;
+      // a persisted selection of either must land on a section that still exists.
+      migrate: (persisted, version) => {
+        const state = persisted as { rightPanelSection?: string; settingsSection?: string } | undefined;
+        if (version < 1 && typeof state?.rightPanelSection === "string" && state.rightPanelSection.startsWith("plugin:")) {
+          state.rightPanelSection = "themes";
+        }
+        if (version < 2) {
+          if (state?.settingsSection === "account") state.settingsSection = "security";
+          else if (state?.settingsSection === "sync") state.settingsSection = "appearance";
+        }
+        return state as unknown as UIStore;
+      },
+      partialize: (state) => ({
+        uiScale: state.uiScale,
+        terminalFontSize: state.terminalFontSize,
+        settingsSection: state.settingsSection,
+        pluginsNavExpanded: state.pluginsNavExpanded,
+        homeLayoutMode: state.homeLayoutMode,
+        homeSortMode: state.homeSortMode,
+        keychainLayoutMode: state.keychainLayoutMode,
+        keychainSortMode: state.keychainSortMode,
+        portForwardingLayoutMode: state.portForwardingLayoutMode,
+        portForwardingSortMode: state.portForwardingSortMode,
+        snippetsLayoutMode: state.snippetsLayoutMode,
+        rightPanelSection: state.rightPanelSection,
+        prefsUpdatedAt: state.prefsUpdatedAt,
+        lastSeenChangelogVersion: state.lastSeenChangelogVersion,
+        imagePasteNoticeSeen: state.imagePasteNoticeSeen,
+        terminalPanelsRowOpen: state.terminalPanelsRowOpen,
+        hostPanelPinned: state.hostPanelPinned,
+      }),
+    },
+  ),
+);

@@ -1,0 +1,36 @@
+{
+  "errors": {
+    "permission-denied": "Permissão negada",
+    "not-found": "Ficheiro ou pasta inexistente",
+    "already-exists": "Já existe um ficheiro ou pasta com esse nome",
+    "storage-full": "Sem espaço em disco ou quota suficiente",
+    "read-only-filesystem": "O sistema de ficheiros é apenas de leitura",
+    "connection-refused": "O host recusou a ligação — verifique o endereço e a porta e se o serviço está em execução",
+    "host-unreachable": "O host está inacessível — verifique o endereço e a sua ligação de rede",
+    "timed-out": "A operação expirou",
+    "connection-lost": "A ligação foi perdida",
+    "transfer-verify-failed": "A cópia não correspondeu ao original, pelo que foi descartada — tente copiar novamente",
+    "transfer-source-changed": "O ficheiro continuou a mudar enquanto era copiado — tente novamente depois de terminar de ser escrito",
+    "port-in-use": "A porta {{port}} e as portas seguintes já estão em uso ({{attempts}} tentativas)",
+    "remote-forward-denied": "O servidor recusou o reencaminhamento remoto — a porta pode já estar em uso lá, ou o reencaminhamento pode não ser permitido",
+    "ssh-key-rejected": "Autenticação por chave pública recusada",
+    "ssh-password-rejected": "Autenticação por palavra-passe recusada — verifique o utilizador e a palavra-passe",
+    "ssh-password-expired": "O servidor exige uma nova palavra-passe — inicie sessão uma vez num terminal e altere-a lá",
+    "ssh-prompt-unanswerable": "O servidor perguntou \"{{prompt}}\", que não pode ser respondida automaticamente",
+    "ssh-no-usable-auth-method": "Sem método de autenticação utilizável — o servidor só aceita: {{methods}}",
+    "ssh-auth-timeout": "A autenticação expirou após {{seconds}}s — o servidor aceitou a ligação mas nunca respondeu. Alguns servidores SSH mais antigos bloqueiam aqui; experimente a opção \"Algoritmos Legados\" do host, ou outro método de autenticação.",
+    "login-rejected": "O servidor recusou o utilizador ou a palavra-passe",
+    "resource-locked": "O ficheiro está bloqueado no servidor — outra pessoa pode tê-lo aberto",
+    "vault-locked": "$t(common.error.vaultLocked)",
+    "vault-unreadable": "$t(common.error.vaultUnreadable)",
+    "vault-sign-in-required": "Os cofres de equipa requerem uma ligação ativa ao servidor. Inicie sessão para continuar.",
+    "vault-read-only": "Não tem acesso de escrita a este cofre. Peça a um gestor do cofre uma função que permita fazer alterações.",
+    "vault-role-read-only": "Não tem acesso de escrita a este cofre (a sua função: {{role}}). Só proprietários, gestores e editores podem fazer alterações.",
+    "vault-permissions-unavailable": "Não foi possível verificar as permissões do cofre porque o chaveiro está indisponível. Tente novamente.",
+    "vault-permissions-corrupted": "Os dados de permissões do cofre estão corrompidos. Inicie sessão novamente para atualizar o acesso."
+  },
+  "errorAt": {
+    "proxy": "Proxy {{proxy}}: {{cause}}",
+    "jumpHost": "Host de salto {{jumpHost}}: {{cause}}"
+  }
+}

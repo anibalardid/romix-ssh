@@ -1,0 +1,147 @@
+{
+  "hosts": {
+    "toolbar": {
+      "filterPlaceholder": "Filtrar hosts...",
+      "openSerialConsole": "Abrir consola série",
+      "serial": "Série",
+      "terminal": "Terminal",
+      "importExport": "Importar/Exportar",
+      "import": "Importar…",
+      "export": "Exportar…",
+      "fromImporter": "De {{label}}",
+      "newHost": "Novo host",
+      "newSerialHost": "Novo host série",
+      "newFolder": "Nova pasta"
+    },
+    "card": {
+      "pin": "Afixar",
+      "unpin": "Desafixar",
+      "pinned": "Afixado",
+      "pinnedByTeam": "Afixado por {{name}} para a equipa",
+      "pinnedByTeamAndPersonal": "Afixado por {{name}} para a equipa · também o afixou",
+      "hiddenPinnedByTeam": "Oculto da sua vista · afixado por {{name}} para a equipa",
+      "teamMemberFallback": "um membro da equipa",
+      "unpinForMe": "Desafixar para mim",
+      "showInMyView": "Mostrar na minha vista",
+      "hideForMe": "Ocultar para mim",
+      "pinForMe": "Afixar para mim",
+      "unpinForTeam": "Desafixar para a equipa",
+      "pinForTeam": "Afixar para a equipa",
+      "openInSftp": "Abrir em SFTP",
+      "copyHostnameIp": "Copiar hostname/IP",
+      "copiedHost": "Copiado {{host}}",
+      "executeSnippet": "Executar snippet",
+      "cloudSyncDisabled": "Sincronização na nuvem desativada",
+      "enableCloudSync": "Ativar sincronização na nuvem",
+      "disableCloudSync": "Desativar sincronização na nuvem",
+      "enableReachability": "Ativar verificação de acessibilidade",
+      "disableReachability": "Desativar verificação de acessibilidade",
+      "connectTitle": "Ligar (ou duplo clique)",
+      "openFilesTitle": "Abrir ficheiros (ou duplo clique)",
+      "inUseBy": "Em uso por {{name}}",
+      "inUseByOverflow_one": "Em uso por {{name}} + {{count}} outro",
+      "inUseByOverflow_other": "Em uso por {{name}} + {{count}} outros"
+    },
+    "page": {
+      "all": "Tudo",
+      "folders": "Pastas",
+      "new": "Novo",
+      "pinned": "Afixados",
+      "folderEmpty": "Esta pasta está vazia",
+      "addHost": "Adicionar host",
+      "noSearchResults": "Nenhum host corresponde a \"{{search}}\"",
+      "ejectMoveTo": "Mover para {{name}}",
+      "ejectRemoveFromFolder": "Remover da pasta",
+      "emptyState": {
+        "title": "Ainda não há hosts",
+        "subtitle": "Adicione o seu primeiro host SSH para começar"
+      },
+      "draft": {
+        "unsaved": "Não guardado"
+      },
+      "vaultCascade": {
+        "moveDescription": "Mover \"{{folderName}}\" também moverá os seguintes itens para {{targetVaultName}}:",
+        "copyDescription": "Copiar \"{{folderName}}\" também copiará os seguintes itens para {{targetVaultName}}:"
+      },
+      "bulk": {
+        "executeSnippetOn_one": "Executar snippet em {{count}} host",
+        "executeSnippetOn_other": "Executar snippet em {{count}} hosts",
+        "connectHosts": "Ligar a {{count}} hosts",
+        "duplicateHosts": "Duplicar {{count}} hosts",
+        "moveItemsTo_one": "Mover {{count}} item para",
+        "moveItemsTo_other": "Mover {{count}} itens para",
+        "copyItemsTo_one": "Copiar {{count}} item para",
+        "copyItemsTo_other": "Copiar {{count}} itens para",
+        "enableCloudSync": "Ativar sincronização na nuvem ({{count}})",
+        "disableCloudSync": "Desativar sincronização na nuvem ({{count}})",
+        "enableReachability": "Ativar verificação de acessibilidade ({{count}})",
+        "disableReachability": "Desativar verificação de acessibilidade ({{count}})",
+        "exportHosts": "Exportar {{count}} hosts",
+        "deleteItems_one": "Eliminar {{count}} item",
+        "deleteItems_other": "Eliminar {{count}} itens"
+      },
+      "confirmDelete": {
+        "title_one": "Eliminar {{count}} item",
+        "title_other": "Eliminar {{count}} itens",
+        "message_one": "Tem a certeza de que quer eliminar {{count}} item? Isto não pode ser anulado.",
+        "message_other": "Tem a certeza de que quer eliminar {{count}} itens? Isto não pode ser anulado.",
+        "folderCascade_one": "{{count}} host arquivado nas pastas selecionadas também será eliminado.",
+        "folderCascade_other": "{{count}} hosts arquivados nas pastas selecionadas também serão eliminados."
+      },
+      "confirmDeleteFolder": {
+        "title": "Eliminar pasta",
+        "message_one": "Isto irá eliminar a pasta, as suas subpastas e o {{count}} host no seu interior. Isto não pode ser anulado.",
+        "message_other": "Isto irá eliminar a pasta, as suas subpastas e os {{count}} hosts no seu interior. Isto não pode ser anulado.",
+        "messageEmpty": "Isto irá eliminar a pasta e tudo o que está no seu interior. Isto não pode ser anulado."
+      }
+    },
+    "remoteSessions": {
+      "title": "Ativas noutros dispositivos",
+      "justNow": "agora mesmo",
+      "minutesAgo": "há {{count}}m",
+      "hoursAgo": "há {{count}}h",
+      "daysAgo": "há {{count}}d",
+      "kill": "Terminar sessão",
+      "killing": "A terminar a sessão…",
+      "undo": "Anular",
+      "killFailed": "Não foi possível terminar remotamente — abra a sessão para a terminar",
+      "dismiss": "Dispensar"
+    },
+    "teamSessions": {
+      "title": "Sessões de equipa",
+      "joinByCode": "Entrar com código",
+      "emptyHint": "Os terminais que os seus colegas partilham aparecem aqui. Tem um código de convite? Cole-o na pesquisa para entrar.",
+      "live": "AO VIVO",
+      "pasteInviteCode": "Cole uma ligação ou código de convite para entrar numa sessão privada:",
+      "inviteCodePlaceholder": "romix://join?… ou sessionId:token",
+      "join": "Entrar",
+      "resume": "Retomar",
+      "invalidCodeFormat": "Convite inválido — cole a ligação ou o código que o host partilhou consigo",
+      "failedToJoinSession": "Não foi possível entrar na sessão",
+      "sharedTerminalFallback": "Terminal partilhado"
+    },
+    "snippetPicker": {
+      "title": "Executar snippet",
+      "goToSnippets": "Ir para snippets",
+      "filterPlaceholder": "Filtrar snippets...",
+      "newSnippetTitle": "Novo snippet",
+      "new": "Novo",
+      "noSnippetsYet": "Ainda não há snippets",
+      "createSnippet": "Criar snippet",
+      "noSnippetsMatch": "Nenhum snippet corresponde",
+      "recent": "Recentes",
+      "allSnippets": "Todos os snippets",
+      "hostsSelected_one": "{{count}} host selecionado",
+      "hostsSelected_other": "{{count}} hosts selecionados",
+      "insert": "Inserir",
+      "execute": "Executar"
+    },
+    "hostCommand": {
+      "labelPre": "{{host}} — Pré-comando",
+      "labelPost": "{{host}} — Pós-comando",
+      "failed": "O comando do host falhou para {{host}}: {{error}}",
+      "missingSnippet": "O snippet do comando do host está em falta para {{host}}",
+      "postPromptTimedOut": "O pós-comando de {{host}} foi ignorado: sem resposta em 60s"
+    }
+  }
+}

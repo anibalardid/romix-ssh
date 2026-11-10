@@ -1,0 +1,88 @@
+{
+  "notifications": {
+    "bell": {
+      "title": "Notifications",
+      "clearHistory": "Effacer l'historique",
+      "noNotifications": "Aucune notification",
+      "relativeTime": {
+        "justNow": "à l'instant",
+        "minutesAgo": "il y a {{count}} min",
+        "hoursAgo": "il y a {{count}} h",
+        "daysAgo": "il y a {{count}} j"
+      }
+    },
+    "emailVerification": {
+      "banner": {
+        "message": "Vérifiez votre e-mail pour débloquer les fonctionnalités cloud. Nous avons envoyé un lien à {{email}}.",
+        "yourEmail": "votre e-mail",
+        "resend": "Renvoyer l'e-mail",
+        "resending": "Envoi...",
+        "verified": "J'ai vérifié",
+        "checking": "Vérification...",
+        "dismissAriaLabel": "Fermer la bannière de vérification d'e-mail"
+      },
+      "modal": {
+        "title": "Vérifiez d'abord votre e-mail",
+        "body": "Les mises à niveau cloud nécessitent une adresse e-mail vérifiée. Consultez votre boîte de réception pour le lien de vérification, ou envoyez-en un nouveau.",
+        "resend": "Renvoyer l'e-mail",
+        "resending": "Envoi..."
+      },
+      "toast": {
+        "sent": "E-mail de vérification envoyé.",
+        "sendFailed": "Impossible de renvoyer l'e-mail de vérification.",
+        "refreshFailed": "Impossible d'actualiser la session.",
+        "verified": "E-mail vérifié.",
+        "verifiedPending": "Pas encore vérifié. Ouvrez le lien dans votre e-mail, puis réessayez.",
+        "verifiedOther": "E-mail vérifié pour {{email}}.",
+        "verifiedSwitch": "Basculer",
+        "verifiedUnknown": "E-mail vérifié. Connectez-vous pour continuer."
+      }
+    },
+    "progressToast": {
+      "timedOut": "L'opération a expiré"
+    },
+    "seededPluginsFailed": {
+      "message": "Les plugins intégrés n'ont pas pu être chargés, l'application fonctionne donc sans eux. Ceci est un bug — merci de le signaler.",
+      "action": "Diagnostics"
+    },
+    "inbox": {
+      "someone": "Quelqu'un",
+      "invite": {
+        "message": "{{inviter}} vous invite à rejoindre {{team}}",
+        "accept": "Accepter",
+        "decline": "Refuser"
+      },
+      "session": {
+        "message": "Un coéquipier a partagé {{name}}",
+        "join": "Rejoindre",
+        "joined": "Rejoint"
+      },
+      "sessionInvite": {
+        "message": "{{inviter}} vous invite à rejoindre {{name}}"
+      },
+      "sessionKnock": {
+        "message": "{{inviter}} souhaite partager un terminal",
+        "join": "Rejoindre",
+        "decline": "Refuser",
+        "blockPermanently": "Bloquer définitivement"
+      },
+      "control": {
+        "request": "{{requester}} demande le contrôle",
+        "grant": "Accorder",
+        "deny": "Refuser",
+        "granted": "Vous avez le contrôle"
+      },
+      "awaitingKey": {
+        "message": "En attente qu'un propriétaire de {{team}} vous donne accès au coffre"
+      },
+      "membershipEnded": {
+        "message": "Vous avez été retiré de {{team}}. Ses hôtes, clés et snippets ont été supprimés de cet appareil ; renouvelez les identifiants que vous y utilisiez.",
+        "review": "Vérifier les identifiants"
+      },
+      "secretsNotWiped": {
+        "message": "Certains identifiants de {{team}} n'ont pas pu être supprimés de cet appareil. Ils y restent lisibles tant que l'effacement n'a pas abouti.",
+        "retry": "Les supprimer maintenant"
+      }
+    }
+  }
+}

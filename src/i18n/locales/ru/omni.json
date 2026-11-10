@@ -1,0 +1,94 @@
+{
+  "omni": {
+    "searchPlaceholder": "Поиск хостов, ключей, личностей и команд...",
+    "categoryBadges": {
+      "all": "Все",
+      "join": "join> Сессии",
+      "snippets": "> Сниппеты",
+      "marketplace": "m> Маркетплейс",
+      "settings": "@ Настройки"
+    },
+    "sections": {
+      "quickConnect": "Быстрое подключение",
+      "activeConnections": "Активные подключения",
+      "teamSessions": "Командные сессии",
+      "recent": "Недавние",
+      "hosts": "Хосты",
+      "local": "Локальные",
+      "keychain": "Связка ключей",
+      "snippets": "Сниппеты",
+      "actions": "Действия",
+      "quickSettings": "Быстрые настройки",
+      "settings": "Настройки",
+      "joinByInviteCode": "Присоединиться по коду приглашения"
+    },
+    "settingsDescription": "Настройки",
+    "pluginSettingsDescription": "Настройки плагина",
+    "editHost": "Изменить хост",
+    "deleteHost": "Удалить хост",
+    "resume": "Возобновить",
+    "join": "Присоединиться",
+    "participantCount_one": "{{count}} человек",
+    "participantCount_few": "{{count}} человека",
+    "participantCount_many": "{{count}} человек",
+    "participantCount_other": "{{count}} человек",
+    "joinCodePrompt": {
+      "title": "Присоединиться по коду приглашения...",
+      "subtitle": "Вставьте сюда код приглашения, чтобы присоединиться к приватной сессии"
+    },
+    "joinCodeEntered": {
+      "title": "Присоединиться по коду приглашения"
+    },
+    "quickConnect": {
+      "connectTo": "Подключиться к {{user}}@{{host}}",
+      "portSsh": "Порт {{port}} — SSH",
+      "serialConnection": "Последовательное подключение",
+      "configurePortAndBaud": "Настроить порт и скорость",
+      "localShellNamed": "Локальная оболочка ({{shell}})",
+      "localShell": "Локальная оболочка",
+      "openLocalTerminal": "Открыть локальный терминал"
+    },
+    "localShellDefault": "Локальная оболочка",
+    "emptyState": {
+      "noSnippets": "Пока нет сниппетов",
+      "marketplaceComingSoon": "Маркетплейс скоро появится",
+      "noSessionsMatch": "Нет сессий, соответствующих \"{{query}}\"",
+      "noActiveTeamSessions": "Нет активных командных сессий",
+      "noResultsFor": "Нет результатов для \"{{query}}\""
+    },
+    "theme": {
+      "toggle": "Переключить светлую / тёмную тему",
+      "toggleDesc": "Переключение между светлой и тёмной темами",
+      "switch": "Сменить тему…",
+      "switchDesc": "Выберите тему с живым предпросмотром",
+      "automation": "Автоматизация темы…",
+      "automationDesc": "Вручную, по системе, расписанию или закату",
+      "backSwitch": "Сменить тему",
+      "backAutomation": "Автоматизация темы",
+      "searchThemes": "Поиск темы…",
+      "roleLight": "Светлая",
+      "roleDark": "Тёмная",
+      "setAsLight": "Сделать светлой",
+      "setAsDark": "Сделать тёмной",
+      "keyHints": "Alt+L светлая · Alt+D тёмная · Enter применить",
+      "modeManual": "Вручную",
+      "modeManualDesc": "Использовать выбранную тему без автоматики",
+      "modeSystem": "По системе",
+      "modeSystemDesc": "Следовать настройке системы",
+      "modeSchedule": "Расписание",
+      "modeScheduleDesc": "Переключать в заданное время",
+      "modeSunset": "Восход / закат",
+      "modeSunsetDesc": "Светлая днём, тёмная ночью по вашему местоположению",
+      "lightStarts": "Начало светлой",
+      "darkStarts": "Начало тёмной",
+      "useMyLocation": "Использовать моё местоположение",
+      "latitude": "Широта",
+      "longitude": "Долгота",
+      "locationNeeded": "Укажите местоположение для режима заката",
+      "sunToday": "Сегодня: восход {{sunrise}}, закат {{sunset}}",
+      "statusManual": "Вручную",
+      "statusSystem": "Авто · по системе",
+      "statusUntil": "Авто · {{phase}} до {{time}}"
+    }
+  }
+}

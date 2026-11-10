@@ -1,0 +1,387 @@
+{
+  "terminal": {
+    "shared": {
+      "copied": "已复制",
+      "insert": "插入",
+      "insertAndExecute": "插入并执行",
+      "noActiveSession": "没有活跃会话"
+    },
+    "historyPanel": {
+      "relativeTime": {
+        "justNow": "刚刚",
+        "secondsAgo": "{{count}} 秒前",
+        "minutesAgo": "{{count}} 分钟前",
+        "hoursAgo": "{{count}} 小时前",
+        "daysAgo": "{{count}} 天前"
+      },
+      "removeFromHistory": "从历史中移除",
+      "searchPlaceholder": "搜索历史…",
+      "showCurrentOnly": "仅显示当前连接",
+      "showAllConnections": "显示所有连接",
+      "clearAllTitle": "清除所有历史",
+      "noCommandsMatch": "没有匹配的命令",
+      "noHistoryForConnection": "此连接暂无历史",
+      "noHistoryYet": "暂无命令历史。\n您输入的命令将显示在此处。"
+    },
+    "multiplayerBar": {
+      "ended": "已结束",
+      "sharing": "正在共享",
+      "watching": "正在观看",
+      "requestControl": "请求控制权",
+      "requestPending": "已请求 — 等待主持人",
+      "youHaveControl": "您拥有控制权",
+      "controlRequested": "已请求控制权",
+      "grant": "授予",
+      "deny": "拒绝",
+      "revoke": "撤销",
+      "stopSharingTitle": "停止共享",
+      "leaveSessionTitle": "离开会话",
+      "stop": "停止",
+      "leave": "离开"
+    },
+    "sftp": {
+      "hostLabel": {
+        "remote": "远程",
+        "localMachine": "本地计算机"
+      },
+      "uploadDialogTitle": "选择要上传的文件",
+      "downloadDialogTitle": "下载到文件夹",
+      "waitingForSession": "正在等待会话",
+      "connecting": "正在连接…",
+      "notSupportedForSessionType": "此会话类型不支持 SFTP",
+      "followPinned": "正在跟踪终端 cwd · 点击取消固定",
+      "followWaiting": "正在跟踪终端 cwd · 等待 shell 报告 cwd（需要 shell 集成）",
+      "followTitle": "跟踪终端 cwd",
+      "uploadFiles": "上传文件",
+      "downloadTitle_one": "下载 \"{{name}}\"",
+      "downloadTitle_other": "下载 {{count}} 个项目",
+      "selectFilesToDownload": "选择要下载的文件",
+      "viewOptions": "查看选项",
+      "moreOptions": "更多选项"
+    },
+    "ports": {
+      "badge": {
+        "auto": "自动",
+        "adHoc": "临时"
+      },
+      "pauseForwarding": "暂停转发",
+      "resumeForwarding": "恢复转发",
+      "saveAsRule": "保存为规则",
+      "copyAddress": "复制 localhost:{{port}}",
+      "openUrl": "打开 {{url}}",
+      "sshRequired": "端口转发需要 SSH 会话。",
+      "empty": "没有转发的端口。远程主机上检测到的端口将自动显示在此处。",
+      "sectionSaved": "已保存",
+      "sectionActive": "活跃",
+      "sectionSuppressed": "已抑制",
+      "header": {
+        "title": "端口",
+        "activeCount": "{{count}} 个活跃",
+        "addTitle": "转发一个端口"
+      },
+      "quickForwardPlaceholder": "转发端口（例如 3000 或 3000:8080）",
+      "quickForwardErrors": {
+        "emptyInput": "输入一个端口",
+        "tooManyParts": "使用端口或 远程：本地",
+        "invalidRemotePort": "端口必须为 1-65535",
+        "invalidLocalPort": "本地端口必须为 1-65535"
+      }
+    },
+    "rightPanel": {
+      "font": "字体",
+      "themes": "主题",
+      "themeActive": "活跃",
+      "themeBuiltin": "内置",
+      "themeCustom": "自定义",
+      "createNewTheme": "新建主题",
+      "closePanelTitle": "关闭面板",
+      "sections": {
+        "history": "历史",
+        "sftp": "SFTP",
+        "notes": "备注"
+      },
+      "pluginUnavailable": "此面板已不可用。提供它的插件已被移除或停用。",
+      "pluginUnavailableAction": "返回主题"
+    },
+    "share": {
+      "signInToShare": "登录以共享",
+      "signInDescription": "连接服务器账户以与队友共享您的终端。",
+      "signInButton": "登录 / 注册",
+      "proRequired": "需要 Pro",
+      "proRequiredDescription": "终端共享在 Pro 及以上版本中可用。",
+      "features": [
+        "1 个邀请链接会话 · 1 名参与者",
+        "实时云同步",
+        "Teams：5 个会话 · 10 名参与者 + 共享保险库"
+      ],
+      "upgradeToPro": "升级到 Pro",
+      "shareTerminal": "共享终端",
+      "sessionNamePlaceholder": "会话名称…",
+      "tabPeople": "人员",
+      "tabTeam": "团队保险库",
+      "tabInviteLink": "链接",
+      "sessionLimitReached": "已达到套餐的会话限制。",
+      "failedToShare": "共享失败",
+      "failedToGenerateLink": "生成链接失败",
+      "noVaultsCreateTeamFirst": "没有保险库——请先创建团队",
+      "allRoles": "所有角色",
+      "startSharingWithVault_one": "开始与 {{count}} 个保险库共享",
+      "startSharingWithVault_other": "开始与 {{count}} 个保险库共享",
+      "selectVaultToShare": "选择要共享的保险库",
+      "shareCodeDescription": "共享此代码——任何拥有它的人都可以加入：",
+      "generateLinkDescription": "生成一次性链接。任何拥有 RoMix 账户的人都可以加入。",
+      "generateInviteLink": "生成邀请链接",
+      "upToParticipants_one": "最多 {{count}} 名参与者",
+      "upToParticipants_other": "最多 {{count}} 名参与者",
+      "upgradeToTeamsForParticipants": "升级到 Teams 以支持 10 名参与者 + 共享保险库",
+      "live": "实时",
+      "waitingForGuests": "等待他人加入…",
+      "participantsRatio_one": "{{participantCount}} / {{guestCap}} 名参与者",
+      "participantsRatio_other": "{{participantCount}} / {{guestCap}} 名参与者",
+      "guestsRatio_one": "{{participantCount}} / {{guestCap}} 位访客",
+      "guestsRatio_other": "{{participantCount}} / {{guestCap}} 位访客",
+      "upgradeToTeams": "升级到 Teams",
+      "upgradeToBusiness": "升级到 Business",
+      "stopSharing": "停止共享",
+      "inviteHasAccess": "已有访问权限",
+      "inviteSent": "已邀请",
+      "inviteCapReached": "已达上限",
+      "inviteFailed": "无法邀请 {{name}}",
+      "withdrawInvite": "撤回",
+      "uninviteFailed": "无法撤回邀请",
+      "inviteNoTeammates": "暂无队友",
+      "inviteLoadFailed": "无法加载队友列表",
+      "peopleSearchPlaceholder": "按 @handle 或邮箱搜索…",
+      "peopleNoMatch": "您的团队中没有人与“{{query}}”匹配。",
+      "peopleFindRule": "团队之外的用户可通过其 @handle 或完整邮箱地址找到。",
+      "recentLabel": "最近",
+      "recentEmpty": "您邀请的人会显示在这里。",
+      "yourTeamsLabel": "您的团队",
+      "elsewhereLabel": "RoMix 上的其他人",
+      "notInYourTeams": "不在您的团队中",
+      "presenceOnline": "在线",
+      "presenceOffline": "离线",
+      "forgetPerson": "从最近记录中移除",
+      "deepLinkJoinTitle": "加入共享终端？",
+      "deepLinkJoinBody": "有人与你共享了一个实时终端会话。加入后将立即连接。",
+      "deepLinkJoinUnknownHost": "在你加入之前，RoMix 无法识别共享者。",
+      "deepLinkJoinAction": "加入会话",
+      "deepLinkJoinFailed": "无法加入该会话——链接可能已失效。",
+      "deepLinkInviteTitle": "邀请 @{{handle}}？",
+      "deepLinkInviteBody": "此链接请求你将 @{{handle}} 邀请到你正在共享的终端。对方将看到该终端中的全部内容。",
+      "deepLinkInviteUnknownUser": "没有与 @{{handle}} 完全匹配的 RoMix 账户。",
+      "deepLinkInviteNoActiveSession": "你当前没有共享任何终端。请先开始共享，然后重新打开此链接。",
+      "deepLinkInviteAction": "邀请",
+      "deepLinkInviteFailed": "无法发送邀请",
+      "getSpokenCode": "获取口述验证码",
+      "codeExpired": "验证码已过期 — 请获取新的",
+      "newCode": "新验证码",
+      "readAloudHint": "可直接读出",
+      "expiresIn": "{{time}} 后过期",
+      "failedToMintCode": "创建验证码失败"
+    },
+    "snippetVariableModal": {
+      "on": "开",
+      "off": "关",
+      "masked": "已隐藏",
+      "preview": "预览",
+      "execute": "执行"
+    },
+    "snippets": {
+      "renameFolder": "重命名文件夹",
+      "newFolder": "新建文件夹",
+      "folderNamePlaceholder": "文件夹名称",
+      "notRelevantForConnection": "与当前连接无关",
+      "removeFromFavorites": "从收藏中移除",
+      "addToFavorites": "添加到收藏",
+      "duplicate": "复制",
+      "moveToFolder": "移动到文件夹",
+      "back": "返回",
+      "unfiled": "未归档",
+      "searchPlaceholder": "搜索代码片段…",
+      "newSnippetTitle": "新建代码片段",
+      "favorites": "收藏",
+      "recent": "最近",
+      "noSnippetsMatch": "没有匹配的代码片段",
+      "noSnippetsYet": "暂无代码片段。\n点击 + 创建一个。"
+    },
+    "search": {
+      "placeholder": "查找",
+      "invalid": "无效",
+      "noResults": "没有结果",
+      "resultCounter": "{{index}} / {{count}}",
+      "matchCase": "区分大小写 (Alt+C)",
+      "matchWholeWord": "全字匹配 (Alt+W)",
+      "useRegex": "使用正则表达式 (Alt+R)",
+      "previousMatch": "上一个匹配 (Shift+Enter)",
+      "nextMatch": "下一个匹配 (Enter)",
+      "closeTitle": "关闭 (Escape)"
+    },
+    "overlay": {
+      "continue": "继续",
+      "connectAndSave": "连接并保存",
+      "continueAndSave": "继续并保存",
+      "steps": {
+        "tcpConnection": "TCP 连接",
+        "sshHandshake": "SSH 握手",
+        "authenticating": "正在认证",
+        "openingShell": "正在打开 Shell",
+        "sftpSubsystem": "SFTP 子系统",
+        "openingPort": "正在打开端口",
+        "ready": "就绪"
+      },
+      "connectionLost": {
+        "title": "连接已断开",
+        "subtitle": "正在重连…"
+      },
+      "reconnectWait": {
+        "offline": {
+          "title": "您已离线",
+          "subtitle": "网络恢复后将自动重新连接"
+        },
+        "slow": {
+          "title": "主机仍无法访问",
+          "subtitle": "每 {{seconds}} 秒重试一次"
+        },
+        "retryNow": "立即重试"
+      },
+      "connectionError": {
+        "title": "连接失败",
+        "retry": "重试",
+        "dismiss": "忽略"
+      },
+      "hostKeyConflict": {
+        "title": "主机密钥已更改",
+        "descriptionPrefix": "",
+        "descriptionSuffix": " 的指纹已更改。",
+        "replace": "替换",
+        "addAsNew": "添加为新主机",
+        "abort": "中止",
+        "stored": "已存储",
+        "received": "已收到"
+      },
+      "passphrasePrompt": {
+        "title": "需要密钥口令",
+        "description": "此密钥已加密。请输入口令以继续。",
+        "placeholder": "口令"
+      },
+      "usernamePrompt": {
+        "title": "需要用户名",
+        "description": "此主机未设置用户名。请输入一个或选择一个身份以继续。",
+        "placeholder": "root"
+      },
+      "authPrompt": {
+        "title": "需要认证",
+        "description": "此主机没有认证方式。请选择一个以继续。",
+        "modePassword": "密码",
+        "modeKey": "密钥",
+        "modeIdentity": "身份",
+        "passwordPlaceholder": "密码",
+        "keyPassphrasePlaceholder": "密钥口令（可选）"
+      },
+      "vaultError": {
+        "unreadableTitle": "无法读取保险库",
+        "unreadableBody": "该主机的凭据已保存，但本地保险库无法用当前密钥解密。没有任何内容被删除——请解锁保险库后再连接。",
+        "lockedTitle": "保险库已锁定",
+        "lockedBody": "该主机的凭据存放在已锁定的保险库中。请解锁后再连接。",
+        "unlock": "解锁保险库",
+        "retry": "重试",
+        "dismiss": "关闭标签页"
+      }
+    },
+    "statusBar": {
+      "badge": {
+        "ssh": "SSH",
+        "serial": "串口",
+        "local": "本地"
+      },
+      "localSystemFallback": "本地系统",
+      "serialFallback": "串口",
+      "pingUp": "上行 · {{ms}}ms",
+      "pingDown": "下行",
+      "pingUnknown": "未知",
+      "copyLabel": "复制 {{text}}",
+      "openPortsPanel": "打开端口面板",
+      "reconnectTitle": "重连",
+      "serialClose": "关闭串口（保留标签页）",
+      "serialReopen": "重新打开串口",
+      "serialAutoReconnectOn": "自动重连已开启 — 点击后不再占用串口",
+      "serialAutoReconnectOff": "自动重连已关闭 — 断开后串口保持空闲",
+      "serialLineOn": "{{line}} 已开启 — 点击关闭",
+      "serialLineOff": "{{line}} 已关闭 — 点击开启",
+      "serialRtsFlowControlled": "RTS 由 RTS/CTS 流控制驱动",
+      "serialBreak": "发送 break 信号",
+      "systemMetricsTitle": "系统指标",
+      "activeTunnels_one": "{{count}} 个活跃隧道",
+      "activeTunnels_other": "{{count}} 个活跃隧道",
+      "cpu": "CPU {{pct}}%",
+      "copiedBang": "已复制！",
+      "loadingEllipsis": "加载中…",
+      "sparklineMin": "最小 {{value}}ms",
+      "sparklineAvg": "平均 {{value}}ms",
+      "sparklineMax": "最大 {{value}}ms"
+    },
+    "xterm": {
+      "linkTooltip": "Alt+单击以打开",
+      "sessionClosed": "会话已关闭",
+      "serialClosed": "串口连接已关闭"
+    },
+    "pasteImage": {
+      "uploading": "正在上传截图",
+      "uploadingDetail": "到 {{host}} · {{size}} · {{width}}×{{height}}",
+      "pasted": "截图已粘贴",
+      "pastedDetail": "{{host}} · {{name}}",
+      "firstUse": "在主机上保留 7 天，仅你可读取",
+      "settings": "图片粘贴设置",
+      "deleteFromHost": "从主机删除",
+      "deleted": "截图已从主机删除",
+      "deleteFailed": "无法删除截图",
+      "failed": "无法上传截图",
+      "retry": "重试",
+      "broadcast": "同时向多个窗格输入时，图片粘贴已关闭。"
+    },
+    "persistentSessions": {
+      "title": "Open sessions",
+      "looking": "Looking for sessions on this host…",
+      "resume": "Resume",
+      "newSession": "New session",
+      "inUse": "In use",
+      "detached": "Detached",
+      "killTitle": "Close this session?",
+      "killBody": "This ends the remote session. Anything still running in it will stop.",
+      "killBodyInUse": "Someone is attached to this session. Closing it stops whatever is running, including on another device.",
+      "killConfirm": "Close session",
+      "closeSession": "Close session",
+      "killFailed": "Could not close that session."
+    },
+    "closeTab": {
+      "title": "Close this tab?",
+      "body": "Close leaves the remote session running so you can resume it. End session stops it, the same way Ctrl+D does.",
+      "close": "Close",
+      "end": "End session"
+    },
+    "aiAutocomplete": {
+      "title": "AI Autocomplete",
+      "desc": "Describe what you want to do and choose a command to paste it without running it.",
+      "placeholder": "What do you want to do?",
+      "generating": "Generating…",
+      "generate": "Generate commands",
+      "selectModel": "Choose a model in Settings first.",
+      "error": "Could not generate commands.",
+      "oauthRequired": "Sign in with ChatGPT before generating commands.",
+      "timeout": "The request timed out. Check the provider and try again.",
+      "multilinePasteUnsupported": "此终端无法在不执行的情况下粘贴多行内容。请将建议复制到编辑器中。",
+      "pasteError": "SSH 终端不可用。请重新连接后重试。",
+      "clickToPaste": "Click to paste without running",
+      "tabs": { "generate": "Generate", "history": "History" },
+      "historyPrivacy": "Saved locally; SSH context is not stored.",
+      "clearHistory": "Clear",
+      "removeHistory": "Remove from history",
+      "confirmRemoveTitle": "删除这条历史记录？",
+      "confirmRemoveMessage": "此请求及其建议的命令将被永久删除。",
+      "confirmClearTitle": "清空 AI 历史记录？",
+      "confirmClearMessage": "所有已保存的 AI 请求及其建议的命令将被永久删除。",
+      "noHistory": "No AI requests saved yet."
+    }
+  }
+}

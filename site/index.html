@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoMix — A local-first SSH client with no account</title>
+<meta name="description" content="RoMix is a local-first SSH, SFTP, and serial client for macOS, Windows, and Linux. Your keys live in an encrypted vault on your machine — no account, ever.">
+<meta name="author" content="RoMix contributors">
+<meta name="application-name" content="RoMix">
+<meta name="theme-color" content="#010318">
+<link rel="canonical" href="https://infiniteprojects.xyz/romix">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" as="image" href="assets/home-screen.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RoMix">
+<meta property="og:title" content="RoMix — A local-first SSH client with no account">
+<meta property="og:description" content="An open-source SSH, SFTP, and serial client with an encrypted local vault, AI Autocomplete, aliases, and MCP integrations.">
+<meta property="og:url" content="https://infiniteprojects.xyz/romix">
+<meta property="og:image" content="https://infiniteprojects.xyz/romix/assets/home-screen.png">
+<meta property="og:image:alt" content="RoMix SSH client home screen">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RoMix — A local-first SSH client with no account">
+<meta name="twitter:description" content="Open-source SSH, SFTP, and serial client with encrypted local credentials and no account required.">
+<meta name="twitter:image" content="https://infiniteprojects.xyz/romix/assets/home-screen.png">
+<meta name="twitter:image:alt" content="RoMix SSH client home screen">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "RoMix",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Windows, Linux, Android, iOS",
+  "description": "An open-source, local-first SSH, SFTP, and serial client with an encrypted vault, AI Autocomplete, aliases, and MCP integrations.",
+  "url": "https://infiniteprojects.xyz/romix",
+  "downloadUrl": "https://github.com/anibalardid/romix-ssh",
+  "codeRepository": "https://github.com/anibalardid/romix-ssh",
+  "license": "https://github.com/anibalardid/romix-ssh/blob/main/LICENSE",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "image": "https://infiniteprojects.xyz/romix/assets/home-screen.png"
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <nav class="nav" aria-label="Primary">
+    <a class="wordmark" href="#top" aria-label="RoMix home">
+      <img class="wordmark__mark" src="assets/romix-mark.png" alt="" width="512" height="512">
+      <span class="wordmark__name">RoMix</span>
+    </a>
+    <div class="nav__links">
+      <a class="link" href="#features">Features</a>
+      <a class="link" href="#sync">Sync</a>
+      <a class="link" href="#agents">Agents</a>
+      <a class="link" href="https://github.com/anibalardid/romix-ssh"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:6px"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.07c-3.1.67-3.75-1.32-3.75-1.32-.51-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.93.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.14-3-.11-.28-.5-1.42.11-2.96 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.54.22 2.68.11 2.96.71.78 1.14 1.78 1.14 3.01 0 4.3-2.62 5.24-5.11 5.52.4.35.75 1.02.75 2.06v3.06c0 .29.2.64.76.53A11.1 11.1 0 0 0 12 .9Z"/></svg>Open source</a>
+      <a class="button button--small" href="https://github.com/anibalardid/romix-ssh">Get RoMix</a>
+    </div>
+  </nav>
+
+  <div class="hero__top">
+    <h1 class="display lines">
+      <span class="line"><span data-line style="--i:0">Your servers.</span></span>
+      <span class="line"><span data-line style="--i:1">No account.</span></span>
+    </h1>
+    <p class="lead" data-load style="--d:420ms">RoMix is a local-first SSH, SFTP, and serial client. Your keys live in an encrypted vault on your machine, no account required.</p>
+    <div class="hero__actions" data-load style="--d:520ms">
+      <a class="button" href="https://github.com/anibalardid/romix-ssh">Get RoMix</a>
+      <a class="link" href="https://github.com/anibalardid/romix-ssh">Free and open source</a>
+    </div>
+  </div>
+
+  <div class="hero__stage" data-open>
+    <div class="hero__shots" aria-hidden="true">
+      <img class="hero__shot" src="assets/home-screen.png" alt="" width="2990" height="1988" fetchpriority="high" decoding="async">
+      <img class="hero__shot" src="assets/aliases-screen.png" alt="" width="2494" height="1692" loading="lazy" decoding="async">
+      <img class="hero__shot" src="assets/ai-autocomplete.png" alt="" width="2494" height="1000" loading="lazy" decoding="async">
+    </div>
+
+    <div class="palette" data-ui>
+      <div class="palette__field">
+        <span class="palette__icon" aria-hidden="true"></span>
+        <input class="palette__input" type="text" autocomplete="off" spellcheck="false" aria-label="Jump to a host or session" placeholder="Jump to a host or session…">
+      </div>
+      <ul class="palette__list" role="listbox" aria-label="Hosts">
+        <li class="palette__item" role="option" data-host="prod-web-01">
+          <span class="palette__name">prod-web-01</span>
+          <span class="palette__meta">10.0.4.12 · SSH</span>
+        </li>
+        <li class="palette__item" role="option" data-host="prod-db-primary">
+          <span class="palette__name">prod-db-primary</span>
+          <span class="palette__meta">10.0.8.3 · SSH</span>
+        </li>
+        <li class="palette__item" role="option" data-host="staging-box">
+          <span class="palette__name">staging-box</span>
+          <span class="palette__meta">192.168.1.44 · SSH</span>
+        </li>
+        <li class="palette__item" role="option" data-host="edge-gateway">
+          <span class="palette__name">edge-gateway</span>
+          <span class="palette__meta">203.0.113.7 · SSH</span>
+        </li>
+        <li class="palette__item" role="option" data-host="home-lab">
+          <span class="palette__name">home-lab</span>
+          <span class="palette__meta">192.168.1.10 · SSH</span>
+        </li>
+        <li class="palette__item" role="option" data-host="nas-02">
+          <span class="palette__name">nas-02</span>
+          <span class="palette__meta">10.0.0.9 · SFTP</span>
+        </li>
+      </ul>
+      <p class="palette__status" aria-live="polite"></p>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="features" id="features">
+    <h2 class="section-head" data-reveal>One client, the whole job</h2>
+    <div class="switch-band" data-band="blue">
+      <div class="switch-band__inner">
+        <p class="switch-band__sentence">SSH, SFTP, and serial, in one terminal.</p>
+        <button class="switch" data-ui type="button" role="switch" aria-checked="true" aria-label="Toggle: SSH, SFTP, and serial">
+          <span class="switch__thumb"></span>
+        </button>
+        <p class="switch-band__detail">Split panes, a keyboard-first command palette, and port forwarding with a SOCKS proxy.</p>
+      </div>
+    </div>
+    <div class="switch-band" data-band="indigo">
+      <div class="switch-band__inner">
+        <p class="switch-band__sentence">Persistent sessions that survive anything.</p>
+        <button class="switch" data-ui type="button" role="switch" aria-checked="false" aria-label="Toggle: Persistent sessions">
+          <span class="switch__thumb"></span>
+        </button>
+        <p class="switch-band__detail">tmux and screen sessions, plus full workspace restore. Tabs, splits, and scrollback survive a restart.</p>
+      </div>
+    </div>
+    <div class="switch-band" data-band="teal">
+      <div class="switch-band__inner">
+        <p class="switch-band__sentence">Your keys, encrypted and local.</p>
+        <button class="switch" data-ui type="button" role="switch" aria-checked="true" aria-label="Toggle: Encrypted and local">
+          <span class="switch__thumb"></span>
+        </button>
+        <p class="switch-band__detail">A local vault sealed with Argon2id + HKDF-SHA256 keys and XChaCha20-Poly1305. Back up and restore, still encrypted.</p>
+      </div>
+    </div>
+    <div class="switch-band" data-band="purple">
+      <div class="switch-band__inner">
+        <p class="switch-band__sentence">Your AI agents, driving your fleet.</p>
+        <button class="switch" data-ui type="button" role="switch" aria-checked="false" aria-label="Toggle: AI agents">
+          <span class="switch__thumb"></span>
+        </button>
+        <p class="switch-band__detail">A built-in MCP server with 70+ tools for Claude Code, Cursor, and VS Code. Off by default.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sync" id="sync">
+    <div class="sync__fields">
+      <article class="sync__field" style="--field: var(--blue); --field-ink: var(--blue-ink)">
+        <h2 class="sync__head" data-reveal>Your data stays yours</h2>
+        <div class="card" data-ui>
+          <span class="card__label">Local vault</span>
+          <strong class="card__title">Created on this device</strong>
+          <span class="card__detail">Keys, passwords, and server metadata stay on this machine.</span>
+        </div>
+        <p class="sync__clause"><span class="sync__order">First</span> it’s created on this machine.</p>
+      </article>
+      <article class="sync__field" style="--field: var(--indigo); --field-ink: var(--indigo-ink)">
+        <div class="card" data-ui>
+          <span class="card__label">Key derivation</span>
+          <strong class="card__title">Argon2id + HKDF-SHA256</strong>
+          <span class="card__detail">Derived client-side. Your password never leaves the machine.</span>
+        </div>
+        <p class="sync__clause"><span class="sync__order">Then</span> Argon2id and HKDF derive your keys.</p>
+      </article>
+      <article class="sync__field" style="--field: var(--teal); --field-ink: var(--teal-ink)">
+        <div class="card" data-ui>
+          <span class="card__label">Encryption</span>
+          <strong class="card__title">XChaCha20-Poly1305</strong>
+          <span class="card__detail">Sealed at rest, and in encrypted backup and import.</span>
+        </div>
+        <p class="sync__clause"><span class="sync__order">Then</span> it’s sealed with XChaCha20-Poly1305.</p>
+      </article>
+      <article class="sync__field" style="--field: var(--purple); --field-ink: var(--purple-ink)">
+        <div class="card" data-ui>
+          <span class="card__label">Team vault</span>
+          <strong class="card__title">X25519 member-key wrap</strong>
+          <span class="card__detail">Shared terminals, live presence, and control handoff.</span>
+        </div>
+        <p class="sync__clause"><span class="sync__order">Teams</span> wrap keys with X25519.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="showcase" id="agents">
+    <div class="showcase__in">
+      <div class="showcase__input">
+        <textarea class="showcase__prompt" id="agent-prompt" rows="4" aria-label="Example agent prompt">Check disk usage on every prod host, then restart the one that’s nearly full.</textarea>
+        <h2 class="showcase__part showcase__part--left">Ask your agent</h2>
+      </div>
+      <div class="showcase__output">
+        <pre class="mcp" data-ui><span class="mcp__line"><span class="mcp__prompt">agent</span><span class="mcp__cmd">roMix.list_connections</span><span class="mcp__ok">ok</span></span>
+<span class="mcp__line mcp__line--result">prod-web-01 · 10.0.4.12 &nbsp; prod-db-primary · 10.0.8.3 &nbsp; staging-box · 192.168.1.44</span>
+<span class="mcp__line"><span class="mcp__prompt">agent</span><span class="mcp__cmd">roMix.run_command <span class="mcp__arg">"df -h"</span></span><span class="mcp__ok">ok</span></span>
+<span class="mcp__line mcp__line--result">prod-db-primary · /dev/sda1 · 92% used</span>
+<span class="mcp__line"><span class="mcp__prompt">agent</span><span class="mcp__cmd">roMix.run_command <span class="mcp__arg">"systemctl restart postgres"</span></span><span class="mcp__ok">ok</span></span>
+<span class="mcp__line mcp__line--result">postgres · restarted · 0 errors</span>
+<span class="mcp__line"><span class="mcp__prompt">agent</span><span class="mcp__cmd">roMix.sync_status</span><span class="mcp__ok">ok</span></span></pre>
+        <h2 class="showcase__part showcase__part--right">RoMix runs it</h2>
+      </div>
+    </div>
+  </section>
+
+  <section class="work">
+    <h2 class="section-head" data-reveal>Everything ships with it</h2>
+    <ul class="poster" data-reveal>
+      <li>SSH, SFTP, serial</li>
+      <li>Split panes, command palette</li>
+      <li>Port forwarding, SOCKS proxy</li>
+      <li>Persistent sessions</li>
+      <li>Host-scoped shell aliases</li>
+      <li>AI command suggestions</li>
+      <li>Team vaults, live presence</li>
+      <li>Plugins and themes</li>
+    </ul>
+  </section>
+
+  <section class="gallery">
+    <h2 class="section-head" data-reveal>The app, at work</h2>
+    <div class="gallery__grid" data-reveal>
+      <figure class="gallery__item gallery__item--a">
+        <img src="assets/home-screen.png" alt="RoMix home screen showing vaults and hosts" loading="lazy" decoding="async">
+        <figcaption>Home. Your vaults and recent hosts together.</figcaption>
+      </figure>
+      <figure class="gallery__item gallery__item--b">
+        <img src="assets/aliases-screen.png" alt="RoMix aliases with host selections" loading="lazy" decoding="async">
+        <figcaption>Aliases. Save commands for selected hosts.</figcaption>
+      </figure>
+      <figure class="gallery__item gallery__item--c">
+        <img src="assets/ai-autocomplete.png" alt="AI autocomplete provider settings" loading="lazy" decoding="async">
+        <figcaption>AI autocomplete. Configure command suggestions for SSH.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="cta__edge cta__edge--left"><img src="assets/aliases-screen.png" alt="RoMix aliases" loading="lazy" decoding="async"></div>
+    <div class="cta__tile">
+      <h2 class="cta__head" data-reveal>Free, open, and yours.</h2>
+      <p class="cta__line" data-reveal>RoMix is AGPLv3 open source for macOS, Windows, Linux, Android, and iOS.</p>
+      <a class="button" href="https://github.com/anibalardid/romix-ssh" data-reveal>Get RoMix</a>
+    </div>
+    <div class="cta__edge cta__edge--right" aria-hidden="true"></div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p class="footer__what">RoMix — a local-first SSH client</p>
+  <nav class="footer__links" aria-label="Footer">
+    <a class="link" href="https://github.com/anibalardid/romix-ssh">GitHub</a>
+    <a class="link" href="https://infiniteprojects.xyz/romix">Docs</a>
+    <a class="link" href="https://github.com/anibalardid/romix-ssh/blob/main/CHANGELOG.md">Changelog</a>
+  </nav>
+  <p class="footer__legal">2026 · AGPLv3</p>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

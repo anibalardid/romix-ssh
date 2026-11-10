@@ -1,0 +1,496 @@
+import { create } from "zustand";
+import type { Connection, ConnectionFormData } from "@/types";
+import * as api from "@/services/connections";
+import { useHistoryStore } from "@/stores/historyStore";
+import { pushCreateHistory, pushDeleteHistory } from "@/stores/recreateHistory";
+import { isTeamVaultId, findTeamEntry, setTeamMapEntry, clearTeamMapEntry, upsertInTeamMap, removeFromTeamMap, applyVaultTransition, saveStampedTeamObject } from "@/stores/teamVaultMap";
+import { reportAuditMutation } from "@/services/auditMutations";
+import { removeTeamVaultObject, saveTeamVaultObject } from "@/services/teamObjectPersistence";
+import { classifyVaultTransition, migrateVaultObject } from "@/services/teamVaultMigration";
+import { withPin } from "@/stores/withPin";
+import { useTeamObjectPrefsStore } from "@/stores/teamObjectPrefsStore";
+
+/**
+ * Canonical Connection → ConnectionFormData mapper. Exhaustive against every
+ * field of ConnectionFormData so a full edit payload can be rebuilt from an
+ * existing record without silently dropping fields. `connection_update` is a
+ * near-total replace (see merge_form_into_connection), so any field omitted
+ * from an update payload is wiped — always build partial updates by spreading
+ * this, e.g. `{ ...connectionToFormData(c), ping_disabled: !c.ping_disabled }`.
+ */
+export function connectionToFormData(c: Connection): ConnectionFormData {
+  return {
+    name: c.name, host: c.host, port: c.port, username: c.username,
+    auth_type: c.auth_type, tags: c.tags, identity_id: c.identity_id, key_id: c.key_id,
+    folder_id: c.folder_id, vault_id: c.vault_id, jump_hosts: c.jump_hosts, env_vars: c.env_vars,
+    agent_forwarding: c.agent_forwarding, legacy_algorithms: c.legacy_algorithms, pre_command: c.pre_command, post_command: c.post_command,
+    pre_snippet_id: c.pre_snippet_id, post_snippet_id: c.post_snippet_id, ask_vars_each_time: c.ask_vars_each_time,
+    terminal_encoding: c.terminal_encoding, distro: c.distro, icon: c.icon, pinned: c.pinned,
+    ping_disabled: c.ping_disabled, shell_integration: c.shell_integration,
+    keepalive_preset: c.keepalive_preset,
+    connection_type: c.connection_type, serial_port: c.serial_port, serial_baud: c.serial_baud,
+    serial_data_bits: c.serial_data_bits, serial_parity: c.serial_parity, serial_stop_bits: c.serial_stop_bits,
+    serial_flow_control: c.serial_flow_control, serial_auto_reconnect: c.serial_auto_reconnect, ftp_secure: c.ftp_secure,
+    notes: c.notes,
+  };
+}
+
+// ─── Store ────────────────────────────────────────────────────────────────────
+
+interface ConnectionStore {
+  connections: Connection[];
+  loading: boolean;
+  teamConnections: Record<string, Connection[]>;
+  loadConnections: () => Promise<void>;
+  setTeamConnections: (teamId: string, items: Connection[]) => void;
+  clearTeamConnections: (teamId?: string) => void;
+  saveConnection: (data: ConnectionFormData) => Promise<Connection>;
+  updateConnection: (id: string, data: ConnectionFormData) => Promise<void>;
+  deleteConnection: (id: string) => Promise<void>;
+  setDistro: (id: string, distro: string) => Promise<void>;
+  setLastUsed: (id: string) => Promise<void>;
+  renameTag: (oldName: string, newName: string) => Promise<void>;
+  deleteTag: (name: string) => Promise<void>;
+  pinConnection: (id: string, pinned: boolean | null) => Promise<void>;
+  pinConnectionForTeam: (id: string, pinned: boolean) => Promise<void>;
+}
+
+export const useConnectionStore = create<ConnectionStore>((set, get) => ({
+  connections: [],
+  loading: false,
+  teamConnections: {},
+
+  loadConnections: async () => {
+    set({ loading: true });
+    const connections = await api.listConnections();
+    set({ connections, loading: false });
+  },
+
+  setTeamConnections: (teamId, items) =>
+    set((s) => ({ teamConnections: setTeamMapEntry(s.teamConnections, teamId, items) })),
+
+  clearTeamConnections: (teamId) =>
+    set((s) => ({ teamConnections: clearTeamMapEntry(s.teamConnections, teamId) })),
+
+  saveConnection: async (data) => {
+    if (isTeamVaultId(data.vault_id)) {
+      const now = new Date().toISOString();
+      const conn: Connection = {
+        id: crypto.randomUUID(),
+        name: data.name,
+        host: data.host ?? "",
+        port: data.port ?? 0,
+        username: data.username ?? "",
+        auth_type: data.auth_type ?? "password",
+        tags: data.tags ?? [],
+        identity_id: data.identity_id,
+        key_id: data.key_id,
+        folder_id: data.folder_id,
+        vault_id: data.vault_id,
+        jump_hosts: data.jump_hosts,
+        env_vars: data.env_vars,
+        agent_forwarding: data.agent_forwarding,
+        legacy_algorithms: data.legacy_algorithms,
+        pre_command: data.pre_command,
+        post_command: data.post_command,
+        pre_snippet_id: data.pre_snippet_id,
+        post_snippet_id: data.post_snippet_id,
+        ask_vars_each_time: data.ask_vars_each_time,
+        terminal_encoding: data.terminal_encoding,
+        distro: data.distro,
+        icon: data.icon,
+        pinned: data.pinned,
+        ping_disabled: data.ping_disabled,
+        shell_integration: data.shell_integration,
+        keepalive_preset: data.keepalive_preset,
+        connection_type: data.connection_type,
+        serial_port: data.serial_port,
+        serial_baud: data.serial_baud,
+        serial_data_bits: data.serial_data_bits,
+        serial_parity: data.serial_parity,
+        serial_stop_bits: data.serial_stop_bits,
+        serial_flow_control: data.serial_flow_control,
+        serial_auto_reconnect: data.serial_auto_reconnect,
+        ftp_secure: data.ftp_secure,
+        notes: data.notes,
+        created_at: now,
+        updated_at: now,
+        last_used_at: null,
+        clocks: { created_at: now, updated_at: now },
+      };
+      const vaultId = data.vault_id!;
+      await saveTeamVaultObject(vaultId, "connection", conn);
+      set((s) => ({ teamConnections: upsertInTeamMap(s.teamConnections, vaultId, conn) }));
+      reportAuditMutation("connection", "created", { id: conn.id, name: conn.name ?? conn.host, vault_id: conn.vault_id });
+      pushCreateHistory({
+        label: `Created connection "${data.name ?? data.host}"`,
+        id: conn.id,
+        data,
+        create: (d) => useConnectionStore.getState().saveConnection(d),
+        remove: (cid) => useConnectionStore.getState().deleteConnection(cid),
+      });
+      return conn;
+    }
+
+    const conn = await api.saveConnection(data);
+    const connections = await api.listConnections();
+    set({ connections });
+    reportAuditMutation("connection", "created", { id: conn.id, name: conn.name ?? conn.host, vault_id: conn.vault_id });
+    pushCreateHistory({
+      label: `Created connection "${data.name ?? data.host}"`,
+      id: conn.id,
+      data,
+      create: (d) => useConnectionStore.getState().saveConnection(d),
+      remove: (cid) => useConnectionStore.getState().deleteConnection(cid),
+    });
+    return conn;
+  },
+
+  updateConnection: async (id, data) => {
+    const teamEntry = findTeamEntry(get().teamConnections, id);
+    if (teamEntry) {
+      const now = new Date().toISOString();
+      const prev = teamEntry.item;
+      const payload = withPin(data, prev);
+      const updated: Connection = {
+        ...prev,
+        name: data.name,
+        host: data.host ?? prev.host,
+        port: data.port ?? prev.port,
+        username: data.username ?? prev.username,
+        auth_type: data.auth_type ?? prev.auth_type,
+        tags: data.tags ?? prev.tags,
+        identity_id: data.identity_id,
+        key_id: data.key_id,
+        folder_id: data.folder_id,
+        vault_id: data.vault_id ?? prev.vault_id,
+        jump_hosts: data.jump_hosts,
+        env_vars: data.env_vars,
+        agent_forwarding: data.agent_forwarding,
+        legacy_algorithms: data.legacy_algorithms,
+        pre_command: data.pre_command,
+        post_command: data.post_command,
+        pre_snippet_id: data.pre_snippet_id,
+        post_snippet_id: data.post_snippet_id,
+        ask_vars_each_time: data.ask_vars_each_time,
+        terminal_encoding: data.terminal_encoding,
+        distro: data.distro ?? prev.distro,
+        icon: data.icon ?? prev.icon,
+        pinned: payload.pinned,
+        connection_type: data.connection_type ?? prev.connection_type,
+        serial_port: data.serial_port ?? prev.serial_port,
+        serial_baud: data.serial_baud ?? prev.serial_baud,
+        serial_data_bits: data.serial_data_bits ?? prev.serial_data_bits,
+        serial_parity: data.serial_parity ?? prev.serial_parity,
+        serial_stop_bits: data.serial_stop_bits ?? prev.serial_stop_bits,
+        serial_flow_control: data.serial_flow_control ?? prev.serial_flow_control,
+        serial_auto_reconnect: data.serial_auto_reconnect ?? prev.serial_auto_reconnect,
+        ftp_secure: data.ftp_secure ?? prev.ftp_secure,
+        notes: data.notes,
+        ping_disabled: data.ping_disabled,
+        shell_integration: data.shell_integration,
+        keepalive_preset: data.keepalive_preset,
+        updated_at: now,
+        clocks: { ...prev.clocks, updated_at: now },
+      };
+      const { teamId } = teamEntry;
+      const migrated = await migrateVaultObject({
+        previousVaultId: teamId,
+        nextVaultId: updated.vault_id,
+        isTeamVaultId,
+        item: updated,
+        updateLocal: () => api.updateConnection(id, payload),
+        adoptLocal: () => api.adoptConnection(id, payload),
+        saveTeam: (teamId, item) => saveTeamVaultObject(teamId, "connection", item),
+        removeTeam: removeTeamVaultObject,
+      });
+      const transition = classifyVaultTransition(teamId, migrated.vault_id, isTeamVaultId);
+      const connections = transition.kind === "team-to-local" ? await api.listConnections() : undefined;
+      set((s) => {
+        const next = applyVaultTransition(s.teamConnections, transition, id, migrated, teamId);
+        return connections ? { connections, teamConnections: next } : { teamConnections: next };
+      });
+      reportAuditMutation("connection", "updated", { id: updated.id, name: updated.name ?? updated.host, vault_id: updated.vault_id });
+      const prevData: ConnectionFormData = connectionToFormData(prev);
+      useHistoryStore.getState().push({
+        label: `Updated connection "${prev.name ?? prev.host}"`,
+        undo: async () => { await useConnectionStore.getState().updateConnection(id, prevData); },
+        redo: async () => { await useConnectionStore.getState().updateConnection(id, data); },
+      });
+      return;
+    }
+
+    const prev = get().connections.find((c) => c.id === id);
+    const payload = prev ? withPin(data, prev) : data;
+    const now = new Date().toISOString();
+    const item: Connection = prev
+      ? {
+          ...prev,
+          name: data.name,
+          host: data.host ?? prev.host,
+          port: data.port ?? prev.port,
+          username: data.username ?? prev.username,
+          auth_type: data.auth_type ?? prev.auth_type,
+          tags: data.tags ?? prev.tags,
+          identity_id: data.identity_id,
+          key_id: data.key_id,
+          folder_id: data.folder_id,
+          vault_id: data.vault_id ?? prev.vault_id,
+          jump_hosts: data.jump_hosts,
+          env_vars: data.env_vars,
+          agent_forwarding: data.agent_forwarding,
+          legacy_algorithms: data.legacy_algorithms,
+          pre_command: data.pre_command,
+          post_command: data.post_command,
+          pre_snippet_id: data.pre_snippet_id,
+          post_snippet_id: data.post_snippet_id,
+          ask_vars_each_time: data.ask_vars_each_time,
+          terminal_encoding: data.terminal_encoding,
+          distro: data.distro ?? prev.distro,
+          icon: data.icon ?? prev.icon,
+          pinned: payload.pinned,
+          connection_type: data.connection_type ?? prev.connection_type,
+          serial_port: data.serial_port ?? prev.serial_port,
+          serial_baud: data.serial_baud ?? prev.serial_baud,
+          serial_data_bits: data.serial_data_bits ?? prev.serial_data_bits,
+          serial_parity: data.serial_parity ?? prev.serial_parity,
+          serial_stop_bits: data.serial_stop_bits ?? prev.serial_stop_bits,
+          serial_flow_control: data.serial_flow_control ?? prev.serial_flow_control,
+          serial_auto_reconnect: data.serial_auto_reconnect ?? prev.serial_auto_reconnect,
+        ftp_secure: data.ftp_secure ?? prev.ftp_secure,
+          notes: data.notes,
+          ping_disabled: data.ping_disabled,
+          shell_integration: data.shell_integration,
+          keepalive_preset: data.keepalive_preset,
+          updated_at: now,
+          clocks: { ...prev.clocks, updated_at: now },
+        }
+      : ({ id, vault_id: data.vault_id } as Connection);
+    const updated = await migrateVaultObject({
+      previousVaultId: prev?.vault_id,
+      nextVaultId: data.vault_id ?? prev?.vault_id,
+      isTeamVaultId,
+      item,
+      updateLocal: () => api.updateConnection(id, payload),
+      adoptLocal: () => api.adoptConnection(id, payload),
+      saveTeam: (teamId, item) => saveTeamVaultObject(teamId, "connection", item),
+      removeTeam: removeTeamVaultObject,
+    });
+    const connections = await api.listConnections();
+    const transition = classifyVaultTransition(prev?.vault_id, updated.vault_id, isTeamVaultId);
+    // A same-scope move can still land in a team vault: an object already filed
+    // in one but tracked in the local list re-saves there rather than nowhere.
+    const stayTeamId = isTeamVaultId(updated.vault_id) ? updated.vault_id : undefined;
+    set((s) => ({
+      connections,
+      teamConnections: applyVaultTransition(s.teamConnections, transition, id, updated, stayTeamId),
+    }));
+    if (prev) reportAuditMutation("connection", "updated", { id, name: data.name ?? prev.name ?? prev.host, vault_id: data.vault_id ?? prev.vault_id });
+    if (prev) {
+      const prevData: ConnectionFormData = connectionToFormData(prev);
+      useHistoryStore.getState().push({
+        label: `Updated connection "${prev.name ?? prev.host}"`,
+        undo: async () => { await useConnectionStore.getState().updateConnection(id, prevData); },
+        redo: async () => { await useConnectionStore.getState().updateConnection(id, data); },
+      });
+    }
+  },
+
+  deleteConnection: async (id) => {
+    const teamEntry = findTeamEntry(get().teamConnections, id);
+    if (teamEntry) {
+      const { teamId, item: prev } = teamEntry;
+      await removeTeamVaultObject(teamId, id);
+      set((s) => ({ teamConnections: removeFromTeamMap(s.teamConnections, teamId, id) }));
+      reportAuditMutation("connection", "deleted", { id: prev.id, name: prev.name ?? prev.host, vault_id: prev.vault_id });
+      const prevData: ConnectionFormData = connectionToFormData(prev);
+      pushDeleteHistory({
+        label: `Deleted connection "${prev.name ?? prev.host}"`,
+        id,
+        data: prevData,
+        create: (d) => useConnectionStore.getState().saveConnection(d),
+        remove: (cid) => useConnectionStore.getState().deleteConnection(cid),
+      });
+      return;
+    }
+
+    const prev = get().connections.find((c) => c.id === id);
+    await api.deleteConnection(id);
+    const connections = await api.listConnections();
+    set({ connections });
+    if (prev) reportAuditMutation("connection", "deleted", { id: prev.id, name: prev.name ?? prev.host, vault_id: prev.vault_id });
+    if (prev) {
+      const prevData: ConnectionFormData = connectionToFormData(prev);
+      pushDeleteHistory({
+        label: `Deleted connection "${prev.name ?? prev.host}"`,
+        id,
+        data: prevData,
+        create: (d) => useConnectionStore.getState().saveConnection(d),
+        remove: (cid) => useConnectionStore.getState().deleteConnection(cid),
+      });
+    }
+  },
+
+  setDistro: async (id, distro) => {
+    const teamEntry = findTeamEntry(get().teamConnections, id);
+    if (teamEntry) {
+      const { teamId, item: prev } = teamEntry;
+      const updated = await saveStampedTeamObject(teamId, "connection", prev, { distro });
+      set((s) => ({ teamConnections: upsertInTeamMap(s.teamConnections, teamId, updated) }));
+      const prevDistro = prev.distro ?? "";
+      useHistoryStore.getState().push({
+        label: `Changed distro for "${prev.name ?? prev.host}"`,
+        undo: async () => { await useConnectionStore.getState().setDistro(id, prevDistro); },
+        redo: async () => { await useConnectionStore.getState().setDistro(id, distro); },
+      });
+      return;
+    }
+
+    const prev = get().connections.find((c) => c.id === id);
+    await api.setConnectionDistro(id, distro);
+    set((s) => ({
+      connections: s.connections.map((c) =>
+        c.id === id ? { ...c, distro } : c,
+      ),
+    }));
+    if (prev) {
+      const prevDistro = prev.distro ?? "";
+      useHistoryStore.getState().push({
+        label: `Changed distro for "${prev.name ?? prev.host}"`,
+        undo: async () => { await useConnectionStore.getState().setDistro(id, prevDistro); },
+        redo: async () => { await useConnectionStore.getState().setDistro(id, distro); },
+      });
+    }
+  },
+
+  setLastUsed: async (id) => {
+    const now = new Date().toISOString();
+    const teamEntry = findTeamEntry(get().teamConnections, id);
+    if (teamEntry) {
+      const { teamId, item: prev } = teamEntry;
+      const updated: Connection = { ...prev, last_used_at: now };
+      await saveTeamVaultObject(teamId, "connection", updated);
+      set((s) => ({ teamConnections: upsertInTeamMap(s.teamConnections, teamId, updated) }));
+      return;
+    }
+
+    await api.setConnectionLastUsed(id);
+    set((s) => ({
+      connections: s.connections.map((c) =>
+        c.id === id ? { ...c, last_used_at: now } : c,
+      ),
+    }));
+  },
+
+  renameTag: async (oldName, newName) => {
+    // Personal connections
+    const toUpdate = get().connections.filter((c) => c.tags.includes(oldName));
+    await Promise.all(
+      toUpdate.map((c) =>
+        api.updateConnection(c.id, {
+          ...connectionToFormData(c),
+          tags: c.tags.map((t) => (t === oldName ? newName : t)),
+        }),
+      ),
+    );
+    const connections = await api.listConnections();
+    set({ connections });
+
+    // Team connections
+    const now = new Date().toISOString();
+    const updatedTeamMap: Record<string, Connection[]> = {};
+    const affectedTeams = new Set<string>();
+    for (const [teamId, conns] of Object.entries(get().teamConnections)) {
+      const updated = conns.map((c) => {
+        if (!c.tags.includes(oldName)) return c;
+        affectedTeams.add(teamId);
+        return { ...c, tags: c.tags.map((t) => (t === oldName ? newName : t)), updated_at: now };
+      });
+      updatedTeamMap[teamId] = updated;
+    }
+    if (affectedTeams.size > 0) {
+      for (const teamId of affectedTeams) {
+        await Promise.all((updatedTeamMap[teamId] ?? []).map((c) => saveTeamVaultObject(teamId, "connection", c)));
+      }
+      set({ teamConnections: updatedTeamMap });
+    }
+
+    useHistoryStore.getState().push({
+      label: `Renamed tag "${oldName}" to "${newName}"`,
+      undo: async () => { await useConnectionStore.getState().renameTag(newName, oldName); },
+      redo: async () => { await useConnectionStore.getState().renameTag(oldName, newName); },
+    });
+  },
+
+  deleteTag: async (name) => {
+    // Personal connections
+    const toUpdate = get().connections.filter((c) => c.tags.includes(name));
+    const prevTagsById = new Map(toUpdate.map((c) => [c.id, c.tags]));
+    await Promise.all(
+      toUpdate.map((c) =>
+        api.updateConnection(c.id, {
+          ...connectionToFormData(c),
+          tags: c.tags.filter((t) => t !== name),
+        }),
+      ),
+    );
+    const connections = await api.listConnections();
+    set({ connections });
+
+    // Team connections
+    const now = new Date().toISOString();
+    const updatedTeamMap: Record<string, Connection[]> = {};
+    const affectedTeams = new Set<string>();
+    for (const [teamId, conns] of Object.entries(get().teamConnections)) {
+      const updated = conns.map((c) => {
+        if (!c.tags.includes(name)) return c;
+        affectedTeams.add(teamId);
+        return { ...c, tags: c.tags.filter((t) => t !== name), updated_at: now };
+      });
+      updatedTeamMap[teamId] = updated;
+    }
+    if (affectedTeams.size > 0) {
+      for (const teamId of affectedTeams) {
+        await Promise.all((updatedTeamMap[teamId] ?? []).map((c) => saveTeamVaultObject(teamId, "connection", c)));
+      }
+      set({ teamConnections: updatedTeamMap });
+    }
+
+    useHistoryStore.getState().push({
+      label: `Deleted tag "${name}"`,
+      undo: async () => {
+        const store = useConnectionStore.getState();
+        await Promise.all(
+          [...prevTagsById.entries()].map(([connId, tags]) => {
+            const conn = store.connections.find((c) => c.id === connId);
+            if (!conn) return Promise.resolve();
+            return store.updateConnection(connId, { ...connectionToFormData(conn), tags });
+          }),
+        );
+      },
+      redo: async () => { await useConnectionStore.getState().deleteTag(name); },
+    });
+  },
+
+  pinConnection: async (id, pinned) => {
+    const teamEntry = findTeamEntry(get().teamConnections, id);
+    if (teamEntry) {
+      await useTeamObjectPrefsStore.getState().setPinned(teamEntry.teamId, id, pinned);
+      return;
+    }
+
+    const conn = get().connections.find((c) => c.id === id);
+    if (!conn) return;
+    const nextPinned = pinned ?? false;
+    await api.updateConnection(id, { ...connectionToFormData(conn), pinned: nextPinned });
+    set((s) => ({ connections: s.connections.map((c) => c.id === id ? { ...c, pinned: nextPinned } : c) }));
+  },
+
+  pinConnectionForTeam: async (id, pinned) => {
+    const teamEntry = findTeamEntry(get().teamConnections, id);
+    if (!teamEntry) return;
+    const { teamId } = teamEntry;
+    const updated = await saveStampedTeamObject(teamId, "connection", teamEntry.item, { pinned });
+    set((s) => ({ teamConnections: upsertInTeamMap(s.teamConnections, teamId, updated) }));
+  },
+}));

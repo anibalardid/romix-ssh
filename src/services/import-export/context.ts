@@ -1,0 +1,209 @@
+import i18n from "@/i18n";
+import type {
+  Connection, ConnectionFormData,
+  Folder, FolderFormData,
+  Identity, IdentityFormData,
+  PortForwardingRule, PortForwardingRuleFormData,
+  Snippet, SnippetFormData,
+  SshKey, SshKeyFormData,
+} from "@/types";
+
+// ─── Store slices ─────────────────────────────────────────────────────────────
+// All data the export/import system reads from Zustand, passed as plain objects
+// so handlers don't need to import individual stores.
+
+export interface StoreSlices {
+  connections: Connection[];
+  identities: Identity[];
+  keys: SshKey[];
+  folders: Folder[];
+  snippets: Snippet[];
+  snippetFolders: Folder[];
+  pfRules: PortForwardingRule[];
+}
+
+// Store methods needed during import, grouped into one object instead of N params.
+export interface ImportStores {
+  saveFolder(data: FolderFormData): Promise<Folder>;
+  saveSnippetFolder(data: FolderFormData): Promise<Folder>;
+  saveKey(data: SshKeyFormData): Promise<SshKey>;
+  saveIdentity(data: IdentityFormData): Promise<Identity>;
+  saveConnection(data: ConnectionFormData): Promise<Connection>;
+  updateConnection(id: string, data: ConnectionFormData): Promise<void>;
+  createSnippet(data: SnippetFormData): Promise<Snippet>;
+  updateSnippet(id: string, data: SnippetFormData): Promise<void>;
+  createPfRule(data: PortForwardingRuleFormData): Promise<PortForwardingRule>;
+}
+
+// Store reload methods called after a successful import.
+export interface ReloadFns {
+  loadConnections(): Promise<void>;
+  loadIdentities(): Promise<void>;
+  loadKeys(): Promise<void>;
+  loadFolders(): Promise<void>;
+  loadSnippets(): Promise<void>;
+  loadSnippetFolders(): Promise<void>;
+  loadPfRules(): Promise<void>;
+}
+
+// ─── Selection props ──────────────────────────────────────────────────────────
+// Generic over handler keys ("connections", "keys", "snippets", …) so every
+// entity type flows through one path. Handlers read it only via the helpers below.
+
+export interface SelectionProps {
+  single?: { key: string; id: string };
+  bulk?: Partial<Record<string, string[]>>;
+}
+
+// The handler keys the selection targets, or null for a full export. An empty
+// bulk list does not count, so keys-only (passed with `identities: []`) → {keys}.
+export function selectionTargets(s: SelectionProps): Set<string> | null {
+  if (s.single) return new Set([s.single.key]);
+  if (s.bulk) {
+    const keys = Object.keys(s.bulk).filter((k) => (s.bulk![k]?.length ?? 0) > 0);
+    if (keys.length > 0) return new Set(keys);
+  }
+  return null;
+}
+
+export function handlerActive(key: string, s: SelectionProps): boolean {
+  const targets = selectionTargets(s);
+  return targets === null || targets.has(key);
+}
+
+// The ids `key` should restrict its export to, or null for "all in vault".
+export function selectedIds(key: string, s: SelectionProps): string[] | null {
+  if (s.single?.key === key) return [s.single.id];
+  const bulk = s.bulk?.[key];
+  return bulk && bulk.length > 0 ? bulk : null;
+}
+
+export function isSingleSelection(key: string, s: SelectionProps): boolean {
+  return s.single?.key === key;
+}
+
+export function hasSelection(s: SelectionProps): boolean {
+  return selectionTargets(s) !== null;
+}
+
+// ─── Export context ───────────────────────────────────────────────────────────
+// Shared mutable state threaded through all export handlers.
+// Handlers read allFolders/allIdentities/allKeys for cascade resolution
+// and write into the eid maps so later handlers can cross-reference.
+
+export interface ExportCtx {
+  /**
+   * Reads an object's stored secret, or resolves null when the caller's role in
+   * `vaultId` lacks VIEW_SECRETS. Every handler goes through this rather than
+   * `getSecret` so a bundle can never carry plaintext its builder is not
+   * allowed to see (issue #190).
+   */
+  readSecret: (vaultId: string | undefined) => (key: string) => Promise<string | null>;
+  folderEidMap: Map<string, string>;
+  snippetFolderEidMap: Map<string, string>;
+  keyEidMap: Map<string, string>;
+  identityEidMap: Map<string, string>;
+  connectionEidMap: Map<string, string>;
+  allFolders: Folder[];
+  allSnippetFolders: Folder[];
+  allIdentities: Identity[];
+  allKeys: SshKey[];
+}
+
+// ─── Import context ───────────────────────────────────────────────────────────
+// Shared mutable state threaded through all import handlers.
+// Eid maps are populated by each handler so later handlers can resolve refs.
+
+export interface ImportCtx {
+  vault_id: string;
+  tag: string;
+  skipDupes: boolean;
+  existingConnections: Connection[];
+  existingKeys: SshKey[];
+  existingIdentities: Identity[];
+  existingSnippets: Snippet[];
+  existingPfRules: PortForwardingRule[];
+  existingFolders: Folder[];
+  folderEidMap: Map<string, string>;
+  snippetFolderEidMap: Map<string, string>;
+  keyEidMap: Map<string, string>;
+  identityEidMap: Map<string, string>;
+  connectionEidMap: Map<string, string>;
+  stores: ImportStores;
+}
+
+type EidMapKey = "folderEidMap" | "snippetFolderEidMap" | "keyEidMap" | "identityEidMap" | "connectionEidMap";
+
+export function newImportCtx(base: Omit<ImportCtx, EidMapKey>): ImportCtx {
+  return {
+    ...base,
+    folderEidMap: new Map(),
+    snippetFolderEidMap: new Map(),
+    keyEidMap: new Map(),
+    identityEidMap: new Map(),
+    connectionEidMap: new Map(),
+  };
+}
+
+export function existingConnectionsForVault<T extends { vault_id?: string }>(connections: T[], vault_id: string): T[] {
+  return connections.filter((connection) => (connection.vault_id ?? "personal") === vault_id);
+}
+
+// ─── Shared handler methods ───────────────────────────────────────────────────
+
+interface VaultItem {
+  id: string;
+  deleted_at?: string | null;
+  vault_id?: string;
+  folder_id?: string;
+}
+
+export function inVaults<T extends VaultItem>(items: T[], vaultIds: string[]): T[] {
+  return items.filter((i) => !i.deleted_at && vaultIds.includes(i.vault_id ?? "personal"));
+}
+
+// The five selection/count methods every DataTypeHandler spells identically.
+// `labelKey` is the i18n suffix (only portForwarding differs from the handler
+// key) and `folderType` is the `object_type` of the folders this type lives in.
+export function selectionMethods<T extends VaultItem>(
+  key: string,
+  labelKey: string,
+  slice: (stores: StoreSlices) => T[],
+  folderType: "connection" | "keychain" | "port_forwarding" | "snippet",
+) {
+  const isSnippet = folderType === "snippet";
+  return {
+    isActive(s: SelectionProps) {
+      return handlerActive(key, s);
+    },
+    checkboxLabel(s: SelectionProps, count: number) {
+      const ids = selectedIds(key, s);
+      return i18n.t(`importExport.export.checkboxLabel.${labelKey}`, { count: ids ? ids.length : count });
+    },
+    countAvailable(stores: StoreSlices, vaultIds: string[]) {
+      return inVaults(slice(stores), vaultIds).length;
+    },
+    selectItems(stores: StoreSlices, vaultIds: string[], s: SelectionProps) {
+      const ids = selectedIds(key, s);
+      return inVaults(slice(stores), vaultIds).filter((i) => ids === null || ids.includes(i.id));
+    },
+    accumulateFolderIds(items: unknown[], main: Set<string>, snippet: Set<string>) {
+      const target = isSnippet ? snippet : main;
+      for (const i of items as T[]) if (i.folder_id) target.add(i.folder_id);
+    },
+    accumulateVaultFolderIds(stores: StoreSlices, vaultIds: string[], main: Set<string>, snippet: Set<string>) {
+      const target = isSnippet ? snippet : main;
+      for (const f of inVaults(isSnippet ? stores.snippetFolders : stores.folders, vaultIds)) {
+        if (f.object_type === folderType) target.add(f.id);
+      }
+    },
+  };
+}
+
+// The live (non-tombstoned) items of one vault, for the import duplicate check.
+export function liveInVault<T extends { deleted_at?: string | null; vault_id?: string }>(
+  items: T[],
+  vault_id: string,
+): T[] {
+  return items.filter((i) => !i.deleted_at && (i.vault_id ?? "personal") === vault_id);
+}

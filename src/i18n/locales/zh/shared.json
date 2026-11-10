@@ -1,0 +1,135 @@
+{
+  "shared": {
+    "errorBanner": {
+      "dismiss": "关闭"
+    },
+    "trialExpiredModal": {
+      "title": "您的 Pro 试用已结束",
+      "subtitle": "以下三项功能今天起停止工作：",
+      "freeNote": "本地保险库、审计日志和 GitHub Gist 同步永久免费。",
+      "teamsPrompt": "与他人协作？免费试用 Teams {{days}} 天（需绑定银行卡）。",
+      "upgradeButton": "升级到 Pro",
+      "laterButton": "稍后再说"
+    },
+    "createVaultModal": {
+      "title": "新建保险库",
+      "subtitle": "保险库帮助您整理凭据",
+      "nameLabel": "保险库名称",
+      "namePlaceholder": "例如：工作、个人、测试…",
+      "createButton": "创建保险库"
+    },
+    "vaultCascadeModal": {
+      "headingMove": "移动关联项目到",
+      "headingCopy": "复制关联项目到",
+      "fallbackDescriptionMoved": "以下关联项目位于不同的保险库中，也将被移动：",
+      "fallbackDescriptionCopied": "以下关联项目位于不同的保险库中，也将被复制：",
+      "confirmMove": "全部移动",
+      "confirmCopy": "全部复制",
+      "typeLabel": {
+        "identity": "身份",
+        "key": "SSH 密钥"
+      }
+    },
+    "formSelect": {
+      "title": "选择"
+    },
+    "folderSelector": {
+      "noFolder": "无文件夹",
+      "namePlaceholder": "文件夹名称",
+      "newFolder": "新建文件夹"
+    },
+    "tagSelector": {
+      "placeholder": "添加标签…",
+      "removeTag": "移除标签 {{tag}}"
+    },
+    "portInput": {
+      "placeholder": "/dev/ttyUSB0 或 COM3"
+    },
+    "avatarStack": {
+      "participantCount_one": "{{count}} 名参与者",
+      "participantCount_other": "{{count}} 名参与者"
+    },
+    "presence": {
+      "hasControl": "拥有控制权"
+    },
+    "panel": {
+      "saveState": {
+        "dirty": "正在编辑...",
+        "saving": "正在保存...",
+        "saved": "已保存"
+      }
+    },
+    "vaultPicker": {
+      "memberBadge": "成员"
+    },
+    "pickers": {
+      "thisComputer": "此计算机"
+    },
+    "sessionPicker": {
+      "insertTitle": "插入到...",
+      "executeTitle": "执行于...",
+      "insertConfirm_one": "插入到 {{count}} 个目标",
+      "insertConfirm_other": "插入到 {{count}} 个目标",
+      "executeConfirm_one": "执行于 {{count}} 个目标",
+      "executeConfirm_other": "执行于 {{count}} 个目标",
+      "noActiveSessions": "没有活跃会话",
+      "activeSessionsHeader": "活跃会话",
+      "openNewConnectionHeader": "打开新连接",
+      "localShellFallbackName": "本地 Shell",
+      "sshSessionSub": "SSH 会话",
+      "noRemoteHostsFound": "未找到远程主机",
+      "noHostsFound": "未找到主机"
+    },
+    "hostPicker": {
+      "selectHostTitle": "选择主机",
+      "filterPlaceholder": "筛选主机...",
+      "localMachineName": "本地计算机",
+      "wslSub": "WSL",
+      "noHostsConfigured": "未配置主机",
+      "noHostsMatch": "没有匹配的主机"
+    },
+    "sort": {
+      "nameAsc": "A → Z",
+      "nameDesc": "Z → A",
+      "newest": "最新优先",
+      "oldest": "最早优先"
+    },
+    "tagFilter": {
+      "filterByTag": "按标签筛选",
+      "emptyTitle": "添加标签",
+      "emptyDescription": "标签帮助您筛选主机。您可以在编辑主机时添加标签。",
+      "searchPlaceholder": "筛选标签...",
+      "clearSelection": "清除选择 ({{count}})",
+      "noTagsMatch": "没有匹配 \"{{search}}\" 的标签",
+      "deleteTagTitle": "删除标签 \"{{tag}}\"？",
+      "deleteTagBody_one": "这将从 {{count}} 台主机移除此标签。主机本身不会被删除。",
+      "deleteTagBody_other": "这将从 {{count}} 台主机移除此标签。主机本身不会被删除。",
+      "renameTagTitle": "重命名标签",
+      "deleteTagButtonTitle": "删除标签"
+    },
+    "vaultUnavailable": {
+      "note": "无法读取保管库，因此此处不显示已保存的密钥。留空以保留已保存的内容；输入新值将替换它。"
+    },
+    "storedSecrets": {
+      "forbidden": "你在此保险库中的角色无法查看已存储的密钥，因此这些字段留空。连接仍然可用——已保存的凭据会被使用，但不会显示。"
+    },
+    "teamCredentials": {
+      "unavailable": "无法加载此团队保险库中存储的凭据，因此需要已保存密码、密钥或密钥口令的主机将无法连接。请让保险库管理员为你的角色授予访问保险库密钥的权限。"
+    },
+    "vaultBackups": {
+      "title": "保管库备份",
+      "description": "无法打开时被搁置的保管库文件。恢复其中一个会将其设为当前保管库，并把现有保管库保留为新备份——不会删除任何内容。",
+      "empty": "此设备上没有保管库备份。",
+      "restore": "恢复",
+      "confirm": "恢复此备份",
+      "cancel": "取消",
+      "warn": "此备份将成为您的保管库。它使用创建时所用的主密码打开，因此您将退出登录并需要解锁。",
+      "warnReadable": "当前保管库可以读取。恢复会替换它——它将保留为新备份，您将退出登录并需要用恢复文件对应的密码解锁。",
+      "restoredToast": "备份已恢复。之前的保管库保留为 {{file}}。",
+      "restoredToastNoPrevious": "备份已恢复。"
+    },
+    "tunnelStatus": {
+      "noRemoteListener": "远程端口上没有服务在监听"
+    }
+  }
+}

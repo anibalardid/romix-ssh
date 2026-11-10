@@ -1,0 +1,282 @@
+{
+  "snippets": {
+    "sequence": {
+      "summary": {
+        "success": "Snippet eseguito su {{count}} destinazione/i",
+        "partial": "{{count}} ok — {{details}}",
+        "failed": "non riuscito"
+      },
+      "connectFailed": "impossibile aprire una sessione di terminale",
+      "flatten": {
+        "tooDeep": "Annidamento snippet troppo profondo in \"{{name}}\"",
+        "tooManySteps": "Lo snippet ha espanso troppi passaggi",
+        "cycle": "Ciclo di snippet rilevato in \"{{name}}\"",
+        "missingRef": "Un passaggio dello snippet fa riferimento a uno snippet mancante ({{id}})"
+      },
+      "error": {
+        "needsTerminal": "Il passaggio script richiede una sessione di terminale aperta per questa destinazione",
+        "noSftp": "Nessuna connessione SFTP per il passaggio di trasferimento",
+        "destExists": "La destinazione esiste già: {{path}}"
+      },
+      "resumeFailed": "Snippet non riuscito: {{error}}"
+    },
+    "toolbar": {
+      "filterPlaceholder": "Filtra snippet...",
+      "gridLabel": "Griglia",
+      "listLabel": "Elenco",
+      "sortNameAsc": "A → Z",
+      "sortNameDesc": "Z → A",
+      "sortNewest": "Prima i più recenti",
+      "sortOldest": "Prima i più vecchi",
+      "newSnippet": "Nuovo snippet",
+      "newSnippetOptions": "Opzioni nuovo snippet",
+      "newFolder": "Nuova cartella"
+    },
+    "card": {
+      "duplicate": "Duplica",
+      "unpin": "Togli il pin",
+      "pin": "Fissa",
+      "unpinForMe": "Togli il pin per me",
+      "showInMyView": "Mostra nella mia vista",
+      "hideForMe": "Nascondi per me",
+      "pinForMe": "Fissa per me",
+      "unpinForTeam": "Togli il pin per il team",
+      "pinForTeam": "Fissa per il team",
+      "enableCloudSync": "Attiva la sincronizzazione cloud",
+      "disableCloudSync": "Disattiva la sincronizzazione cloud",
+      "export": "Esporta",
+      "star": "Aggiungi ai preferiti",
+      "unstar": "Rimuovi dai preferiti",
+      "insert": "Inserisci",
+      "execute": "Esegui",
+      "noContent": "Nessun contenuto"
+    },
+    "form": {
+      "nameLabel": "Nome",
+      "namePlaceholder": "Il mio snippet",
+      "contentLabel": "Contenuto",
+      "variablesLabel": "Variabili:",
+      "autoBadge": "auto",
+      "syntaxHintType": "Tipo",
+      "syntaxHintForAutocomplete": "per il completamento automatico.",
+      "syntaxHintCustomPrompts": "Prompt personalizzati:",
+      "syntaxHintTypesList": "— testo · numero · password · booleano ·",
+      "descriptionLabel": "Descrizione (facoltativo)",
+      "descriptionPlaceholder": "Cosa fa questo snippet?",
+      "tagsLabel": "Tag",
+      "folderLabel": "Cartella",
+      "starred": "Preferito",
+      "starThisSnippet": "Aggiungi questo snippet ai preferiti",
+      "generalSection": "Generale",
+      "contextualFiltersSection": "Filtri contestuali",
+      "contextualFiltersHint": "Lascia vuoto per mostrare in tutte le connessioni. Gli snippet non corrispondenti sono in grigio, non nascosti.",
+      "onlyForConnectionTags": "Solo per tag di connessione",
+      "connectionTagsPlaceholder": "es. produzione",
+      "onlyForDistros": "Solo per distribuzioni",
+      "distrosPlaceholder": "es. ubuntu, debian",
+      "removeTagAriaLabel": "Rimuovi tag {{tag}}",
+      "dynamicVars": {
+        "connectionHost": "Hostname / IP SSH attivo",
+        "connectionUsername": "Nome utente SSH attivo",
+        "connectionName": "Nome della connessione attiva",
+        "date": "Oggi — AAAA-MM-GG",
+        "datetime": "Data + ora — AAAA-MM-GG HH:MM:SS",
+        "timestamp": "Timestamp Unix",
+        "clipboard": "Contenuto attuale degli appunti"
+      }
+    },
+    "step": {
+      "kind": {
+        "script": "Script",
+        "transfer": "Trasferimento",
+        "snippet": "Chiama snippet"
+      },
+      "endpoint": {
+        "local": "Locale",
+        "remote": "Remoto"
+      },
+      "from": "Da",
+      "to": "A",
+      "mode": {
+        "copy": "Copia",
+        "move": "Sposta"
+      },
+      "conflict": {
+        "label": "Se esiste",
+        "overwrite": "Sovrascrivi",
+        "skip": "Salta",
+        "fail": "Errore"
+      },
+      "remotePicker": {
+        "title": "Sfoglia percorso remoto",
+        "pickHost": "Scegli un host da sfogliare",
+        "selectHostTitle": "Seleziona un host",
+        "back": "Indietro",
+        "connecting": "Connessione…",
+        "select": "Seleziona",
+        "selectFolder": "Usa questa cartella"
+      },
+      "file": "File",
+      "folder": "Cartella",
+      "localPath": "Percorso locale",
+      "remotePath": "Percorso remoto",
+      "browse": "Sfoglia",
+      "dragToReorder": "Trascina per riordinare",
+      "selectSnippet": "Seleziona uno snippet...",
+      "addScript": "+ Script",
+      "addTransfer": "+ Trasferimento",
+      "addSnippet": "+ Chiama snippet",
+      "addStep": "Aggiungi passaggio",
+      "moveUp": "Sposta il passaggio in alto",
+      "moveDown": "Sposta il passaggio in basso",
+      "remove": "Rimuovi passaggio"
+    },
+    "page": {
+      "emptyState": {
+        "title": "Nessuno snippet ancora",
+        "subtitle": "Salva comandi di terminale riutilizzabili con variabili dinamiche.",
+        "cta": "Crea il tuo primo snippet"
+      },
+      "pinned": "Fissati",
+      "folders": "Cartelle",
+      "snippetsSection": "Snippet",
+      "other": "Altro",
+      "allSnippets": "Tutti gli snippet",
+      "folderEmpty": "Questa cartella è vuota",
+      "addSnippet": "Aggiungi snippet",
+      "noSearchResults": "Nessuno snippet corrisponde a \"{{search}}\"",
+      "clearSearch": "Cancella ricerca",
+      "ejectMoveTo": "Sposta in {{name}}",
+      "ejectRemoveFromFolder": "Rimuovi dalla cartella",
+      "recent": {
+        "title": "Recenti",
+        "clear": "Cancella",
+        "showLess": "Mostra meno",
+        "showMore": "Mostra altri {{count}}",
+        "deletedSnippet": "Snippet eliminato",
+        "unknownTarget": "Sconosciuto",
+        "targetMore": "{{name}} +{{count}} altri",
+        "modeRun": "esegui",
+        "modeInsert": "inserisci",
+        "replay": "Ripeti"
+      },
+      "bulk": {
+        "duplicateSnippets": "Duplica {{count}} snippet",
+        "moveItemsTo_one": "Sposta {{count}} elemento in",
+        "moveItemsTo_other": "Sposta {{count}} elementi in",
+        "copyItemsTo_one": "Copia {{count}} elemento in",
+        "copyItemsTo_other": "Copia {{count}} elementi in",
+        "enableCloudSync": "Attiva la sincronizzazione cloud ({{count}})",
+        "disableCloudSync": "Disattiva la sincronizzazione cloud ({{count}})",
+        "exportSnippets_one": "Esporta {{count}} snippet",
+        "exportSnippets_other": "Esporta {{count}} snippet",
+        "deleteSnippets": "Elimina {{count}} snippet"
+      },
+      "confirmDelete": {
+        "title_one": "Elimina {{count}} elemento",
+        "title_other": "Elimina {{count}} elementi",
+        "message_one": "Vuoi davvero eliminare {{count}} elemento? Non è possibile annullare.",
+        "message_other": "Vuoi davvero eliminare {{count}} elementi? Non è possibile annullare.",
+        "folderCascade_one": "Anche {{count}} snippet archiviato nelle cartelle selezionate verrà eliminato.",
+        "folderCascade_other": "Anche {{count}} snippet archiviati nelle cartelle selezionate verranno eliminati."
+      },
+      "confirmDeleteFolder": {
+        "title": "Eliminare \"{{name}}\"?",
+        "message_one": "Questo eliminerà la cartella, le sue sottocartelle e il {{count}} snippet al suo interno. Non è possibile annullare.",
+        "message_other": "Questo eliminerà la cartella, le sue sottocartelle e i {{count}} snippet al suo interno. Non è possibile annullare.",
+        "messageEmpty": "Questo eliminerà la cartella e tutto il suo contenuto. Non è possibile annullare.",
+        "confirmLabel": "Elimina cartella"
+      },
+      "relativeTime": {
+        "justNow": "adesso",
+        "secondsAgo": "{{count}}s fa",
+        "minutesAgo": "{{count}}m fa",
+        "hoursAgo": "{{count}}h fa",
+        "daysAgo": "{{count}}g fa"
+      }
+    },
+    "aliases": {
+      "title": "Alias",
+      "subtitle": "Salva alias di shell e inviali agli host selezionati.",
+      "newButton": "Nuovo alias",
+      "newTitle": "Nuovo alias",
+      "editTitle": "Modifica alias",
+      "nameLabel": "Alias",
+      "namePlaceholder": "ll",
+      "commandLabel": "Comando",
+      "commandPlaceholder": "ls -lah",
+      "hostsLabel": "Applica agli host",
+      "selectAllHosts": "Seleziona tutto",
+      "clearHosts": "Cancella",
+      "noHosts": "Nessun host SSH disponibile.",
+      "hostCount_zero": "Nessun host selezionato",
+      "hostCount_one": "1 host selezionato",
+      "hostCount_other": "{{count}} host selezionati",
+      "definitionHint": "Usa nome=comando. RoMix lo invia come alias di shell.",
+      "searchPlaceholder": "Cerca alias…",
+      "emptyTitle": "Nessun alias ancora",
+      "emptyBody": "Salva una scorciatoia di comando come ll=ls -lah.",
+      "noResults": "Nessun alias corrisponde alla tua ricerca.",
+      "confirmDelete": "Eliminare l'alias \"{{name}}\"?"
+    },
+    "community": {
+      "shareTitle": "Condividi con la community",
+      "shareIntro": "Questo è ciò che verrebbe inviato. Niente viene caricato — apri una pull request e un manutentore la revisiona.",
+      "shareCopy": "Copia JSON",
+      "shareCopied": "Copiato",
+      "shareOpenGithub": "Apri GitHub",
+      "shareGuidelines": "Leggi le linee guida per contribuire",
+      "shareAuthor": "Il tuo nome o handle",
+      "shareDescription": "Descrizione breve",
+      "secretsTitle": "Controlla questi prima di condividere",
+      "secretsIntro": "Questi sembrano tuoi, non di tutti:",
+      "secretKind_privateKey": "Chiave privata",
+      "secretKind_credential": "Password o chiave",
+      "secretKind_token": "Token",
+      "secretKind_host": "Host o indirizzo",
+      "secretsNone": "Niente che assomigli a un segreto.",
+      "shareFailed": "Impossibile condividere: {{error}}",
+      "tabMine": "I miei snippet",
+      "tabCommunity": "Community",
+      "packs": "Pacchetti",
+      "snippets": "Snippet",
+      "searchPlaceholder": "Cerca nella community",
+      "snippetCount_one": "{{count}} snippet",
+      "snippetCount_other": "{{count}} snippet",
+      "by": "di {{author}}",
+      "updated": "Aggiornato {{date}}",
+      "back": "Community",
+      "loading": "Caricamento del catalogo…",
+      "offline": "Offline — mostrata l'ultima copia salvata",
+      "empty": "Nessuno snippet della community ancora.",
+      "noResults": "Niente corrisponde a “{{search}}”.",
+      "retry": "Riprova",
+      "loadFailed": "Impossibile caricare il catalogo della community.",
+      "install_one": "Installa {{count}} snippet in {{vault}}",
+      "install_other": "Installa {{count}} snippet in {{vault}}",
+      "installing": "Installazione…",
+      "installed_one": "Installato {{count}} snippet",
+      "installed_other": "Installati {{count}} snippet",
+      "installFailed": "Installazione non riuscita: {{error}}",
+      "autoIncluded": "Incluso perché “{{name}}” lo chiama",
+      "steps": "Passaggi",
+      "stepScript": "Script",
+      "stepTransfer": "Trasferimento",
+      "stepSnippet": "Esegue lo snippet",
+      "selectAll": "Seleziona tutto",
+      "selectNone": "Cancella",
+      "error": {
+        "unsupportedCatalog": "Questo catalogo di snippet è in un formato che questa versione di RoMix non comprende. Prova ad aggiornare l'app."
+      }
+    },
+    "deepLinkInstall": {
+      "title": "Installare questi snippet?",
+      "body": "Questo link installa snippet dal catalogo della community RoMix. Gli snippet sono comandi di shell che vengono eseguiti sui tuoi host quando li usi.",
+      "summary": "{{name}} di {{author}} — {{count}} snippet",
+      "unknownAuthor": "un autore senza nome",
+      "destination": "Verranno aggiunti alla cassaforte {{vault}}.",
+      "action": "Installa",
+      "failed": "Impossibile installare questi snippet"
+    }
+  }
+}

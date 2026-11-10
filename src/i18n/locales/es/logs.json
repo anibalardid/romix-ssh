@@ -1,0 +1,147 @@
+{
+  "logs": {
+    "gate": {
+      "noVaultSelected": {
+        "title": "No hay una bóveda seleccionada",
+        "description": "Selecciona una sola bóveda para ver los registros de auditoría."
+      },
+      "restricted": {
+        "title": "Acceso restringido",
+        "description": "Necesitas el permiso Ver registro de auditoría para entrar a esta página."
+      }
+    },
+    "filters": {
+      "searchPlaceholder": "Filtrar registros...",
+      "allActors": "Todos los actores",
+      "fromDate": "Desde",
+      "toDate": "Hasta",
+      "dateRangeSeparator": "a",
+      "reset": "Restablecer",
+      "actionOptions": {
+        "all": "Todas las acciones",
+        "memberInvited": "Miembro invitado",
+        "memberJoined": "Miembro se unió",
+        "memberRemoved": "Miembro eliminado",
+        "memberRoleChanged": "Rol cambiado",
+        "memberPermissionsChanged": "Permisos cambiados",
+        "connectionCreated": "Host creado",
+        "connectionUpdated": "Host actualizado",
+        "connectionDeleted": "Host eliminado",
+        "identityCreated": "Identidad creada",
+        "identityUpdated": "Identidad actualizada",
+        "identityDeleted": "Identidad eliminada",
+        "keyCreated": "Clave creada",
+        "keyUpdated": "Clave actualizada",
+        "keyDeleted": "Clave eliminada",
+        "snippetCreated": "Fragmento creado",
+        "snippetUpdated": "Fragmento actualizado",
+        "snippetDeleted": "Fragmento eliminado",
+        "folderCreated": "Carpeta creada",
+        "folderUpdated": "Carpeta actualizada",
+        "folderDeleted": "Carpeta eliminada",
+        "portForwardCreated": "Reenvío de puerto creado",
+        "portForwardUpdated": "Reenvío de puerto actualizado",
+        "portForwardDeleted": "Reenvío de puerto eliminado",
+        "vaultRenamed": "Bóveda renombrada",
+        "vaultKeyRotated": "Clave rotada",
+        "roleCreated": "Rol creado",
+        "roleUpdated": "Rol actualizado",
+        "roleDeleted": "Rol eliminado",
+        "connectionStarted": "Conexión iniciada",
+        "connectionEnded": "Conexión terminada",
+        "secretViewed": "Secreto revelado",
+        "sessionStarted": "Sesión iniciada",
+        "sessionEnded": "Sesión terminada",
+        "sessionJoined": "Sesión a la que te uniste"
+      }
+    },
+    "timeRange": {
+      "lastDay": "Últimas 24 horas",
+      "lastWeek": "Última semana",
+      "lastMonth": "Últimos 30 días",
+      "all": "Todo el tiempo",
+      "custom": "Rango personalizado"
+    },
+    "layout": {
+      "timeline": "Línea de tiempo",
+      "horizontal": "Visual",
+      "list": "Lista"
+    },
+    "export": {
+      "button": "Exportar",
+      "failed": "Falló la exportación"
+    },
+    "badges": {
+      "client": "cliente",
+      "clientTooltip": "Reportado por la app cliente. No es autoritativo"
+    },
+    "eventLabels": {
+      "memberInvited": "invitó a {{name}}",
+      "memberJoined": "se unió al equipo como {{role}}",
+      "memberRemoved": "eliminó a {{name}}",
+      "memberRoleChanged": "cambió el rol de {{name}}",
+      "memberPermissionsChanged": "cambió los permisos de {{name}}",
+      "vaultCreated": "creó la bóveda \"{{name}}\"",
+      "vaultDeleted": "eliminó la bóveda \"{{name}}\"",
+      "vaultRenamed": "renombró la bóveda a \"{{name}}\"",
+      "vaultKeyRotated": "rotó la clave de la bóveda \"{{name}}\"",
+      "roleCreated": "creó el rol \"{{name}}\"",
+      "roleUpdated": "actualizó el rol \"{{name}}\"",
+      "roleDeleted": "eliminó el rol \"{{name}}\"",
+      "permissionGranted": "concedió permiso sobre {{name}}",
+      "permissionRevoked": "revocó el permiso sobre {{name}}",
+      "connectionCreated": "creó el host \"{{name}}\"",
+      "connectionUpdated": "actualizó el host \"{{name}}\"",
+      "connectionDeleted": "eliminó el host \"{{name}}\"",
+      "connectionStarted": "se conectó a {{name}}",
+      "connectionEnded": "se desconectó de {{name}}",
+      "identityCreated": "creó la identidad \"{{name}}\"",
+      "identityUpdated": "actualizó la identidad \"{{name}}\"",
+      "identityDeleted": "eliminó la identidad \"{{name}}\"",
+      "keyCreated": "creó la clave \"{{name}}\"",
+      "keyUpdated": "actualizó la clave \"{{name}}\"",
+      "keyDeleted": "eliminó la clave \"{{name}}\"",
+      "snippetCreated": "creó el fragmento \"{{name}}\"",
+      "snippetUpdated": "actualizó el fragmento \"{{name}}\"",
+      "snippetDeleted": "eliminó el fragmento \"{{name}}\"",
+      "folderCreated": "creó la carpeta \"{{name}}\"",
+      "folderUpdated": "actualizó la carpeta \"{{name}}\"",
+      "folderDeleted": "eliminó la carpeta \"{{name}}\"",
+      "portForwardCreated": "creó el reenvío de puerto \"{{name}}\"",
+      "portForwardUpdated": "actualizó el reenvío de puerto \"{{name}}\"",
+      "portForwardDeleted": "eliminó el reenvío de puerto \"{{name}}\"",
+      "secretViewed": "reveló el secreto \"{{name}}\"",
+      "sessionStarted": "inició una sesión de terminal",
+      "sessionEnded": "terminó una sesión de terminal",
+      "sessionJoined": "se unió a una sesión de terminal",
+      "sessionLeft": "salió de una sesión de terminal",
+      "fallbackUser": "un usuario",
+      "fallbackMember": "un miembro",
+      "fallbackRole": "miembro",
+      "fallbackResource": "un recurso",
+      "fallbackHost": "un host"
+    },
+    "timeline": {
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "weekOf": "Semana del {{date}}"
+    },
+    "list": {
+      "columns": {
+        "actor": "Actor",
+        "action": "Acción",
+        "target": "Destino",
+        "time": "Hora"
+      }
+    },
+    "pagination": {
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "pageOf": "Página {{page}} / {{totalPages}}"
+    },
+    "emptyState": "Ningún evento coincide con los filtros.",
+    "error": {
+      "retry": "Reintentar"
+    }
+  }
+}

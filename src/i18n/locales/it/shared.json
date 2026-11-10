@@ -1,0 +1,135 @@
+{
+  "shared": {
+    "errorBanner": {
+      "dismiss": "chiudi"
+    },
+    "trialExpiredModal": {
+      "title": "La tua prova Pro è terminata",
+      "subtitle": "Queste tre smettono di funzionare oggi:",
+      "freeNote": "Cassaforte locale, registri di audit e sincronizzazione GitHub Gist restano gratuiti, per sempre.",
+      "teamsPrompt": "Lavori con altre persone? Prova Teams gratis per {{days}} giorni (carta richiesta).",
+      "upgradeButton": "Passa a Pro",
+      "laterButton": "Forse più tardi"
+    },
+    "createVaultModal": {
+      "title": "Nuova cassaforte",
+      "subtitle": "Le casseforti mantengono organizzate le tue credenziali",
+      "nameLabel": "Nome cassaforte",
+      "namePlaceholder": "es. Lavoro, Personale, Staging…",
+      "createButton": "Crea cassaforte"
+    },
+    "vaultCascadeModal": {
+      "headingMove": "Sposta gli elementi collegati in",
+      "headingCopy": "Copia gli elementi collegati in",
+      "fallbackDescriptionMoved": "I seguenti elementi collegati sono in un'altra cassaforte e verranno anch'essi spostati:",
+      "fallbackDescriptionCopied": "I seguenti elementi collegati sono in un'altra cassaforte e verranno anch'essi copiati:",
+      "confirmMove": "Sposta tutto",
+      "confirmCopy": "Copia tutto",
+      "typeLabel": {
+        "identity": "Identità",
+        "key": "Chiave SSH"
+      }
+    },
+    "formSelect": {
+      "title": "Seleziona"
+    },
+    "folderSelector": {
+      "noFolder": "Nessuna cartella",
+      "namePlaceholder": "Nome cartella",
+      "newFolder": "Nuova cartella"
+    },
+    "tagSelector": {
+      "placeholder": "Aggiungi tag…",
+      "removeTag": "Rimuovi tag {{tag}}"
+    },
+    "portInput": {
+      "placeholder": "/dev/ttyUSB0 o COM3"
+    },
+    "avatarStack": {
+      "participantCount_one": "{{count}} partecipante",
+      "participantCount_other": "{{count}} partecipanti"
+    },
+    "presence": {
+      "hasControl": "Ha il controllo"
+    },
+    "panel": {
+      "saveState": {
+        "dirty": "Modifica...",
+        "saving": "Salvataggio...",
+        "saved": "Salvato"
+      }
+    },
+    "vaultPicker": {
+      "memberBadge": "membro"
+    },
+    "pickers": {
+      "thisComputer": "Questo computer"
+    },
+    "sessionPicker": {
+      "insertTitle": "Inserisci in...",
+      "executeTitle": "Esegui in...",
+      "insertConfirm_one": "Inserisci in {{count}} destinazione",
+      "insertConfirm_other": "Inserisci in {{count}} destinazioni",
+      "executeConfirm_one": "Esegui in {{count}} destinazione",
+      "executeConfirm_other": "Esegui in {{count}} destinazioni",
+      "noActiveSessions": "Nessuna sessione attiva",
+      "activeSessionsHeader": "Sessioni attive",
+      "openNewConnectionHeader": "Apri nuova connessione",
+      "localShellFallbackName": "Shell locale",
+      "sshSessionSub": "Sessione SSH",
+      "noRemoteHostsFound": "Nessun host remoto trovato",
+      "noHostsFound": "Nessun host trovato"
+    },
+    "hostPicker": {
+      "selectHostTitle": "Seleziona host",
+      "filterPlaceholder": "Filtra host...",
+      "localMachineName": "Macchina locale",
+      "wslSub": "WSL",
+      "noHostsConfigured": "Nessun host configurato",
+      "noHostsMatch": "Nessun host corrisponde"
+    },
+    "sort": {
+      "nameAsc": "A → Z",
+      "nameDesc": "Z → A",
+      "newest": "Prima i più recenti",
+      "oldest": "Prima i più vecchi"
+    },
+    "tagFilter": {
+      "filterByTag": "Filtra per tag",
+      "emptyTitle": "Aggiungi tag",
+      "emptyDescription": "I tag ti aiutano a filtrare gli host. Puoi aggiungere un tag quando modifichi un host.",
+      "searchPlaceholder": "Filtra tag...",
+      "clearSelection": "Cancella selezione ({{count}})",
+      "noTagsMatch": "Nessun tag corrisponde a \"{{search}}\"",
+      "deleteTagTitle": "Eliminare il tag \"{{tag}}\"?",
+      "deleteTagBody_one": "Questo rimuoverà il tag da {{count}} host. Gli host stessi non verranno eliminati.",
+      "deleteTagBody_other": "Questo rimuoverà il tag da {{count}} host. Gli host stessi non verranno eliminati.",
+      "renameTagTitle": "Rinomina tag",
+      "deleteTagButtonTitle": "Elimina tag"
+    },
+    "vaultUnavailable": {
+      "note": "La cassaforte non ha potuto essere letta, quindi i segreti salvati non sono mostrati qui. Lascia un campo vuoto per conservare ciò che è salvato; digitare un nuovo valore lo sostituisce."
+    },
+    "storedSecrets": {
+      "forbidden": "Il tuo ruolo in questa cassaforte non può vedere i segreti salvati, quindi questi campi sono lasciati vuoti. La connessione continua a funzionare — la credenziale salvata viene usata senza essere mostrata."
+    },
+    "teamCredentials": {
+      "unavailable": "Non è stato possibile caricare le credenziali salvate di questa cassaforte di team, quindi gli host che richiedono una password, una chiave o una frase segreta salvata non riusciranno a connettersi. Chiedi a un amministratore della cassaforte di concedere al tuo ruolo l'accesso ai segreti."
+    },
+    "vaultBackups": {
+      "title": "Backup della cassaforte",
+      "description": "File della cassaforte messi da parte quando non potevano essere aperti. Ripristinarne uno lo rimette come cassaforte e conserva quello attuale come nuovo backup — niente viene eliminato.",
+      "empty": "Nessun backup della cassaforte su questo dispositivo.",
+      "restore": "Ripristina",
+      "confirm": "Ripristina questo backup",
+      "cancel": "Annulla",
+      "warn": "Questo backup diventa la tua cassaforte. Si apre con la password principale in uso quando è stato creato, quindi verrai disconnesso e ti verrà chiesto di sbloccarla.",
+      "warnReadable": "La tua cassaforte attuale può essere letta. Il ripristino la sostituisce — viene conservata come nuovo backup, e verrai disconnesso e ti verrà chiesto di sbloccarla con la password che ha creato il file ripristinato.",
+      "restoredToast": "Backup ripristinato. La tua cassaforte precedente è stata conservata come {{file}}.",
+      "restoredToastNoPrevious": "Backup ripristinato."
+    },
+    "tunnelStatus": {
+      "noRemoteListener": "Niente è in ascolto sulla porta remota"
+    }
+  }
+}

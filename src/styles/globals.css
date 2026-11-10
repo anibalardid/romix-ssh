@@ -1,0 +1,707 @@
+/* Inter Variable — served from /public/fonts with format('woff2') for WebKitGTK compatibility */
+@import '@fontsource/source-code-pro/400.css' layer(base);
+@import '@fontsource/source-code-pro/500.css' layer(base);
+@import '@fontsource/source-code-pro/600.css' layer(base);
+@import '@fontsource/jetbrains-mono/400.css' layer(base);
+@import '@fontsource/jetbrains-mono/500.css' layer(base);
+
+@import 'tailwindcss';
+
+@theme {
+  --color-surface-0: #0a0a0f;
+  --color-surface-1: #12121a;
+  --color-surface-2: #1a1a26;
+  --color-surface-3: #232333;
+
+  --color-accent: #6366f1;
+  --color-accent-hover: #818cf8;
+  --color-accent-muted: #4f46e5;
+
+  --color-text-primary: #e2e8f0;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+
+  --color-border: #1e293b;
+  --color-border-hover: #334155;
+
+  --color-status-online: #22c55e;
+  --color-status-offline: #64748b;
+  --color-status-error: #ef4444;
+
+  --font-weight-medium-bold: 530;
+
+  --text-xs: 0.867rem;
+  --text-xs--line-height: 1.333rem;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.467rem;
+  --text-base: 1.133rem;
+  --text-base--line-height: 1.6rem;
+  --text-lg: 1.267rem;
+  --text-lg--line-height: 1.867rem;
+  --text-xl: 1.4rem;
+  --text-xl--line-height: 2rem;
+
+  --font-sans: Inter Variable, system-ui, sans-serif;
+  --font-mono: JetBrains Mono, Fira Code, monospace;
+
+  --animate-fadeIn: fadeIn 0.3s ease-out forwards;
+  --animate-fadeOut: fadeOut 0.25s ease-in forwards;
+  --animate-spin: spin 0.8s linear infinite;
+  --animate-tab-hint: tab-hint 600ms ease-out forwards;
+  --animate-sync-breathe: sync-breathe 1.4s ease-in-out infinite;
+
+  --transition-duration-400: 400ms;
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fadeOut {
+    0% {
+      opacity: 1;
+      transform: translateX(0) translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(6px) translateY(0);
+    }
+  }
+  @keyframes tab-hint {
+    0%   { opacity: 0; transform: scale(0.85); }
+    20%  { opacity: 1; transform: scale(1); }
+    55%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.92); }
+  }
+  @keyframes sync-breathe {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.35; transform: scale(0.9); }
+  }
+}
+
+/* Redeclaring fadeIn/fadeOut here overrides them only while the media query
+   matches — every `.animate-fadeIn` / `.animate-fadeOut` user (e.g. the
+   ShareMenu panel) drops the translate and keeps just the opacity fade. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes fadeOut {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}
+
+/*
+  Derived UI surfaces — computed from the runtime `--t-*` theme vars so they
+  adapt to every built-in and custom theme without per-theme edits.
+  - chrome:   deep-navy header+navbar block, a subtle lift of the theme's own dark
+              surfaces (base + elevated) so it stays on-identity and refined —
+              darker/richer than a mid blue, not a flat gray. Flat + understated.
+  - card-ring: subtle accent hover ring (replaces themes whose borderHover is transparent)
+*/
+:root {
+  /* Notch / status bar / home indicator. viewport-fit=cover is set in index.html
+     so these are non-zero on iOS and on Android WebViews that draw edge-to-edge.
+     0 on desktop. The mobile shell and sheets read --sa-*. */
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px);
+
+  /* deep navy: mostly the dark base, a touch of elevated for a quiet lift */
+  --t-bg-chrome: color-mix(in srgb, var(--t-bg-base) 82%, var(--t-bg-elevated) 18%);
+  /* command-palette field — a lighter slate pill that floats above the chrome */
+  --t-bg-chrome-field: color-mix(in srgb, var(--t-bg-elevated) 84%, #ffffff 9%);
+  --t-bg-chrome-field-hover: color-mix(in srgb, var(--t-bg-elevated) 70%, #ffffff 16%);
+  --t-chrome-field-border: color-mix(in srgb, #ffffff 12%, transparent);
+  /* thin top hairline + gentle drop shadow under the block */
+  --t-chrome-highlight: inset 0 1px 0 0 color-mix(in srgb, #ffffff 5%, transparent);
+  --t-chrome-shadow: 0 10px 22px -16px rgba(0, 0, 0, 0.7);
+  --t-card-ring: color-mix(in srgb, var(--t-accent) 22%, transparent);
+  --t-card-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.55);
+
+  /*
+    Elevation + glass surface system — the "premium" recipe first introduced
+    on the grid cards, promoted to shared tokens so cards, modals, dropdowns
+    and floating surfaces read as one system instead of two.
+    - ring/highlight: soft white edge + top-edge inner highlight
+    - elev-N: drop-shadow scale (1 card · 2 floating · 3 modal)
+    - r-N: radius scale (sm controls · md floating/list · lg cards/modals)
+    These are plain box-shadow/length values (no color-mix-in-var), so they
+    are safe to store and reference on WebKitGTK. The glass *fill* lives in
+    the .surface-glass* utility classes below, inlined for the same reason.
+  */
+  --t-ring: 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --t-ring-strong: 0 0 0 1px rgba(255, 255, 255, 0.13);
+  --t-highlight: inset 0 1.5px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  --t-highlight-strong: inset 0 1.5px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+  --t-elev-1: 0 6px 20px -6px rgba(0, 0, 0, 0.55);
+  --t-elev-1-hover: 0 10px 28px -6px rgba(0, 0, 0, 0.65);
+  --t-elev-2: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+  --t-elev-3: 0 24px 64px -12px rgba(0, 0, 0, 0.7);
+  --r-sm: 0.625rem;
+  --r-md: 0.875rem;
+  --r-lg: 1.125rem;
+
+  /*
+    Chrome layering — the recessed window frame (titlebar + sidebar) and the
+    raised content slab that floats on it (macOS-style). Plain box-shadow
+    values only, so they are safe to store on WebKitGTK; the gradient fills
+    live inlined in the .chrome-* utilities below.
+    - slab-highlight: top + left light edge that catches light from above
+    - slab-shadow:    soft ambient shadow that lifts the slab off the frame
+  */
+  --t-slab-highlight: inset 1px 1px 0 0 rgba(255, 255, 255, 0.09);
+  --t-slab-shadow: -12px 0 32px -20px rgba(0, 0, 0, 0.6), 0 -10px 28px -22px rgba(0, 0, 0, 0.5);
+}
+
+/*
+  Light appearance overrides. The elevation system in :root is tuned for dark
+  surfaces — near-black drop shadows, a white hairline ring, and white/black
+  highlight insets. On a light base those read as harsh smudges, invisible
+  edges, and a stray dark line. Re-tune only the appearance-dependent tokens:
+  slate-tinted low-alpha shadows, a faint dark hairline ring, and a neutralized
+  (top-gloss-only) highlight. The data-appearance attribute is stamped by
+  applyThemeToDom from the luminance of bgBase, so every light theme (built-in
+  or custom) gets this for free. Plain box-shadow values only (no color-mix in
+  var), matching :root — safe on WebKitGTK.
+
+  NOTE: first-pass values, tuned live via per-theme screenshots.
+*/
+:root[data-appearance="light"] {
+  --t-chrome-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.7);
+  --t-chrome-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.15);
+  --t-card-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.22);
+
+  --t-ring: 0 0 0 1px rgba(15, 23, 42, 0.08);
+  --t-ring-strong: 0 0 0 1px rgba(15, 23, 42, 0.13);
+  --t-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --t-highlight-strong: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --t-elev-1: 0 6px 20px -8px rgba(15, 23, 42, 0.16);
+  --t-elev-1-hover: 0 10px 28px -8px rgba(15, 23, 42, 0.22);
+  --t-elev-2: 0 12px 32px -10px rgba(15, 23, 42, 0.18);
+  --t-elev-3: 0 24px 64px -16px rgba(15, 23, 42, 0.22);
+
+  --t-slab-highlight: inset 1px 1px 0 0 rgba(255, 255, 255, 0.6);
+  --t-slab-shadow: -12px 0 32px -22px rgba(15, 23, 42, 0.16), 0 -10px 28px -24px rgba(15, 23, 42, 0.12);
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@layer base {
+  @keyframes ping-slow {
+    0% {
+      transform: scale(1);
+      opacity: 0.5;
+    }
+    15% {
+      transform: scale(2);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+
+  .animate-ping-slow {
+    animation: ping-slow 2s ease-out infinite;
+    animation-duration: 5000ms;
+  }
+
+  .animate-ping {
+    animation: ping-slow 2s ease-out infinite;
+    animation-duration: 2000ms;
+  }
+
+  @keyframes opacity-pulse {
+    0%,
+    100% {
+      opacity: var(--pulse-min-opacity);
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .statusbar-connecting-pulse {
+    --pulse-min-opacity: 0.5;
+    animation: opacity-pulse 1s ease-in-out infinite;
+  }
+
+  .mcp-pulse {
+    --pulse-min-opacity: 0.4;
+    animation: opacity-pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes cpu-alert-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.1);
+    }
+  }
+
+  .cpu-alert-pulse {
+    display: inline-block;
+    animation: cpu-alert-pulse 0.6s ease-in-out infinite;
+  }
+
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  @font-face {
+    font-family: 'Inter Variable';
+    font-style: normal;
+    font-display: block;
+    font-weight: 100 900;
+    src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  }
+
+  /* Nerd Font icon glyphs (Powerlevel10k, statuslines, etc). Scoped via
+     unicode-range so it never competes with the user's own terminal font for
+     ordinary text — only consulted for codepoints the configured font (and
+     the user's system fallback) doesn't cover (#235). Keep in sync with
+     `NERD_FONT_SYMBOLS_FAMILY` in `src/utils/fontStack.ts`. */
+  @font-face {
+    font-family: 'Nerd Font Symbols';
+    font-style: normal;
+    font-display: block;
+    src: url('/fonts/NerdFontSymbols.woff2') format('woff2');
+    /* Every glyph in Symbols Nerd Font Mono advances a full em, but a terminal
+       cell is the primary font's advance — 0.6 em in every common monospace
+       (Source Code Pro, JetBrains Mono, Menlo, Meslo, Fira Code, Cascadia, and
+       WebKit's own `monospace`). Left at 1 em the icons would render ~1.67x the
+       cell and bleed into the next one: xterm's atlas draws oversized glyphs at
+       their natural size, and `rescaleOverlappingGlyphs` deliberately never
+       touches the PUA. Scaling the face to 60% is what a *patched* Nerd Font
+       does to its symbols, so this reproduces their intended size. */
+    size-adjust: 60%;
+    unicode-range: U+23FB-23FE, U+2630, U+2665, U+26A1, U+276C-2771, U+2B58,
+      U+E000-F8FF, U+F0000-FFFFD, U+100000-10FFFD;
+  }
+}
+
+@layer utilities {
+  @keyframes border-trace {
+    to {
+      stroke-dashoffset: -193;
+    }
+  }
+
+  /*
+    Glass surfaces — color-mix is inlined here (not stored in a custom prop)
+    so it survives WebKitGTK. .surface-glass mirrors the grid card; -modal is
+    more opaque and lifts higher so it reads above the blurred backdrop.
+  */
+  .surface-glass {
+    background:
+      linear-gradient(140deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 100%),
+      color-mix(in srgb, var(--t-bg-card) 68%, transparent);
+    backdrop-filter: blur(12px) saturate(1.5);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    box-shadow: var(--t-ring), var(--t-elev-1), var(--t-highlight);
+  }
+
+  .surface-glass-modal {
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 40%, transparent 100%),
+      color-mix(in srgb, var(--t-bg-card) 90%, transparent);
+    backdrop-filter: blur(24px) saturate(1.6);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    box-shadow: var(--t-ring-strong), var(--t-elev-3), var(--t-highlight);
+  }
+
+  /*
+    Lit, opaque popover — the same sheen + lit highlight + elevation as
+    .surface-glass-modal, but an opaque fill and no backdrop blur. For anchored
+    launchers that float over busy content without a scrim: keeps the glassy
+    look while never revealing the app behind it, so it reads identically on
+    WebKitGTK and WebView2 (where backdrop-filter would otherwise diverge).
+  */
+  .surface-glass-solid {
+    background:
+      linear-gradient(150deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 40%, transparent 100%),
+      var(--t-bg-card);
+    box-shadow: var(--t-ring-strong), var(--t-elev-3), var(--t-highlight);
+  }
+
+  /*
+    Solid content modal — the "content / reading surface" role (see
+    docs/design-surfaces.md). Carries the exact same ring + highlight + elevation
+    tokens as .surface-glass-modal so it reads as one family, but the fill is
+    fully opaque with no blur for legibility on dense, text-heavy surfaces
+    (changelog, settings). A faint top sheen keeps the same lit-from-above feel.
+    color-mix inlined (WebKitGTK-safe), never stored in a custom prop.
+  */
+  .surface-modal-solid {
+    background: var(--t-bg-base);
+    box-shadow: var(--t-ring-strong), var(--t-elev-3);
+  }
+
+  /*
+    Floating surfaces — dropdowns, context menus, popovers. Kept opaque for
+    legibility over busy content, but on the same ring + elevation scale as
+    the glass surfaces so everything reads as one system.
+  */
+  .surface-float {
+    background: var(--t-bg-card);
+    border-radius: var(--r-md);
+    box-shadow: var(--t-ring), var(--t-elev-2);
+  }
+
+  /*
+    Chrome surfaces — recessed frame, raised content slab, floating toolbar and
+    main canvas. color-mix is inlined here (not stored in a custom prop) so it
+    survives WebKitGTK, mirroring the .surface-glass convention above.
+    - chrome-frame:  titlebar + sidebar; flat terminal color so they blend with
+                     the terminal area and read as one backplate the slab floats on.
+    - chrome-slab:   the content column; rounded top-left + light top/left edge
+                     + ambient shadow, lifting it off the frame as one piece.
+    - chrome-toolbar:page toolbars; frame-dark plate + border + soft ambient lift.
+    - chrome-canvas: main scroll area; a quiet top glow so it isn't dead flat.
+  */
+  .chrome-frame {
+    /*
+      The single frame backplate, painted once on the app root. Titlebar and
+      sidebar are transparent and reveal it, so the frame is one continuous
+      surface (no seam) and stays the same color as the terminal area they sit
+      against. Depth comes from the lighter slab floating on top, not from
+      tinting the frame.
+    */
+    background: var(--t-bg-terminal);
+  }
+
+  .chrome-slab {
+    border-top-left-radius: var(--r-lg);
+    box-shadow: var(--t-slab-highlight), var(--t-slab-shadow);
+  }
+
+  .chrome-toolbar {
+    /* B3: frame-dark plate (titlebar/terminal family) lifted off the canvas by a
+       soft ambient shadow instead of being the darkest band on screen. */
+    background: var(--t-bg-terminal);
+    border-bottom: 1px solid var(--t-border);
+    box-shadow: var(--t-chrome-shadow);
+  }
+
+  .chrome-canvas {
+    background:
+      radial-gradient(130% 90% at 50% -12%, color-mix(in srgb, var(--t-bg-base) 92%, #ffffff 8%) 0%, transparent 55%),
+      var(--t-bg-base);
+  }
+}
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 15px;
+  }
+
+  body {
+    font-family: var(--t-font-family, 'Inter Variable', system-ui, sans-serif);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0.6rem;
+    height: 0.6rem;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: color-mix(in srgb, var(--color-border) 30%, transparent);
+    border-radius: 0.5rem;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-hover);
+    border-radius: 0.5rem;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--color-border-hover) 160%, white);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  }
+
+}
+
+@keyframes toast-timer-drain {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+@keyframes ripple-enter-anim {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+@keyframes ripple-exit-anim {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+
+.cursor-blink-char {
+  animation: cursor-blink 1s step-end infinite;
+  animation-play-state: paused;
+}
+
+.terminal-connect-btn:hover .cursor-blink-char {
+  animation-play-state: running;
+}
+
+.terminal-connect-btn:hover {
+  box-shadow: inset 1.5px 0 0 rgba(255, 255, 255, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
+}
+
+.xterm-decoration-overview-ruler {
+  display: none;
+}
+
+/* Mobile/compact terminal: the native bar is not grabbable on iOS. A custom
+   rail owns that edge. touch-action:none yields one-finger drags to JS. */
+.terminal-compact .xterm-viewport {
+  scrollbar-width: none !important;
+}
+
+.terminal-compact .xterm-viewport::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.terminal-compact .xterm,
+.terminal-compact .xterm-screen,
+.terminal-compact .xterm-screen canvas {
+  /* touch-action is not inherited. The hit target on iOS is the canvas, and
+     WKWebView swallows the pan unless that element itself opts out. */
+  touch-action: none;
+}
+
+/* The helper textarea sits on the cursor and stays focused for the keyboard.
+   If it can take the touch, iOS turns a swipe into caret movement and the
+   shell recalls command history instead of scrolling the output. */
+.terminal-compact .xterm-helper-textarea {
+  pointer-events: none;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+
+/* WebKitGTK drops the click when a press-time re-render detaches the pressed
+   node — keep presses off the icon, on the control. */
+button svg,
+button svg *,
+[role="button"] svg,
+[role="button"] svg * {
+  pointer-events: none;
+}
+
+/*
+  Button system — one flat treatment for every CTA: fill + the core ring, no
+  sheen, inset highlight, or colored glow. Glossy depth is reserved for objects
+  you manipulate (cards, tiles); see docs/design-surfaces.md. Drop `btn` + a
+  variant onto any existing button; padding/size/radius stay inline.
+  color-mix is inlined (not stored in a custom prop) so it survives WebKitGTK,
+  mirroring the .surface-glass convention.
+  - btn:        shared transition + tactile press feedback + disabled state
+  - btn-primary: flat accent fill + ring
+  - btn-secondary: flat elevated fill + ring (toolbars, cancel/secondary actions)
+  - btn-ghost:  transparent until hover, for low-emphasis text actions
+*/
+.btn {
+  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease, background 0.15s ease;
+}
+.btn:active {
+  transform: translateY(0.5px);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Flat button treatment — accent / elevated fill + the core ring, no gradient
+   sheen, inset highlight, or colored glow. One calm look for every button,
+   regardless of host surface. Object cards/tiles keep their glossy depth; CTAs
+   do not. See docs/design-surfaces.md. */
+.btn-primary {
+  color: #fff;
+  background: var(--t-accent);
+  box-shadow: var(--t-ring);
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.btn-primary:active:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.btn-secondary {
+  color: var(--t-text-primary);
+  background: var(--t-bg-elevated);
+  box-shadow: var(--t-ring);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--t-bg-card-hover);
+}
+
+.btn-ghost {
+  color: var(--t-text-secondary);
+  background: transparent;
+}
+.btn-ghost:hover:not(:disabled) {
+  color: var(--t-text-primary);
+  background: color-mix(in srgb, #ffffff 6%, transparent);
+}
+
+.btn-danger {
+  color: #fff;
+  background: var(--t-status-error);
+  box-shadow: var(--t-ring);
+}
+.btn-danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.btn-danger:active:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.btn-warning {
+  color: #fff;
+  background: var(--t-status-warning);
+  box-shadow: var(--t-ring);
+}
+.btn-warning:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.btn-warning:active:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+/*
+  Shared form-field focus ring — adds only the accent ring (box-shadow) so it
+  composes with whatever inline border/background a field already has. Pairs
+  with formInputClass; any input can opt in by adding the `form-input` class.
+*/
+.form-input {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-input:focus,
+.form-input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--t-accent) 22%, transparent);
+}
+
+.form-input:disabled { opacity: 0.6; }
+fieldset:disabled :is(input, textarea, button) { cursor: default; }
+
+@keyframes romix-kill-drain { from { width: 100%; } to { width: 0%; } }
+
+@keyframes clipboard-pill-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes clipboard-pill-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(8px); }
+}
+@keyframes clipboard-count-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.clipboard-pill-enter { animation: clipboard-pill-in 200ms ease-out forwards; }
+.clipboard-pill-exit  { animation: clipboard-pill-out 140ms ease-in forwards; }
+.clipboard-count-pop  { animation: clipboard-count-pop 220ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .clipboard-pill-enter { animation: fadeIn 120ms ease-out forwards; }
+  .clipboard-pill-exit  { animation: none; opacity: 0; }
+  .clipboard-count-pop  { animation: none; }
+}
+
+.notes-preview h1 { font-size: 1.25rem; font-weight: 600; margin: 0.75rem 0 0.375rem; color: var(--t-text-bright); }
+.notes-preview h2 { font-size: 1.1rem; font-weight: 600; margin: 0.75rem 0 0.375rem; color: var(--t-text-bright); }
+.notes-preview h3 { font-size: 1rem; font-weight: 600; margin: 0.5rem 0 0.25rem; color: var(--t-text-bright); }
+.notes-preview p { margin: 0.375rem 0; }
+.notes-preview ul { list-style: disc; padding-left: 1.25rem; margin: 0.375rem 0; }
+.notes-preview ol { list-style: decimal; padding-left: 1.25rem; margin: 0.375rem 0; }
+.notes-preview :not(pre) > code { font-family: var(--t-terminal-font-family, monospace); font-size: 0.85em; padding: 0.05rem 0.3rem; border-radius: 0.25rem; background: var(--t-bg-base); border: 1px solid var(--t-border); }
+.notes-preview blockquote { border-left: 2px solid var(--t-border); padding-left: 0.625rem; color: var(--t-text-secondary); }
+.notes-preview table { border-collapse: collapse; margin: 0.5rem 0; font-size: 0.8rem; }
+.notes-preview th, .notes-preview td { border: 1px solid var(--t-border); padding: 0.25rem 0.5rem; }
+.notes-preview hr { border-color: var(--t-border); margin: 0.75rem 0; }
+.notes-preview input[type="checkbox"] { margin: 0 0.375rem 0 0; vertical-align: middle; }
+
+@layer base {
+  input[type="checkbox"], .checkbox-box { appearance: none; display: inline-grid; place-content: center; flex-shrink: 0; width: 1rem; height: 1rem; margin: 0; border: 1px solid var(--t-text-muted); border-radius: 0.25rem; background: var(--t-bg-input); cursor: pointer; }
+  .checkbox-box-sm { width: 0.875rem; height: 0.875rem; }
+  .radio-box { border: 2px solid var(--t-text-muted); background: transparent; }
+  input[type="checkbox"]:checked, .checkbox-box[data-checked], .checkbox-box[data-mixed], .radio-box[data-checked] { background: var(--t-accent); border-color: var(--t-accent); }
+  input[type="checkbox"]:checked::after, .checkbox-box[data-checked]::after { content: ""; width: 0.3rem; height: 0.55rem; border: solid var(--t-on-accent); border-width: 0 2px 2px 0; transform: translateY(-0.05rem) rotate(45deg); }
+  .checkbox-box[data-mixed]::after { content: ""; width: 0.5rem; height: 2px; border-radius: 1px; background: var(--t-on-accent); }
+  input[type="checkbox"]:disabled { cursor: default; opacity: 0.6; }
+  input[type="checkbox"]:focus-visible { outline: 2px solid var(--t-accent); outline-offset: 1px; }
+}

@@ -1,0 +1,160 @@
+{
+  "keychain": {
+    "common": {
+      "general": "Generale",
+      "label": "Etichetta",
+      "tags": "Tag",
+      "folder": "Cartella",
+      "optional": "(facoltativo)",
+      "username": "Nome utente",
+      "password": "Password",
+      "privateKey": "Chiave privata",
+      "publicKey": "Chiave pubblica",
+      "passphrase": "Frase segreta",
+      "addToHost": "Aggiungi all'host",
+      "disableCloudSync": "Disattiva la sincronizzazione cloud",
+      "enableCloudSync": "Attiva la sincronizzazione cloud",
+      "cloudSyncDisabledTitle": "Sincronizzazione cloud disattivata"
+    },
+    "toolbar": {
+      "filterPlaceholder": "Filtra...",
+      "newKey": "Nuova chiave",
+      "newKeyOptionsAriaLabel": "Opzioni nuova chiave",
+      "generateKeyPair": "Genera coppia di chiavi",
+      "newIdentity": "Nuova identità",
+      "newFolder": "Nuova cartella"
+    },
+    "page": {
+      "all": "Tutto",
+      "folders": "Cartelle",
+      "new": "Nuovo",
+      "pinned": "Fissati",
+      "ejectMoveTo": "Sposta in {{name}}",
+      "ejectRemoveFromFolder": "Rimuovi dalla cartella",
+      "bulk": {
+        "moveItemsTo_one": "Sposta {{count}} elemento in",
+        "moveItemsTo_other": "Sposta {{count}} elementi in",
+        "copyItemsTo_one": "Copia {{count}} elemento in",
+        "copyItemsTo_other": "Copia {{count}} elementi in",
+        "enableCloudSync": "Attiva la sincronizzazione cloud ({{count}})",
+        "disableCloudSync": "Disattiva la sincronizzazione cloud ({{count}})",
+        "exportPublicKeys_one": "Esporta {{count}} chiave pubblica",
+        "exportPublicKeys_other": "Esporta {{count}} chiavi pubbliche",
+        "deleteItems_one": "Elimina {{count}} elemento",
+        "deleteItems_other": "Elimina {{count}} elementi"
+      },
+      "confirmDeleteFolder": {
+        "title": "Elimina cartella",
+        "message_one": "Questo eliminerà la cartella, le sue sottocartelle e il {{count}} elemento al suo interno. Non è possibile annullare.",
+        "message_other": "Questo eliminerà la cartella, le sue sottocartelle e i {{count}} elementi al suo interno. Non è possibile annullare.",
+        "messageEmpty": "Questo eliminerà la cartella e tutto il suo contenuto. Non è possibile annullare."
+      },
+      "confirmDelete": {
+        "title_one": "Elimina {{count}} elemento",
+        "title_other": "Elimina {{count}} elementi",
+        "message_one": "Vuoi davvero eliminare {{count}} elemento? Non è possibile annullare.",
+        "message_other": "Vuoi davvero eliminare {{count}} elementi? Non è possibile annullare.",
+        "folderCascade_one": "Anche {{count}} elemento archiviato nelle cartelle selezionate verrà eliminato.",
+        "folderCascade_other": "Anche {{count}} elementi archiviati nelle cartelle selezionate verranno eliminati."
+      },
+      "vaultCascade": {
+        "moveDescription": "Spostare \"{{folderName}}\" sposterà anche i seguenti elementi in {{targetVaultName}}:",
+        "copyDescription": "Copiare \"{{folderName}}\" copierà anche i seguenti elementi in {{targetVaultName}}:"
+      }
+    },
+    "cards": {
+      "addedOn": "aggiunto {{date}}",
+      "passwordBadge": "Password",
+      "sshKeysLabel": "Chiavi SSH",
+      "identitiesLabel": "Identità",
+      "keySection": {
+        "emptyTitle": "Nessuna chiave SSH ancora",
+        "emptyDescription": "Conserva coppie di chiavi SSH riutilizzabili",
+        "addButton": "Aggiungi chiave"
+      },
+      "identitySection": {
+        "emptyTitle": "Nessuna identità ancora",
+        "emptyDescription": "Combina un nome utente con le credenziali per riusarle su più host",
+        "addButton": "Aggiungi identità"
+      },
+      "pin": {
+        "unpinForMe": "Togli il pin per me",
+        "showInMyView": "Mostra nella mia vista",
+        "hideForMe": "Nascondi per me",
+        "pinForMe": "Fissa per me",
+        "unpin": "Togli il pin",
+        "pin": "Fissa",
+        "unpinForTeam": "Togli il pin per il team",
+        "pinForTeam": "Fissa per il team"
+      }
+    },
+    "keyForm": {
+      "titleEdit": "Modifica chiave",
+      "modeImport": "Importa",
+      "modeGenerate": "Genera",
+      "sectionKeyMaterial": "Materiale della chiave",
+      "sectionImportFromFile": "Importa da file",
+      "sectionKeyExport": "Esportazione chiave",
+      "unknownType": "Tipo sconosciuto",
+      "invalidKey": "Chiave non valida",
+      "invalidPublicKey": "Non è una chiave pubblica SSH — atteso \"ssh-ed25519 AAAA… commento\" su una riga. Non verrà salvata e non può essere aggiunta a un host.",
+      "keyPassphrasePlaceholder": "Frase segreta della chiave"
+    },
+    "detectedKeys": {
+      "sectionLabel": "Rilevate in ~/.ssh"
+    },
+    "identityForm": {
+      "titleEdit": "Modifica identità",
+      "sectionCredentials": "Credenziali",
+      "sectionNewKeyMaterial": "Nuovo materiale chiave",
+      "sectionLinkedTo": "Collegata a",
+      "sshKeyLabel": "Chiave SSH",
+      "noKey": "Nessuna chiave",
+      "newKeyInline": "Nuova chiave (inline)...",
+      "unnamedKey": "Chiave senza nome",
+      "namePlaceholder": "La mia identità (facoltativo)",
+      "keyLabel": "Etichetta chiave",
+      "keyLabelPlaceholder": "La mia chiave SSH (facoltativo)",
+      "editHostTitle": "Modifica host",
+      "unlinkTitle": "Scollega — copia le credenziali inline nell'host"
+    },
+    "exportPanel": {
+      "exportSectionLabel": "Esporta",
+      "destinationHost": "Host di destinazione",
+      "selectHostPlaceholder": "Seleziona un host…",
+      "location": "Percorso",
+      "filename": "Nome file",
+      "unixOnlyNotice": "L'esportazione delle chiavi supporta attualmente solo i sistemi UNIX. Usa la sezione Avanzate per personalizzare lo script di esportazione.",
+      "missingPublicKeyNotice": "Questa chiave non ha la metà pubblica da inviare. Aprila nel portachiavi e incolla la sua riga .pub — oppure aggiungi la sua frase segreta, così la metà pubblica può essere derivata da quella privata.",
+      "advanced": "Avanzate",
+      "exportScriptLabel": "Script di esportazione",
+      "successMessage": "Chiave esportata con successo",
+      "exportingLabel": "Esportazione…",
+      "publicKeyNotFoundError": "Chiave pubblica non trovata",
+      "multilinePublicKeyError": "La chiave pubblica non è valida — deve essere una singola riga",
+      "invalidPublicKeyError": "La chiave pubblica non è valida — deve essere una chiave pubblica SSH nella forma \"tipo base64 [commento]\"",
+      "invalidLocationError": "Il percorso deve essere un cammino sotto la home remota, senza segmento \"..\"",
+      "invalidFilenameError": "Il nome file non deve contenere un separatore di percorso",
+      "remoteCommandFailedError": "Comando remoto non riuscito: {{detail}}",
+      "remoteCommandFailedUnknownError": "Comando remoto non riuscito (codice di uscita {{code}})"
+    },
+    "dropZone": {
+      "loaded": "File chiave caricato",
+      "error": "Impossibile leggere il file",
+      "dropToLoad": "Rilascia per caricare il file chiave",
+      "dropHere": "Rilascia qui un file chiave",
+      "hint": ".pem, .key, .pub o qualsiasi file di chiave SSH"
+    },
+    "genFields": {
+      "sectionKeyType": "Tipo di chiave",
+      "ellipticCurve": "Curva ellittica",
+      "keySizeBits": "Dimensione chiave (bit)",
+      "passphrasePlaceholder": "Frase segreta facoltativa",
+      "savePassphrase": "Salva frase segreta",
+      "cipher": "Cifratura",
+      "rounds": "Iterazioni",
+      "roundsTooltip": "Numero di iterazioni bcrypt-pbkdf usate per derivare la chiave di crittografia dalla tua frase segreta. Valori più alti rallentano gli attacchi a forza bruta al costo di un caricamento della chiave leggermente più lento. Il predefinito di OpenSSH è 16; 100 è un buon equilibrio.",
+      "generating": "Generazione…"
+    }
+  }
+}

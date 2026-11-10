@@ -1,0 +1,54 @@
+{
+  "panes": {
+    "badge": {
+      "ssh": "SSH",
+      "serial": "SERIAL",
+      "multiplayer": "MPX",
+      "local": "LOCAL"
+    },
+    "header": {
+      "copied": "Copied!",
+      "loading": "loading…",
+      "localSystem": "Local system",
+      "excludedFromBroadcast": "Excluded from broadcast",
+      "mcpBadge": "MCP",
+      "mcpTooltip": "Opened by {{client}}",
+      "mcpTooltipUnknown": "Opened by an MCP client",
+      "mcpTooltipDisconnected": "Opened by {{client}} (disconnected)",
+      "disableBroadcast": "Disable broadcast",
+      "broadcastInput": "Broadcast input",
+      "detachPane": "Detach pane",
+      "restorePane": "Restore pane",
+      "maximizePane": "Maximize pane",
+      "closePane": "Close pane",
+      "latencyTooltip": "{{ms}}ms — click to copy",
+      "reconnect": "Reconnect",
+      "rename": "Rename…",
+      "duplicate": "Duplicate",
+      "duplicateSplit": "Duplicate into split",
+      "duplicateSplitVertical": "Duplicate into vertical split",
+      "duplicateSplitHorizontal": "Duplicate into horizontal split",
+      "split": "Split",
+      "splitLeft": "Split left",
+      "splitRight": "Split right",
+      "splitTop": "Split top",
+      "splitBottom": "Split bottom",
+      "noSessionToSplit": "Open another session or drag an existing tab onto a pane to split.",
+      "sparkline": {
+        "min": "min {{ms}}ms",
+        "avg": "avg {{ms}}ms",
+        "max": "max {{ms}}ms"
+      }
+    },
+    "terminal": {
+      "emptyTitle": "Split workspace is empty",
+      "emptyHint": "Drag a session tab here to start splitting panes.",
+      "serialSubtitle": "{{port}} · {{baud}} baud"
+    },
+    "dragToast": {
+      "alreadyVisible": "That session is already visible in the split workspace.",
+      "invalidDropTarget": "Drop onto the active terminal or a split pane to create a split.",
+      "cannotDuplicate": "This session can't be duplicated."
+    }
+  }
+}

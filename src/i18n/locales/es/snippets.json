@@ -1,0 +1,282 @@
+{
+  "snippets": {
+    "sequence": {
+      "summary": {
+        "success": "El fragmento se ejecutó en {{count}} destino(s)",
+        "partial": "{{count}} bien — {{details}}",
+        "failed": "falló"
+      },
+      "connectFailed": "no se pudo abrir una sesión de terminal",
+      "flatten": {
+        "tooDeep": "El anidamiento del fragmento es demasiado profundo en \"{{name}}\"",
+        "tooManySteps": "El fragmento se expandió a demasiados pasos",
+        "cycle": "Se detectó un ciclo de fragmentos en \"{{name}}\"",
+        "missingRef": "Un paso del fragmento hace referencia a un fragmento que no existe ({{id}})"
+      },
+      "error": {
+        "needsTerminal": "El paso de script necesita una sesión de terminal abierta para este destino",
+        "noSftp": "No hay conexión SFTP para el paso de transferencia",
+        "destExists": "El destino ya existe: {{path}}"
+      },
+      "resumeFailed": "El fragmento falló: {{error}}"
+    },
+    "toolbar": {
+      "filterPlaceholder": "Filtrar fragmentos...",
+      "gridLabel": "Cuadrícula",
+      "listLabel": "Lista",
+      "sortNameAsc": "A → Z",
+      "sortNameDesc": "Z → A",
+      "sortNewest": "Más recientes primero",
+      "sortOldest": "Más antiguos primero",
+      "newSnippet": "Nuevo fragmento",
+      "newSnippetOptions": "Opciones de fragmento nuevo",
+      "newFolder": "Nueva carpeta"
+    },
+    "card": {
+      "duplicate": "Duplicar",
+      "unpin": "Dejar de fijar",
+      "pin": "Fijar",
+      "unpinForMe": "Dejar de fijar para mí",
+      "showInMyView": "Mostrar en mi vista",
+      "hideForMe": "Ocultar para mí",
+      "pinForMe": "Fijar para mí",
+      "unpinForTeam": "Dejar de fijar para el equipo",
+      "pinForTeam": "Fijar para el equipo",
+      "enableCloudSync": "Activar sincronización en la nube",
+      "disableCloudSync": "Desactivar sincronización en la nube",
+      "export": "Exportar",
+      "star": "Destacar",
+      "unstar": "Quitar destacado",
+      "insert": "Insertar",
+      "execute": "Ejecutar",
+      "noContent": "Sin contenido"
+    },
+    "form": {
+      "nameLabel": "Nombre",
+      "namePlaceholder": "Mi fragmento",
+      "contentLabel": "Contenido",
+      "variablesLabel": "Variables:",
+      "autoBadge": "auto",
+      "syntaxHintType": "Escribe",
+      "syntaxHintForAutocomplete": "para el autocompletado.",
+      "syntaxHintCustomPrompts": "Preguntas personalizadas:",
+      "syntaxHintTypesList": "— text · number · password · boolean ·",
+      "descriptionLabel": "Descripción (opcional)",
+      "descriptionPlaceholder": "¿Qué hace este fragmento?",
+      "tagsLabel": "Etiquetas",
+      "folderLabel": "Carpeta",
+      "starred": "Destacado",
+      "starThisSnippet": "Destacar este fragmento",
+      "generalSection": "General",
+      "contextualFiltersSection": "Filtros contextuales",
+      "contextualFiltersHint": "Déjalo vacío para mostrarlo en todas las conexiones. Los fragmentos que no coinciden se atenúan, no se ocultan.",
+      "onlyForConnectionTags": "Solo para etiquetas de conexión",
+      "connectionTagsPlaceholder": "p. ej. production",
+      "onlyForDistros": "Solo para distribuciones",
+      "distrosPlaceholder": "p. ej. ubuntu, debian",
+      "removeTagAriaLabel": "Quitar etiqueta {{tag}}",
+      "dynamicVars": {
+        "connectionHost": "Nombre de host / IP SSH activo",
+        "connectionUsername": "Usuario SSH activo",
+        "connectionName": "Nombre de la conexión activa",
+        "date": "Hoy — AAAA-MM-DD",
+        "datetime": "Fecha y hora — AAAA-MM-DD HH:MM:SS",
+        "timestamp": "Marca de tiempo Unix",
+        "clipboard": "Contenido actual del portapapeles"
+      }
+    },
+    "step": {
+      "kind": {
+        "script": "Script",
+        "transfer": "Transferencia",
+        "snippet": "Llamar fragmento"
+      },
+      "endpoint": {
+        "local": "Local",
+        "remote": "Remoto"
+      },
+      "from": "Desde",
+      "to": "Hacia",
+      "mode": {
+        "copy": "Copiar",
+        "move": "Mover"
+      },
+      "conflict": {
+        "label": "Si existe",
+        "overwrite": "Sobrescribir",
+        "skip": "Omitir",
+        "fail": "Fallar"
+      },
+      "remotePicker": {
+        "title": "Explorar ruta remota",
+        "pickHost": "Elige un host para explorar",
+        "selectHostTitle": "Seleccionar un host",
+        "back": "Atrás",
+        "connecting": "Conectando…",
+        "select": "Seleccionar",
+        "selectFolder": "Usar esta carpeta"
+      },
+      "file": "Archivo",
+      "folder": "Carpeta",
+      "localPath": "Ruta local",
+      "remotePath": "Ruta remota",
+      "browse": "Explorar",
+      "dragToReorder": "Arrastra para reordenar",
+      "selectSnippet": "Selecciona un fragmento...",
+      "addScript": "+ Script",
+      "addTransfer": "+ Transferencia",
+      "addSnippet": "+ Llamar fragmento",
+      "addStep": "Agregar paso",
+      "moveUp": "Subir paso",
+      "moveDown": "Bajar paso",
+      "remove": "Quitar paso"
+    },
+    "page": {
+      "emptyState": {
+        "title": "Todavía no hay fragmentos",
+        "subtitle": "Guarda comandos de terminal reutilizables con variables dinámicas.",
+        "cta": "Crea tu primer fragmento"
+      },
+      "pinned": "Fijados",
+      "folders": "Carpetas",
+      "snippetsSection": "Fragmentos",
+      "other": "Otros",
+      "allSnippets": "Todos los fragmentos",
+      "folderEmpty": "Esta carpeta está vacía",
+      "addSnippet": "Agregar fragmento",
+      "noSearchResults": "Ningún fragmento coincide con \"{{search}}\"",
+      "clearSearch": "Limpiar búsqueda",
+      "ejectMoveTo": "Mover a {{name}}",
+      "ejectRemoveFromFolder": "Sacar de la carpeta",
+      "recent": {
+        "title": "Recientes",
+        "clear": "Limpiar",
+        "showLess": "Mostrar menos",
+        "showMore": "Mostrar {{count}} más",
+        "deletedSnippet": "Fragmento eliminado",
+        "unknownTarget": "Desconocido",
+        "targetMore": "{{name}} +{{count}} más",
+        "modeRun": "ejecutar",
+        "modeInsert": "insertar",
+        "replay": "Repetir"
+      },
+      "bulk": {
+        "duplicateSnippets": "Duplicar {{count}} fragmentos",
+        "moveItemsTo_one": "Mover {{count}} elemento a",
+        "moveItemsTo_other": "Mover {{count}} elementos a",
+        "copyItemsTo_one": "Copiar {{count}} elemento a",
+        "copyItemsTo_other": "Copiar {{count}} elementos a",
+        "enableCloudSync": "Activar sincronización en la nube ({{count}})",
+        "disableCloudSync": "Desactivar sincronización en la nube ({{count}})",
+        "exportSnippets_one": "Exportar {{count}} fragmento",
+        "exportSnippets_other": "Exportar {{count}} fragmentos",
+        "deleteSnippets": "Eliminar {{count}} fragmentos"
+      },
+      "confirmDelete": {
+        "title_one": "Eliminar {{count}} elemento",
+        "title_other": "Eliminar {{count}} elementos",
+        "message_one": "¿Seguro que quieres eliminar {{count}} elemento? No se puede deshacer.",
+        "message_other": "¿Seguro que quieres eliminar {{count}} elementos? No se puede deshacer.",
+        "folderCascade_one": "También se eliminará {{count}} fragmento que está en las carpetas seleccionadas.",
+        "folderCascade_other": "También se eliminarán {{count}} fragmentos que están en las carpetas seleccionadas."
+      },
+      "confirmDeleteFolder": {
+        "title": "¿Eliminar \"{{name}}\"?",
+        "message_one": "Se eliminará la carpeta, sus subcarpetas y el {{count}} fragmento que contiene. No se puede deshacer.",
+        "message_other": "Se eliminará la carpeta, sus subcarpetas y los {{count}} fragmentos que contiene. No se puede deshacer.",
+        "messageEmpty": "Se eliminará la carpeta y todo lo que hay dentro. No se puede deshacer.",
+        "confirmLabel": "Eliminar carpeta"
+      },
+      "relativeTime": {
+        "justNow": "ahora",
+        "secondsAgo": "hace {{count}} s",
+        "minutesAgo": "hace {{count}} min",
+        "hoursAgo": "hace {{count}} h",
+        "daysAgo": "hace {{count}} d"
+      }
+    },
+    "aliases": {
+      "title": "Alias",
+      "subtitle": "Guarda alias de shell y envíalos a los hosts seleccionados.",
+      "newButton": "Nuevo alias",
+      "newTitle": "Nuevo alias",
+      "editTitle": "Editar alias",
+      "nameLabel": "Alias",
+      "namePlaceholder": "ll",
+      "commandLabel": "Comando",
+      "commandPlaceholder": "ls -lah",
+      "hostsLabel": "Aplicar a hosts",
+      "selectAllHosts": "Seleccionar todos",
+      "clearHosts": "Limpiar",
+      "noHosts": "No hay hosts SSH disponibles.",
+      "hostCount_zero": "Ningún host seleccionado",
+      "hostCount_one": "1 host seleccionado",
+      "hostCount_other": "{{count}} hosts seleccionados",
+      "definitionHint": "Usa nombre=comando. RoMix lo envía como un alias de shell.",
+      "searchPlaceholder": "Buscar alias…",
+      "emptyTitle": "Aún no hay alias",
+      "emptyBody": "Guarda un atajo como ll=ls -lah.",
+      "noResults": "No hay alias que coincidan.",
+      "confirmDelete": "¿Eliminar el alias \"{{name}}\"?"
+    },
+    "community": {
+      "shareTitle": "Compartir con la comunidad",
+      "shareIntro": "Esto es lo que se enviaría. No se sube nada: abres un pull request y un mantenedor lo revisa.",
+      "shareCopy": "Copiar JSON",
+      "shareCopied": "Copiado",
+      "shareOpenGithub": "Abrir GitHub",
+      "shareGuidelines": "Leer las guías de contribución",
+      "shareAuthor": "Tu nombre o usuario",
+      "shareDescription": "Descripción corta",
+      "secretsTitle": "Revisa esto antes de compartir",
+      "secretsIntro": "Esto parece ser tuyo, no de todo el mundo:",
+      "secretKind_privateKey": "Clave privada",
+      "secretKind_credential": "Contraseña o clave",
+      "secretKind_token": "Token",
+      "secretKind_host": "Host o dirección",
+      "secretsNone": "Nada que parezca un secreto.",
+      "shareFailed": "No se puede compartir: {{error}}",
+      "tabMine": "Mis fragmentos",
+      "tabCommunity": "Comunidad",
+      "packs": "Paquetes",
+      "snippets": "Fragmentos",
+      "searchPlaceholder": "Buscar en la comunidad",
+      "snippetCount_one": "{{count}} fragmento",
+      "snippetCount_other": "{{count}} fragmentos",
+      "by": "por {{author}}",
+      "updated": "Actualizado el {{date}}",
+      "back": "Comunidad",
+      "loading": "Cargando el catálogo…",
+      "offline": "Sin conexión. Se muestra la última copia guardada",
+      "empty": "Todavía no hay fragmentos de la comunidad.",
+      "noResults": "Nada coincide con “{{search}}”.",
+      "retry": "Reintentar",
+      "loadFailed": "No se pudo cargar el catálogo de la comunidad.",
+      "install_one": "Instalar {{count}} fragmento en {{vault}}",
+      "install_other": "Instalar {{count}} fragmentos en {{vault}}",
+      "installing": "Instalando…",
+      "installed_one": "Se instaló {{count}} fragmento",
+      "installed_other": "Se instalaron {{count}} fragmentos",
+      "installFailed": "Falló la instalación: {{error}}",
+      "autoIncluded": "Incluido porque “{{name}}” lo llama",
+      "steps": "Pasos",
+      "stepScript": "Script",
+      "stepTransfer": "Transferencia",
+      "stepSnippet": "Ejecuta un fragmento",
+      "selectAll": "Seleccionar todo",
+      "selectNone": "Limpiar",
+      "error": {
+        "unsupportedCatalog": "Este catálogo de fragmentos está en un formato que esta versión de RoMix no entiende. Prueba actualizar la app."
+      }
+    },
+    "deepLinkInstall": {
+      "title": "¿Instalar estos fragmentos?",
+      "body": "Este enlace instala fragmentos del catálogo de la comunidad de RoMix. Los fragmentos son comandos de shell que se ejecutan en tus hosts cuando los usas.",
+      "summary": "{{name}} por {{author}} — {{count}} fragmentos",
+      "unknownAuthor": "un autor sin nombre",
+      "destination": "Se van a agregar a la bóveda {{vault}}.",
+      "action": "Instalar",
+      "failed": "No se pudieron instalar estos fragmentos"
+    }
+  }
+}

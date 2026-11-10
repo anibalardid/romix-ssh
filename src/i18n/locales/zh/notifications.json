@@ -1,0 +1,88 @@
+{
+  "notifications": {
+    "bell": {
+      "title": "通知",
+      "clearHistory": "清除历史",
+      "noNotifications": "没有通知",
+      "relativeTime": {
+        "justNow": "刚刚",
+        "minutesAgo": "{{count}} 分钟前",
+        "hoursAgo": "{{count}} 小时前",
+        "daysAgo": "{{count}} 天前"
+      }
+    },
+    "emailVerification": {
+      "banner": {
+        "message": "验证您的邮箱以解锁云功能。我们已发送链接到 {{email}}。",
+        "yourEmail": "您的邮箱",
+        "resend": "重新发送邮件",
+        "resending": "正在发送...",
+        "verified": "我已验证",
+        "checking": "正在检查...",
+        "dismissAriaLabel": "关闭邮箱验证横幅"
+      },
+      "modal": {
+        "title": "请先验证您的邮箱",
+        "body": "云升级需要已验证的邮箱地址。请查收收件箱中的验证链接，或重新发送。",
+        "resend": "重新发送邮件",
+        "resending": "正在发送..."
+      },
+      "toast": {
+        "sent": "验证邮件已发送。",
+        "sendFailed": "无法重新发送验证邮件。",
+        "refreshFailed": "无法刷新会话。",
+        "verified": "邮箱已验证。",
+        "verifiedPending": "尚未验证。请打开邮件中的链接后重试。",
+        "verifiedOther": "已验证 {{email}} 的邮箱。",
+        "verifiedSwitch": "切换",
+        "verifiedUnknown": "邮箱已验证。请登录以继续。"
+      }
+    },
+    "progressToast": {
+      "timedOut": "操作超时"
+    },
+    "seededPluginsFailed": {
+      "message": "内置插件加载失败，应用正在没有它们的情况下运行。这是一个缺陷——请报告此问题。",
+      "action": "诊断"
+    },
+    "inbox": {
+      "someone": "某人",
+      "invite": {
+        "message": "{{inviter}} 邀请您加入 {{team}}",
+        "accept": "接受",
+        "decline": "拒绝"
+      },
+      "session": {
+        "message": "队友分享了 {{name}}",
+        "join": "加入",
+        "joined": "已加入"
+      },
+      "sessionInvite": {
+        "message": "{{inviter}} 邀请您加入 {{name}}"
+      },
+      "sessionKnock": {
+        "message": "{{inviter}} 想要与您共享终端",
+        "join": "加入",
+        "decline": "拒绝",
+        "blockPermanently": "永久屏蔽"
+      },
+      "control": {
+        "request": "{{requester}} 正在请求控制权",
+        "grant": "授予",
+        "deny": "拒绝",
+        "granted": "您已获得控制权"
+      },
+      "awaitingKey": {
+        "message": "正在等待 {{team}} 的所有者授予保险库访问权限"
+      },
+      "membershipEnded": {
+        "message": "你已被移出 {{team}}。其主机、密钥和代码片段已从此设备删除，请轮换你在其中使用过的凭据。",
+        "review": "检查凭据"
+      },
+      "secretsNotWiped": {
+        "message": "部分 {{team}} 凭据无法从此设备删除。在清除成功之前，它们在此仍可读取。",
+        "retry": "立即删除"
+      }
+    }
+  }
+}

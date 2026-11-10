@@ -1,0 +1,54 @@
+{
+  "notes": {
+    "toolbar": {
+      "heading": "Cabeçalho",
+      "h1": "Cabeçalho 1",
+      "h2": "Cabeçalho 2",
+      "h3": "Cabeçalho 3",
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "code": "Código inline",
+      "link": "Hiperligação",
+      "bullet": "Lista com marcadores",
+      "ordered": "Lista numerada",
+      "task": "Lista de verificação",
+      "codeBlock": "Bloco de código",
+      "more": "Mais formatação",
+      "preview": "Pré-visualizar",
+      "edit": "Editar"
+    },
+    "editor": {
+      "placeholder": "Escreva notas em Markdown — escreva / para blocos"
+    },
+    "slash": {
+      "h1": "Cabeçalho 1",
+      "h2": "Cabeçalho 2",
+      "h3": "Cabeçalho 3",
+      "bullet": "Lista com marcadores",
+      "numbered": "Lista numerada",
+      "todo": "Lista de verificação",
+      "code": "Bloco de código",
+      "table": "Tabela",
+      "divider": "Divisor",
+      "link": "Hiperligação"
+    },
+    "empty": {
+      "title": "Ainda não há notas",
+      "start": "Começar a escrever"
+    },
+    "code": {
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "sendToTerminal": "Enviar para o terminal"
+    },
+    "panel": {
+      "noHost": "As notas estão associadas a hosts guardados",
+      "readOnly": "Apenas de leitura",
+      "conflict": "As notas foram alteradas noutro local",
+      "reload": "Recarregar",
+      "keepMine": "Manter as minhas",
+      "saveFailed": "Não foi possível guardar as notas: {{error}}",
+      "retry": "Tentar novamente"
+    }
+  }
+}

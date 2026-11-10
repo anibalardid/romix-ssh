@@ -1,0 +1,30 @@
+{
+  "folders": {
+    "card": {
+      "pin": "Afixar",
+      "unpin": "Desafixar",
+      "openFolder": "Abrir pasta",
+      "cloudSyncDisabled": "Sincronização na nuvem desativada",
+      "unpinForMe": "Desafixar para mim",
+      "showInMyView": "Mostrar na minha vista",
+      "hideForMe": "Ocultar para mim",
+      "pinForMe": "Afixar para mim",
+      "unpinForTeam": "Desafixar para a equipa",
+      "pinForTeam": "Afixar para a equipa",
+      "exportFolder": "Exportar pasta",
+      "disableCloudSync": "Desativar sincronização na nuvem",
+      "enableCloudSync": "Ativar sincronização na nuvem",
+      "deleteFolder": "Eliminar pasta",
+      "itemCount_one": "{{count}} item",
+      "itemCount_other": "{{count}} itens"
+    },
+    "editPanel": {
+      "nameLabel": "Nome",
+      "cloudSyncLabel": "Sincronização na nuvem",
+      "syncedToCloud": "Sincronizado com a nuvem",
+      "notSynced": "Não sincronizado",
+      "syncDisabledGlobally": "A sincronização de pastas está desativada globalmente em Definições → Sincronização na nuvem.",
+      "createdLabel": "Criado"
+    }
+  }
+}

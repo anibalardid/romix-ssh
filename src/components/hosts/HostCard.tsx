@@ -1,0 +1,358 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Icon } from "@iconify/react";
+import type { Connection, VaultOption } from "@/types";
+import { BaseCard } from "@/components/shared/BaseCard";
+import { ConnectionAvatar } from "@/components/shared/ConnectionAvatar";
+import { CardActionButton } from "@/components/shared/CardActionButton";
+import { OverflowTagList } from "@/components/shared/OverflowTagList";
+import { type ContextMenuItem } from "@/components/shared/ContextMenu";
+import { StatusDot } from "@/components/shared/StatusDot";
+import { STATUS_TONE_COLOR, pingStatusMotion, pingStatusTone } from "@/utils/statusTone";
+import { useUIContributions } from "@/hooks/useUIContributions";
+import { buildConnectionMenuItems } from "@/utils/connectionMenuItems";
+import { useConnectionStore, connectionToFormData } from "@/stores/connectionStore";
+import { useHostPingStore } from "@/stores/hostPingStore";
+import { useToggle } from "@/stores/toggleSettingsStore";
+import { useUIStore } from "@/stores/uiStore";
+import { useTeamStore } from "@/stores/teamStore";
+import { connectionDisplayName } from "@/utils/connectionDisplayName";
+import { writeClipboard } from "@/utils/clipboard";
+import { useNotificationStore } from "@/stores/notificationStore";
+import type { TeamMember } from "@/stores/teamStore";
+import { isFileOnlyProtocol } from "@/utils/connectionType";
+import {
+  useEffectivePinned,
+  useEffectivePinSource,
+  nextPersonalPinValue,
+} from "@/hooks/useEffectivePinned";
+import { getHostListMetadata, HOST_LIST_ROW_CLASS, HOST_LIST_TRUNCATE_CLASS } from "./hostListLayout";
+
+const EMPTY_TEAM_MEMBERS: TeamMember[] = [];
+
+interface Props {
+  connection: Connection;
+  isActive?: boolean;
+  isSelected?: boolean;
+  isEditing?: boolean;
+  isFocused?: boolean;
+  /** Faded while the card sits on the clipboard as a pending cut. */
+  dimmed?: boolean;
+  canEdit?: boolean;
+  /** Other vaults this item can be moved/copied to (omit current vault) */
+  vaults?: VaultOption[];
+  layout?: "grid" | "list";
+  onSelect?: (id: string, event: React.MouseEvent<HTMLDivElement>) => void;
+  onConnect: (conn: Connection) => void;
+  onEdit: (conn: Connection) => void;
+  onDuplicate: (conn: Connection) => void;
+  onExecuteSnippet?: (conn: Connection) => void;
+  onDelete: (id: string) => void;
+  onMoveToVault?: (conn: Connection, vaultId: string) => void;
+  onCopyToVault?: (conn: Connection, vaultId: string) => void;
+  bulkContextMenuItems?: ContextMenuItem[];
+  onPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
+}
+
+export default function HostCard({
+  connection, isActive, isSelected, isEditing, isFocused, dimmed, canEdit = true,
+  vaults = [], layout = "grid",
+  onSelect, onConnect, onEdit, onDuplicate, onExecuteSnippet, onDelete,
+  onMoveToVault, onCopyToVault,
+  bulkContextMenuItems, onPointerDown,
+}: Props) {
+  const { t } = useTranslation();
+  const isList = layout === "list";
+  const isSerial = connection.connection_type === "serial";
+  const fileOnly = isFileOnlyProtocol(connection);
+  const protocolLabel = isSerial ? "SERIAL" : connection.connection_type === "webdav" ? "WEBDAV" : connection.connection_type === "ftp" ? (connection.ftp_secure ? "FTPS" : "FTP") : "SSH";
+  const { source: sourceTag, tags: displayTags } = getHostListMetadata(connection.tags);
+  const contributions = useUIContributions("connection.contextMenu", connection);
+  const pinConnection = useConnectionStore((s) => s.pinConnection);
+  const pinConnectionForTeam = useConnectionStore((s) => s.pinConnectionForTeam);
+  const updateConnection = useConnectionStore((s) => s.updateConnection);
+  const effectivePinned = useEffectivePinned(connection, "connection");
+  const pinSource = useEffectivePinSource(connection, "connection");
+  const isTeamVault = useTeamStore((s) => s.teams.some((t) => t.id === connection.vault_id));
+  const teamMembers = useTeamStore((s) => connection.vault_id ? s.membersByTeam[connection.vault_id] ?? EMPTY_TEAM_MEMBERS : EMPTY_TEAM_MEMBERS);
+  const pinnerName = (() => {
+    if (!isTeamVault || pinSource === "none" || pinSource === "personal") return undefined;
+    const updatedBy = (connection as { updated_by?: string }).updated_by;
+    const member = updatedBy ? teamMembers.find((m) => m.user_id === updatedBy) : undefined;
+    return member?.handle ?? t("hosts.card.teamMemberFallback");
+  })();
+  const handlePinClick = () => {
+    if (!isTeamVault) {
+      pinConnection(connection.id, !effectivePinned).catch(() => {});
+      return;
+    }
+    const next = nextPersonalPinValue(pinSource);
+    pinConnection(connection.id, next).catch(() => {});
+  };
+  const pinTooltip = (() => {
+    if (!isTeamVault) return effectivePinned ? t("hosts.card.unpin") : t("hosts.card.pin");
+    switch (pinSource) {
+      case "none":
+        return t("hosts.card.pin");
+      case "personal":
+        return t("hosts.card.pinned");
+      case "team":
+        return t("hosts.card.pinnedByTeam", { name: pinnerName });
+      case "team+personal":
+        return t("hosts.card.pinnedByTeamAndPersonal", { name: pinnerName });
+      case "team-hidden":
+        return t("hosts.card.hiddenPinnedByTeam", { name: pinnerName });
+    }
+  })();
+  const pinIcon = pinSource === "team-hidden" ? "lucide:pin-off" : "lucide:pin";
+  const pinColor =
+    pinSource === "personal" || pinSource === "team+personal"
+      ? "var(--t-accent)"
+      : pinSource === "team"
+      ? "var(--t-text-secondary)"
+      : "var(--t-text-dim)";
+  const pinAlwaysVisible = pinSource !== "none" && pinSource !== "team-hidden";
+  const [pingEnabled] = useToggle("reachability");
+  const pingStatus = useHostPingStore((s) => s.statuses[connection.id]);
+  const pingLatency = useHostPingStore((s) => s.latencies[connection.id]);
+  const showPingDot = !isSerial && pingEnabled && !connection.ping_disabled;
+
+  const contextMenuItems: ContextMenuItem[] = [
+    ...(canEdit ? [{ label: t("common.action.edit"), icon: "lucide:square-pen", onClick: () => onEdit(connection), shortcut: "E" }] : []),
+    ...(!isSerial ? [{ label: t("hosts.card.openInSftp"), icon: "lucide:folder-open", onClick: () => useUIStore.getState().openSftpWith(connection.id) }] : []),
+    ...(connection.host ? [{
+      label: t("hosts.card.copyHostnameIp"),
+      icon: "lucide:clipboard-copy",
+      onClick: () => {
+        void writeClipboard(connection.host);
+        useNotificationStore.getState().addToast({
+          source: { kind: "plugin", id: "core", name: "RoMix" },
+          type: "toast",
+          message: t("hosts.card.copiedHost", { host: connection.host }),
+          severity: "success",
+          duration: 2000,
+        });
+      },
+    }] : []),
+    ...(!isSerial && !fileOnly && onExecuteSnippet ? [{ label: t("hosts.card.executeSnippet"), icon: "lucide:braces", onClick: () => onExecuteSnippet(connection), divider: true }] : []),
+    ...buildConnectionMenuItems({
+      t,
+      canEdit,
+      contributions,
+      vaults,
+      pingDisabled: connection.ping_disabled ?? false,
+      connectShortcut: "↩",
+      duplicateShortcut: "D",
+      onConnect: () => onConnect(connection),
+      onDuplicate: () => onDuplicate(connection),
+      onMoveToVault: onMoveToVault ? (vId) => onMoveToVault(connection, vId) : undefined,
+      onCopyToVault: onCopyToVault ? (vId) => onCopyToVault(connection, vId) : undefined,
+      onTogglePing: () => updateConnection(connection.id, { ...connectionToFormData(connection), ping_disabled: !connection.ping_disabled }),
+      onDelete: canEdit ? () => onDelete(connection.id) : undefined,
+      extras: [
+        {
+          label: isTeamVault
+            ? (pinSource === "personal" || pinSource === "team+personal")
+              ? t("hosts.card.unpinForMe")
+              : pinSource === "team-hidden"
+              ? t("hosts.card.showInMyView")
+              : pinSource === "team"
+              ? t("hosts.card.hideForMe")
+              : t("hosts.card.pinForMe")
+            : effectivePinned ? t("hosts.card.unpin") : t("hosts.card.pin"),
+          icon: (pinSource === "personal" || pinSource === "team+personal" || (!isTeamVault && effectivePinned))
+            ? "lucide:pin-off"
+            : "lucide:pin",
+          onClick: handlePinClick,
+          divider: true,
+        },
+        ...(canEdit && isTeamVault ? [{
+          label: (connection.pinned === true) ? t("hosts.card.unpinForTeam") : t("hosts.card.pinForTeam"),
+          icon: "lucide:users",
+          onClick: () => pinConnectionForTeam(connection.id, !(connection.pinned === true)).catch(() => {}),
+        }] : []),
+      ],
+    }),
+  ];
+
+  const contentColRef = useRef<HTMLDivElement>(null);
+  const terminalBtnRef = useRef<HTMLButtonElement>(null);
+  const [tagMaxWidth, setTagMaxWidth] = useState<number | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    if (isList) return;
+    const btn = terminalBtnRef.current;
+    const col = contentColRef.current;
+    if (!btn || !col) return;
+
+    const measure = () => {
+      const colRect = col.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      const width = btnRect.left - colRect.left;
+      if (width > 0) setTagMaxWidth(width);
+    };
+
+    measure();
+    const obs = new ResizeObserver(measure);
+    obs.observe(btn);
+    obs.observe(col);
+    return () => obs.disconnect();
+  }, [isList]);
+
+  const pingTone = pingStatusTone(pingStatus);
+  const pingMotion = pingStatusMotion(pingStatus, isActive);
+
+  return (
+    <BaseCard
+      data-host-card="true"
+      data-connection-id={connection.id}
+      data-selectable-id={connection.id}
+      isList={isList}
+      glass={!isList}
+      isSelected={isSelected}
+      isEditing={isEditing}
+      isActive={isActive}
+      isFocused={isFocused}
+      className={`${isList ? HOST_LIST_ROW_CLASS : ""}${dimmed ? " opacity-50" : ""}`}
+      onPointerDown={onPointerDown}
+      onClick={(e) => onSelect?.(connection.id, e)}
+      onDoubleClick={() => onConnect(connection)}
+      bulkContextMenuItems={bulkContextMenuItems}
+      contextMenuItems={contextMenuItems}
+    >
+      {isList ? (
+        <>
+          <div data-host-list-slot="avatar" className="relative min-w-0">
+            <ConnectionAvatar connection={connection} size={28} />
+            {showPingDot && (
+              <StatusDot tone={pingTone} motion={pingMotion} halo="var(--t-bg-card)" corner />
+            )}
+          </div>
+          <p data-host-list-slot="name" className={`${HOST_LIST_TRUNCATE_CLASS} text-sm font-medium-bold text-(--t-text-bright)`}>
+            {connectionDisplayName(connection)}
+          </p>
+          <p data-host-list-slot="endpoint" className={`${HOST_LIST_TRUNCATE_CLASS} text-xs text-(--t-text-secondary)`}>
+            {isSerial
+              ? `serial · ${connection.serial_baud ?? 115200} baud`
+              : `${connection.username}@${connection.host}:${connection.port}${showPingDot && pingStatus === "up" && pingLatency !== undefined ? ` · ${pingLatency}ms` : ""}`
+            }
+          </p>
+          <span data-host-list-slot="type" className="host-list-meta hidden min-w-0 truncate text-[11px] font-semibold text-(--t-text-dim) lg:block">{protocolLabel}</span>
+          <span data-host-list-slot="source" className="host-list-meta hidden min-w-0 truncate text-[11px] text-(--t-text-dim) lg:block">{sourceTag ?? ""}</span>
+          <div data-host-list-slot="tag" className="host-list-meta hidden min-w-0 overflow-hidden lg:block">
+            {displayTags.length > 0 && <OverflowTagList tags={displayTags} />}
+          </div>
+          <div data-host-list-slot="actions" className="flex min-w-0 items-center justify-self-end gap-1">
+            {canEdit && <CardActionButton icon="lucide:square-pen" title={t("common.action.edit")} onClick={() => onEdit(connection)} />}
+            {canEdit && <CardActionButton icon="lucide:trash-2" title={t("common.action.delete")} onClick={() => onDelete(connection.id)} danger />}
+            {!isSerial && !fileOnly && <CardActionButton icon="lucide:folder-open" title={t("hosts.card.openInSftp")} onClick={() => useUIStore.getState().openSftpWith(connection.id)} />}
+            <button
+              onClick={(e) => { e.stopPropagation(); onConnect(connection); }}
+              onDoubleClick={(e) => e.stopPropagation()}
+              className="flex items-center justify-center p-1.5 rounded-lg transition-colors text-(--t-accent)"
+              onMouseEnter={(e) => (e.currentTarget.style.background = "color-mix(in srgb, var(--t-accent) 16%, transparent)")}
+              onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+              title={fileOnly ? t("hosts.card.openFilesTitle") : t("hosts.card.connectTitle")}
+            >
+              <Icon icon={fileOnly ? "lucide:folder-open" : "lucide:terminal"} width={18} />
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="flex-1 min-w-0 self-start flex flex-col gap-1">
+            <div className="flex items-start gap-2 min-w-0">
+              <ConnectionAvatar connection={connection} size={30} />
+              <div ref={contentColRef} className="flex flex-col gap-0.5 flex-1 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <p className="text-sm font-bold truncate flex-1 min-w-0 text-(--t-text-bright)">
+                    {connectionDisplayName(connection)}
+                  </p>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handlePinClick(); }}
+                    onDoubleClick={(e) => e.stopPropagation()}
+                    className={`shrink-0 flex items-center transition-colors ${pinAlwaysVisible ? "opacity-100" : "opacity-0 group-hover:opacity-100 hover:text-(--t-text-bright)"}`}
+                    style={{ color: pinColor }}
+                    title={pinTooltip}
+                  >
+                    <Icon icon={pinIcon} width={14} />
+                  </button>
+                </div>
+                <div className="self-start w-full min-h-[26px] flex items-center gap-1.5 min-w-0" style={{ maxWidth: tagMaxWidth }}>
+                  <span className="shrink-0 px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-(--t-bg-input) text-(--t-text-dim) border border-(--t-border)">
+                    {protocolLabel}
+                  </span>
+                  {showPingDot && pingStatus === "up" && pingLatency !== undefined && (
+                    <span className="shrink-0 text-[11px] font-medium tabular-nums" style={{ color: STATUS_TONE_COLOR[pingTone] }}>
+                      {pingLatency} ms
+                    </span>
+                  )}
+                  {showPingDot && (
+                    <span className="flex items-center justify-center w-4 h-4 shrink-0">
+                      <StatusDot tone={pingTone} motion={pingMotion} />
+                    </span>
+                  )}
+                  {connection.tags.length > 0 && (
+                    <OverflowTagList tags={connection.tags} className="flex-1 min-w-0" badgeClassName="py-0 text-[11px]" maxWidth={tagMaxWidth} />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-end mt-3">
+              <div className="flex items-center gap-1 flex-1 -mb-1.5">
+                {canEdit && (
+                  <CardActionButton icon="lucide:trash-2" title={t("common.action.delete")} danger reveal={false} onClick={() => onDelete(connection.id)} />
+                )}
+                {canEdit && (
+                  <CardActionButton icon="lucide:square-pen" title={t("common.action.edit")} reveal={false} onClick={() => onEdit(connection)} />
+                )}
+                {!isSerial && !fileOnly && (
+                  <CardActionButton icon="lucide:folder-open" title={t("hosts.card.openInSftp")} reveal={false} onClick={() => useUIStore.getState().openSftpWith(connection.id)} />
+                )}
+              </div>
+
+              {/* Terminal connect button — bleeds into card's bottom-right corner */}
+              <button
+                ref={terminalBtnRef}
+                onClick={(e) => { e.stopPropagation(); onConnect(connection); }}
+                onDoubleClick={(e) => e.stopPropagation()}
+                className="terminal-connect-btn -mr-[calc(0.75rem+2px)] -mb-[calc(0.75rem+2px)] pr-[calc(0.75rem+2px)] pb-3.5 pt-2.5 pl-3 rounded-tl-xl rounded-br-2xl bg-(--t-bg-terminal) text-(--t-terminal-foreground) hover:brightness-150 transition-all text-xs flex flex-col min-w-0 overflow-hidden max-w-[75%]"
+                style={{ fontFamily: "var(--t-terminal-font-family)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.07), inset 1px 0 0 rgba(255,255,255,0.07)" }}
+                title={fileOnly ? t("hosts.card.openFilesTitle") : t("hosts.card.connectTitle")}
+              >
+                <div className="flex gap-1 mb-1.5 shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-[#ff5f56]" />
+                  <span className="w-2 h-2 rounded-full bg-[#ffbd2e]" />
+                  <span className="w-2 h-2 rounded-full bg-[#27c93f]" />
+                </div>
+                <div className="flex items-center min-w-0 w-full">
+                  {fileOnly ? (
+                    <>
+                      <span className="truncate" style={{ color: "var(--t-terminal-cyan)" }}>{connection.host}</span>
+                      <span className="shrink-0"> · files</span>
+                    </>
+                  ) : isSerial ? (
+                    <>
+                      <span className="truncate" style={{ color: "var(--t-terminal-yellow)" }}>{connection.serial_port ?? "serial"}</span>
+                      <span className="shrink-0"> &gt;<span className="cursor-blink-char">_</span></span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="truncate">
+                        <span style={{ color: "var(--t-terminal-green)" }}>{connection.username}</span>
+                        <span>@</span>
+                        <span style={{ color: "var(--t-terminal-cyan)" }}>{connection.host}</span>
+                      </span>
+                      <span className="shrink-0"> &gt;<span className="cursor-blink-char">_</span></span>
+                    </>
+                  )}
+                </div>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </BaseCard>
+  );
+}

@@ -1,0 +1,46 @@
+{
+  "home": {
+    "greeting": {
+      "morning": "Buongiorno",
+      "afternoon": "Buon pomeriggio",
+      "evening": "Buonasera"
+    },
+    "search": {
+      "placeholder": "Cerca host, sessioni, snippet…"
+    },
+    "stat": {
+      "vaults": "casseforti",
+      "hosts": "host",
+      "activeSessions": "sessioni attive",
+      "portForwards": "inoltri di porta"
+    },
+    "quickActions": {
+      "export": "Esporta",
+      "import": "Importa"
+    },
+    "recentHosts": {
+      "title": "Host recenti",
+      "seeAll": "Vedi tutti",
+      "prevPage": "Pagina precedente",
+      "nextPage": "Pagina successiva",
+      "pageNumber": "Pagina {{number}}"
+    },
+    "allHosts": {
+      "back": "Indietro",
+      "title": "Tutti gli host",
+      "empty": "Nessun host ancora."
+    },
+    "hostCard": {
+      "pin": "Fissa",
+      "unpin": "Togli il pin",
+      "baud": "{{rate}} baud"
+    },
+    "serialFallback": "Seriale",
+    "vaultCard": {
+      "hostCount_one": "{{count}} host",
+      "hostCount_other": "{{count}} host",
+      "empty": "Nessun host ancora",
+      "more": "+{{count}} altri"
+    }
+  }
+}

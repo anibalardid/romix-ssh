@@ -1,0 +1,387 @@
+{
+  "terminal": {
+    "shared": {
+      "copied": "Copié",
+      "insert": "Insérer",
+      "insertAndExecute": "Insérer et exécuter",
+      "noActiveSession": "Aucune session active"
+    },
+    "historyPanel": {
+      "relativeTime": {
+        "justNow": "à l'instant",
+        "secondsAgo": "il y a {{count}}s",
+        "minutesAgo": "il y a {{count}}min",
+        "hoursAgo": "il y a {{count}}h",
+        "daysAgo": "il y a {{count}}j"
+      },
+      "removeFromHistory": "Retirer de l'historique",
+      "searchPlaceholder": "Rechercher dans l'historique…",
+      "showCurrentOnly": "Affichage de la connexion actuelle uniquement",
+      "showAllConnections": "Afficher toutes les connexions",
+      "clearAllTitle": "Effacer tout l'historique",
+      "noCommandsMatch": "Aucune commande ne correspond",
+      "noHistoryForConnection": "Aucun historique pour cette connexion pour l'instant",
+      "noHistoryYet": "Aucun historique de commandes pour l'instant.\nLes commandes que vous tapez apparaîtront ici."
+    },
+    "multiplayerBar": {
+      "ended": "Terminée",
+      "sharing": "Partage en cours",
+      "watching": "En observation",
+      "requestControl": "Demander le contrôle",
+      "requestPending": "Demandé — en attente de l'hôte",
+      "youHaveControl": "Vous avez le contrôle",
+      "controlRequested": "Contrôle demandé",
+      "grant": "Accorder",
+      "deny": "Refuser",
+      "revoke": "Révoquer",
+      "stopSharingTitle": "Arrêter le partage",
+      "leaveSessionTitle": "Quitter la session",
+      "stop": "Arrêter",
+      "leave": "Quitter"
+    },
+    "sftp": {
+      "hostLabel": {
+        "remote": "distant",
+        "localMachine": "Machine locale"
+      },
+      "uploadDialogTitle": "Sélectionner les fichiers à envoyer",
+      "downloadDialogTitle": "Télécharger vers le dossier",
+      "waitingForSession": "En attente de la session",
+      "connecting": "Connexion…",
+      "notSupportedForSessionType": "SFTP non pris en charge pour ce type de session",
+      "followPinned": "Suit le répertoire courant du terminal · cliquer pour détacher",
+      "followWaiting": "Suit le répertoire courant du terminal · en attente que le shell le signale (nécessite l'intégration shell)",
+      "followTitle": "Suivre le répertoire courant du terminal",
+      "uploadFiles": "Envoyer des fichiers",
+      "downloadTitle_one": "Télécharger « {{name}} »",
+      "downloadTitle_other": "Télécharger {{count}} éléments",
+      "selectFilesToDownload": "Sélectionner des fichiers à télécharger",
+      "viewOptions": "Options d'affichage",
+      "moreOptions": "Plus d'options"
+    },
+    "ports": {
+      "badge": {
+        "auto": "Auto",
+        "adHoc": "Ponctuel"
+      },
+      "pauseForwarding": "Suspendre la redirection",
+      "resumeForwarding": "Reprendre la redirection",
+      "saveAsRule": "Enregistrer comme règle",
+      "copyAddress": "Copier localhost:{{port}}",
+      "openUrl": "Ouvrir {{url}}",
+      "sshRequired": "La redirection de port nécessite une session SSH.",
+      "empty": "Aucun port redirigé. Les ports détectés sur l'hôte distant apparaîtront ici automatiquement.",
+      "sectionSaved": "ENREGISTRÉES",
+      "sectionActive": "ACTIVES",
+      "sectionSuppressed": "SUPPRIMÉS",
+      "header": {
+        "title": "Ports",
+        "activeCount": "{{count}} active",
+        "addTitle": "Rediriger un port"
+      },
+      "quickForwardPlaceholder": "Rediriger un port (ex. 3000 ou 3000:8080)",
+      "quickForwardErrors": {
+        "emptyInput": "Entrez un port",
+        "tooManyParts": "Utilisez port ou distant:local",
+        "invalidRemotePort": "Le port doit être compris entre 1 et 65535",
+        "invalidLocalPort": "Le port local doit être compris entre 1 et 65535"
+      }
+    },
+    "rightPanel": {
+      "font": "Police",
+      "themes": "Thèmes",
+      "themeActive": "actif",
+      "themeBuiltin": "intégré",
+      "themeCustom": "personnalisé",
+      "createNewTheme": "Créer un nouveau thème",
+      "closePanelTitle": "Fermer le panneau",
+      "sections": {
+        "history": "Historique",
+        "sftp": "SFTP",
+        "notes": "Notes"
+      },
+      "pluginUnavailable": "Ce panneau n’est plus disponible. Le plugin qui le fournissait a été supprimé ou désactivé.",
+      "pluginUnavailableAction": "Retour aux thèmes"
+    },
+    "share": {
+      "signInToShare": "Connectez-vous pour partager",
+      "signInDescription": "Associez un compte serveur pour partager votre terminal avec des coéquipiers.",
+      "signInButton": "Se connecter / S'inscrire",
+      "proRequired": "Pro requis",
+      "proRequiredDescription": "Le partage de terminal est disponible à partir de l'offre Pro.",
+      "features": [
+        "1 session par lien d'invitation · 1 participant",
+        "Synchronisation cloud en temps réel",
+        "Teams : 5 sessions · 10 participants + coffres partagés"
+      ],
+      "upgradeToPro": "Passer à Pro",
+      "shareTerminal": "Partager le terminal",
+      "sessionNamePlaceholder": "Nom de la session…",
+      "tabPeople": "Personnes",
+      "tabTeam": "Coffre d'équipe",
+      "tabInviteLink": "Lien",
+      "sessionLimitReached": "Limite de sessions atteinte pour votre offre.",
+      "failedToShare": "Échec du partage",
+      "failedToGenerateLink": "Échec de la génération du lien",
+      "noVaultsCreateTeamFirst": "Aucun coffre — créez d'abord une équipe",
+      "allRoles": "tous les rôles",
+      "startSharingWithVault_one": "Démarrer le partage avec {{count}} coffre",
+      "startSharingWithVault_other": "Démarrer le partage avec {{count}} coffres",
+      "selectVaultToShare": "Sélectionnez un coffre à partager",
+      "shareCodeDescription": "Partagez ce code — quiconque le possède peut rejoindre :",
+      "generateLinkDescription": "Générez un lien à usage unique. Toute personne ayant un compte RoMix peut rejoindre.",
+      "generateInviteLink": "Générer un lien d'invitation",
+      "upToParticipants_one": "Jusqu'à {{count}} participant",
+      "upToParticipants_other": "Jusqu'à {{count}} participants",
+      "upgradeToTeamsForParticipants": "Passez à Teams pour 10 participants + coffres partagés",
+      "live": "En direct",
+      "waitingForGuests": "En attente d'un participant…",
+      "participantsRatio_one": "{{participantCount}} / {{guestCap}} participant",
+      "participantsRatio_other": "{{participantCount}} / {{guestCap}} participants",
+      "guestsRatio_one": "{{participantCount}} invité sur {{guestCap}}",
+      "guestsRatio_other": "{{participantCount}} invités sur {{guestCap}}",
+      "upgradeToTeams": "Passer à Teams",
+      "upgradeToBusiness": "Passer à Business",
+      "stopSharing": "Arrêter le partage",
+      "inviteHasAccess": "A déjà accès",
+      "inviteSent": "Invitation envoyée",
+      "inviteCapReached": "Limite atteinte",
+      "inviteFailed": "Impossible d'inviter {{name}}",
+      "withdrawInvite": "Retirer",
+      "uninviteFailed": "Impossible de retirer l'invitation",
+      "inviteNoTeammates": "Aucun coéquipier pour l'instant",
+      "inviteLoadFailed": "Impossible de charger les coéquipiers",
+      "peopleSearchPlaceholder": "Rechercher par @pseudo ou e-mail…",
+      "peopleNoMatch": "Personne dans vos équipes ne correspond à « {{query}} ».",
+      "peopleFindRule": "En dehors de vos équipes, une personne se trouve par son @pseudo ou son adresse e-mail complète.",
+      "recentLabel": "Récent",
+      "recentEmpty": "Les personnes que vous invitez apparaîtront ici.",
+      "yourTeamsLabel": "Vos équipes",
+      "elsewhereLabel": "Ailleurs sur RoMix",
+      "notInYourTeams": "Pas dans vos équipes",
+      "presenceOnline": "En ligne",
+      "presenceOffline": "Hors ligne",
+      "forgetPerson": "Retirer des récents",
+      "deepLinkJoinTitle": "Rejoindre le terminal partagé ?",
+      "deepLinkJoinBody": "Quelqu'un a partagé une session de terminal en direct avec vous. En rejoignant, vous vous y connectez immédiatement.",
+      "deepLinkJoinUnknownHost": "RoMix ne peut pas identifier l'expéditeur avant que vous rejoigniez la session.",
+      "deepLinkJoinAction": "Rejoindre la session",
+      "deepLinkJoinFailed": "Impossible de rejoindre cette session — le lien a peut-être expiré.",
+      "deepLinkInviteTitle": "Inviter @{{handle}} ?",
+      "deepLinkInviteBody": "Ce lien vous demande d'inviter @{{handle}} dans le terminal que vous partagez. Cette personne verra tout ce qui s'y passe.",
+      "deepLinkInviteUnknownUser": "Aucun compte RoMix ne correspond exactement à @{{handle}}.",
+      "deepLinkInviteNoActiveSession": "Vous ne partagez aucun terminal actuellement. Lancez un partage, puis rouvrez ce lien.",
+      "deepLinkInviteAction": "Inviter",
+      "deepLinkInviteFailed": "Impossible d'envoyer l'invitation",
+      "getSpokenCode": "Obtenir un code à dicter",
+      "codeExpired": "Code expiré — en obtenir un nouveau",
+      "newCode": "Nouveau code",
+      "readAloudHint": "Dictez-le à voix haute",
+      "expiresIn": "expire dans {{time}}",
+      "failedToMintCode": "Échec de la création du code"
+    },
+    "snippetVariableModal": {
+      "on": "Activé",
+      "off": "Désactivé",
+      "masked": "masqué",
+      "preview": "Aperçu",
+      "execute": "Exécuter"
+    },
+    "snippets": {
+      "renameFolder": "Renommer le dossier",
+      "newFolder": "Nouveau dossier",
+      "folderNamePlaceholder": "Nom du dossier",
+      "notRelevantForConnection": "Non pertinent pour la connexion actuelle",
+      "removeFromFavorites": "Retirer des favoris",
+      "addToFavorites": "Ajouter aux favoris",
+      "duplicate": "Dupliquer",
+      "moveToFolder": "Déplacer vers un dossier",
+      "back": "Retour",
+      "unfiled": "Non classés",
+      "searchPlaceholder": "Rechercher des snippets…",
+      "newSnippetTitle": "Nouveau snippet",
+      "favorites": "Favoris",
+      "recent": "Récents",
+      "noSnippetsMatch": "Aucun snippet ne correspond",
+      "noSnippetsYet": "Aucun snippet pour l'instant.\nCliquez sur + pour en créer un."
+    },
+    "search": {
+      "placeholder": "Rechercher",
+      "invalid": "Invalide",
+      "noResults": "Aucun résultat",
+      "resultCounter": "{{index}} sur {{count}}",
+      "matchCase": "Respecter la casse (Alt+C)",
+      "matchWholeWord": "Mot entier (Alt+W)",
+      "useRegex": "Utiliser une expression régulière (Alt+R)",
+      "previousMatch": "Occurrence précédente (Maj+Entrée)",
+      "nextMatch": "Occurrence suivante (Entrée)",
+      "closeTitle": "Fermer (Échap)"
+    },
+    "overlay": {
+      "continue": "Continuer",
+      "connectAndSave": "Connecter et enregistrer",
+      "continueAndSave": "Continuer et enregistrer",
+      "steps": {
+        "tcpConnection": "Connexion TCP",
+        "sshHandshake": "Négociation SSH",
+        "authenticating": "Authentification",
+        "openingShell": "Ouverture du shell",
+        "sftpSubsystem": "Sous-système SFTP",
+        "openingPort": "Ouverture du port",
+        "ready": "Prêt"
+      },
+      "connectionLost": {
+        "title": "Connexion perdue",
+        "subtitle": "Reconnexion…"
+      },
+      "reconnectWait": {
+        "offline": {
+          "title": "Vous êtes hors ligne",
+          "subtitle": "Reconnexion dès le retour du réseau"
+        },
+        "slow": {
+          "title": "Hôte toujours injoignable",
+          "subtitle": "Nouvelle tentative toutes les {{seconds}} secondes"
+        },
+        "retryNow": "Réessayer maintenant"
+      },
+      "connectionError": {
+        "title": "Échec de la connexion",
+        "retry": "Réessayer",
+        "dismiss": "Ignorer"
+      },
+      "hostKeyConflict": {
+        "title": "CLÉ D'HÔTE MODIFIÉE",
+        "descriptionPrefix": "L'empreinte de ",
+        "descriptionSuffix": " a changé.",
+        "replace": "Remplacer",
+        "addAsNew": "Ajouter comme nouvelle",
+        "abort": "Abandonner",
+        "stored": "Enregistrée",
+        "received": "Reçue"
+      },
+      "passphrasePrompt": {
+        "title": "PHRASE DE PASSE DE CLÉ REQUISE",
+        "description": "Cette clé est chiffrée. Entrez la phrase de passe pour continuer.",
+        "placeholder": "Phrase de passe"
+      },
+      "usernamePrompt": {
+        "title": "NOM D'UTILISATEUR REQUIS",
+        "description": "Cet hôte n'a pas de nom d'utilisateur défini. Entrez-en un ou choisissez une identité pour continuer.",
+        "placeholder": "root"
+      },
+      "authPrompt": {
+        "title": "AUTHENTIFICATION REQUISE",
+        "description": "Cet hôte n'a pas de méthode d'authentification. Choisissez-en une pour continuer.",
+        "modePassword": "Mot de passe",
+        "modeKey": "Clé",
+        "modeIdentity": "Identité",
+        "passwordPlaceholder": "Mot de passe",
+        "keyPassphrasePlaceholder": "Phrase de passe de la clé (optionnel)"
+      },
+      "vaultError": {
+        "unreadableTitle": "Le coffre n'a pas pu être lu",
+        "unreadableBody": "Les identifiants de cet hôte sont enregistrés, mais le coffre local n'a pas pu être déchiffré avec la clé actuelle. Rien n'a été supprimé — déverrouillez le coffre pour vous connecter.",
+        "lockedTitle": "Le coffre est verrouillé",
+        "lockedBody": "Les identifiants de cet hôte sont dans le coffre, qui est verrouillé. Déverrouillez-le pour vous connecter.",
+        "unlock": "Déverrouiller le coffre",
+        "retry": "Réessayer",
+        "dismiss": "Fermer l'onglet"
+      }
+    },
+    "statusBar": {
+      "badge": {
+        "ssh": "SSH",
+        "serial": "SÉRIE",
+        "local": "LOCAL"
+      },
+      "localSystemFallback": "Système local",
+      "serialFallback": "série",
+      "pingUp": "Actif · {{ms}}ms",
+      "pingDown": "Hors ligne",
+      "pingUnknown": "Inconnu",
+      "copyLabel": "Copier {{text}}",
+      "openPortsPanel": "Ouvrir le panneau des ports",
+      "reconnectTitle": "Reconnecter",
+      "serialClose": "Fermer le port série (l'onglet reste ouvert)",
+      "serialReopen": "Rouvrir le port série",
+      "serialAutoReconnectOn": "Reconnexion auto activée — cliquer pour ne plus reprendre le port",
+      "serialAutoReconnectOff": "Reconnexion auto désactivée — le port reste libre après une coupure",
+      "serialLineOn": "{{line}} activé — cliquer pour le désactiver",
+      "serialLineOff": "{{line}} désactivé — cliquer pour l'activer",
+      "serialRtsFlowControlled": "RTS est piloté par le contrôle de flux RTS/CTS",
+      "serialBreak": "Envoyer un signal break",
+      "systemMetricsTitle": "Métriques système",
+      "activeTunnels_one": "{{count}} tunnel actif",
+      "activeTunnels_other": "{{count}} tunnels actifs",
+      "cpu": "CPU {{pct}}%",
+      "copiedBang": "Copié !",
+      "loadingEllipsis": "chargement…",
+      "sparklineMin": "min {{value}}ms",
+      "sparklineAvg": "moy {{value}}ms",
+      "sparklineMax": "max {{value}}ms"
+    },
+    "xterm": {
+      "linkTooltip": "Alt+clic pour ouvrir",
+      "sessionClosed": "Session fermée",
+      "serialClosed": "Connexion série fermée"
+    },
+    "pasteImage": {
+      "uploading": "Envoi de la capture",
+      "uploadingDetail": "vers {{host}} · {{size}} · {{width}}×{{height}}",
+      "pasted": "Capture collée",
+      "pastedDetail": "{{host}} · {{name}}",
+      "firstUse": "Sur l'hôte pendant 7 jours, lisible par vous seul",
+      "settings": "Réglages du collage d'images",
+      "deleteFromHost": "Supprimer de l'hôte",
+      "deleted": "Capture supprimée de l'hôte",
+      "deleteFailed": "Impossible de supprimer la capture",
+      "failed": "Impossible d'envoyer la capture",
+      "retry": "Réessayer",
+      "broadcast": "Le collage d'images est désactivé pendant la saisie dans plusieurs volets."
+    },
+    "persistentSessions": {
+      "title": "Open sessions",
+      "looking": "Looking for sessions on this host…",
+      "resume": "Resume",
+      "newSession": "New session",
+      "inUse": "In use",
+      "detached": "Detached",
+      "killTitle": "Close this session?",
+      "killBody": "This ends the remote session. Anything still running in it will stop.",
+      "killBodyInUse": "Someone is attached to this session. Closing it stops whatever is running, including on another device.",
+      "killConfirm": "Close session",
+      "closeSession": "Close session",
+      "killFailed": "Could not close that session."
+    },
+    "closeTab": {
+      "title": "Close this tab?",
+      "body": "Close leaves the remote session running so you can resume it. End session stops it, the same way Ctrl+D does.",
+      "close": "Close",
+      "end": "End session"
+    },
+    "aiAutocomplete": {
+      "title": "AI Autocomplete",
+      "desc": "Describe what you want to do and choose a command to paste it without running it.",
+      "placeholder": "What do you want to do?",
+      "generating": "Generating…",
+      "generate": "Generate commands",
+      "selectModel": "Choose a model in Settings first.",
+      "error": "Could not generate commands.",
+      "oauthRequired": "Sign in with ChatGPT before generating commands.",
+      "timeout": "The request timed out. Check the provider and try again.",
+      "multilinePasteUnsupported": "Ce terminal ne peut pas coller plusieurs lignes sans les exécuter. Copiez la suggestion dans un éditeur.",
+      "pasteError": "Le terminal SSH est indisponible. Reconnectez-vous et réessayez.",
+      "clickToPaste": "Click to paste without running",
+      "tabs": { "generate": "Generate", "history": "History" },
+      "historyPrivacy": "Saved locally; SSH context is not stored.",
+      "clearHistory": "Clear",
+      "removeHistory": "Remove from history",
+      "confirmRemoveTitle": "Supprimer cet élément de l’historique ?",
+      "confirmRemoveMessage": "Cette demande et ses commandes suggérées seront définitivement supprimées.",
+      "confirmClearTitle": "Effacer l’historique IA ?",
+      "confirmClearMessage": "Toutes les demandes IA enregistrées et leurs commandes suggérées seront définitivement supprimées.",
+      "noHistory": "No AI requests saved yet."
+    }
+  }
+}

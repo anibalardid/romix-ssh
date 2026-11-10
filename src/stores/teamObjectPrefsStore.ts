@@ -1,0 +1,81 @@
+import { create } from "zustand";
+
+/**
+ * Local-only: team-object preferences are never loaded or persisted. The shape
+ * stays because the pin-source logic in the local stores reads it; with no team
+ * backend, `load` is a no-op and `setPinned` only updates the in-memory map.
+ */
+export interface TeamObjectPref {
+  pinned: boolean | null;
+}
+
+export type PinSource =
+  | "none"
+  | "personal"
+  | "team"
+  | "team+personal"
+  | "team-hidden";
+
+interface PinnableTeamObject {
+  id: string;
+  pinned?: boolean;
+  favorite?: boolean;
+}
+
+interface State {
+  prefs: Record<string, Record<string, TeamObjectPref>>;
+  load: (teamId: string) => Promise<void>;
+  setPinned: (teamId: string, objectId: string, pinned: boolean | null) => Promise<void>;
+  clearTeam: (teamId: string) => void;
+  getPref: (teamId: string, objectId: string) => TeamObjectPref | undefined;
+  isPinned: (teamId: string, obj: PinnableTeamObject, objectType?: string) => boolean;
+  pinSource: (teamId: string, obj: PinnableTeamObject, objectType?: string) => PinSource;
+}
+
+function teamDefaultPin(obj: PinnableTeamObject, objectType?: string): boolean {
+  if (objectType === "snippet") return obj.favorite === true;
+  return obj.pinned === true;
+}
+
+export const useTeamObjectPrefsStore = create<State>((set, get) => ({
+  prefs: {},
+
+  load: async (_teamId: string) => {},
+
+  setPinned: async (teamId, objectId, pinned) => {
+    set((s) => {
+      const teamMap = { ...(s.prefs[teamId] ?? {}) };
+      if (pinned === null) {
+        delete teamMap[objectId];
+      } else {
+        teamMap[objectId] = { pinned };
+      }
+      return { prefs: { ...s.prefs, [teamId]: teamMap } };
+    });
+  },
+
+  clearTeam: (teamId) =>
+    set((s) => {
+      const next = { ...s.prefs };
+      delete next[teamId];
+      return { prefs: next };
+    }),
+
+  getPref: (teamId, objectId) => get().prefs[teamId]?.[objectId],
+
+  isPinned: (teamId, obj, objectType) => {
+    const personal = get().prefs[teamId]?.[obj.id]?.pinned;
+    if (personal !== null && personal !== undefined) return personal;
+    return teamDefaultPin(obj, objectType);
+  },
+
+  pinSource: (teamId, obj, objectType) => {
+    const personal = get().prefs[teamId]?.[obj.id]?.pinned;
+    const team = teamDefaultPin(obj, objectType);
+    if (personal === true && team) return "team+personal";
+    if (personal === true && !team) return "personal";
+    if (personal === false && team) return "team-hidden";
+    if (personal === false && !team) return "none";
+    return team ? "team" : "none";
+  },
+}));

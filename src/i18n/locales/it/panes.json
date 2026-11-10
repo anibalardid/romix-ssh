@@ -1,0 +1,54 @@
+{
+  "panes": {
+    "badge": {
+      "ssh": "SSH",
+      "serial": "SERIALE",
+      "multiplayer": "MPX",
+      "local": "LOCALE"
+    },
+    "header": {
+      "copied": "Copiato!",
+      "loading": "caricamento…",
+      "localSystem": "Sistema locale",
+      "excludedFromBroadcast": "Escluso dalla trasmissione",
+      "mcpBadge": "MCP",
+      "mcpTooltip": "Aperto da {{client}}",
+      "mcpTooltipUnknown": "Aperto da un client MCP",
+      "mcpTooltipDisconnected": "Aperto da {{client}} (disconnesso)",
+      "disableBroadcast": "Disattiva la trasmissione",
+      "broadcastInput": "Trasmetti l'input",
+      "detachPane": "Stacca riquadro",
+      "restorePane": "Ripristina riquadro",
+      "maximizePane": "Ingrandisci riquadro",
+      "closePane": "Chiudi riquadro",
+      "latencyTooltip": "{{ms}}ms — clicca per copiare",
+      "reconnect": "Riconnetti",
+      "rename": "Rinomina…",
+      "duplicate": "Duplica",
+      "duplicateSplit": "Duplica in divisione",
+      "duplicateSplitVertical": "Duplica in divisione verticale",
+      "duplicateSplitHorizontal": "Duplica in divisione orizzontale",
+      "split": "Dividi",
+      "splitLeft": "Dividi a sinistra",
+      "splitRight": "Dividi a destra",
+      "splitTop": "Dividi in alto",
+      "splitBottom": "Dividi in basso",
+      "noSessionToSplit": "Apri un'altra sessione o trascina una scheda esistente su un riquadro per dividerlo.",
+      "sparkline": {
+        "min": "min {{ms}}ms",
+        "avg": "media {{ms}}ms",
+        "max": "max {{ms}}ms"
+      }
+    },
+    "terminal": {
+      "emptyTitle": "L'area di lavoro divisa è vuota",
+      "emptyHint": "Trascina qui una scheda di sessione per iniziare a dividere i riquadri.",
+      "serialSubtitle": "{{port}} · {{baud}} baud"
+    },
+    "dragToast": {
+      "alreadyVisible": "Quella sessione è già visibile nell'area di lavoro divisa.",
+      "invalidDropTarget": "Rilascia sul terminale attivo o su un riquadro diviso per creare una divisione.",
+      "cannotDuplicate": "Questa sessione non può essere duplicata."
+    }
+  }
+}

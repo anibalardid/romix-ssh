@@ -1,0 +1,81 @@
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Modal, ModalCard } from "@/components/shared/Modal";
+import { ConfirmModal } from "@/components/shared/ConfirmModal";
+import { useVaultContents } from "@/hooks/useVaultContents";
+import { useVaultAdminActions } from "./useVaultAdminActions";
+import type { VaultAdminTarget } from "./vaultAdminTarget";
+
+export type VaultDialog = "rename" | "delete" | null;
+
+export function VaultAdminDialogs({
+  target, dialog, onClose, onRenamed, onDone,
+}: {
+  target: VaultAdminTarget;
+  dialog: VaultDialog;
+  onClose: () => void;
+  onRenamed?: (name: string) => void;
+  onDone?: () => void;
+}) {
+  const { t } = useTranslation();
+  const counts = useVaultContents(target.vaultId);
+  const { busy, rename, remove } = useVaultAdminActions(target, {
+    onRenamed,
+    onDone: () => { onClose(); onDone?.(); },
+  });
+  const [draft, setDraft] = useState(target.name);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (dialog === "rename") { setDraft(target.name); inputRef.current?.focus(); }
+  }, [dialog, target.name]);
+
+  if (!dialog) return null;
+
+  if (dialog === "rename") {
+    const commit = () => {
+      if (!draft.trim()) return;
+      rename(draft);
+      onClose();
+    };
+    return (
+      <Modal onClose={onClose} onEnter={commit}>
+        <ModalCard className="p-6 flex flex-col gap-4 min-w-[21.333rem]">
+          <label htmlFor="vault-rename" className="text-xs font-bold uppercase tracking-widest text-(--t-text-dim)">
+            {t("settings.vaults.general.vaultNameLabel")}
+          </label>
+          <input
+            id="vault-rename"
+            ref={inputRef}
+            autoFocus
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            className="form-input px-3 py-2 rounded-lg text-sm outline-hidden"
+            style={{ background: "var(--t-bg-input)", border: "1px solid var(--t-border)", color: "var(--t-text-primary)" }}
+          />
+          <div className="flex gap-2 justify-end">
+            <button onClick={onClose} className="btn btn-secondary px-4 py-2 rounded-lg text-sm font-medium">
+              {t("common.action.cancel")}
+            </button>
+            <button onClick={commit} disabled={!draft.trim()} className="btn btn-primary px-4 py-2 rounded-lg text-sm font-medium">
+              {t("settings.vaults.general.save")}
+            </button>
+          </div>
+        </ModalCard>
+      </Modal>
+    );
+  }
+
+  const items = counts.filter((c) => c.count > 0).map((c) => c.count).reduce((a, b) => a + b, 0);
+  return (
+    <ConfirmModal
+      title={t("settings.vaults.general.deleteVault.title")}
+      message={t("settings.vaults.general.deleteVault.confirmDesc", { count: items })}
+      confirmLabel={t("settings.vaults.general.deleteVault.confirmBtn")}
+      busy={busy}
+      busyLabel={t("settings.vaults.general.deleteVault.deleting")}
+      onConfirm={() => void remove()}
+      onCancel={onClose}
+    />
+  );
+}
