@@ -6,8 +6,11 @@
   An open-source, local-first SSH client and alternative to Termius.</p>
 
   <p>
-    <a href="https://github.com/anibalardid/romix-ssh"><img src="https://img.shields.io/github/stars/anibalardid/romix-ssh?style=flat&color=eab308" alt="Stars" /></a>
-    <img src="https://img.shields.io/badge/status-beta-f59e0b" alt="Beta" />
+    <img src="https://img.shields.io/badge/macOS-000000" alt="macOS" />
+    <img src="https://img.shields.io/badge/Windows-0078D6" alt="Windows" />
+    <img src="https://img.shields.io/badge/Linux-FCC624" alt="Linux" />
+    <img src="https://img.shields.io/badge/Android-3DDC84" alt="Android" />
+    <img src="https://img.shields.io/badge/iOS-000000" alt="iOS" />
     <img src="https://img.shields.io/badge/built_with-Rust-dea584?logo=rust" alt="Rust" />
     <img src="https://img.shields.io/badge/UI-Tauri-24c8db?logo=tauri" alt="Tauri" />
     <img src="https://img.shields.io/badge/security-E2EE-green" alt="End-to-end encrypted" />
