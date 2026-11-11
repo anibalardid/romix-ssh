@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useTransferQueueStore } from "./transferQueueStore";
 
-import { sftpMarkResume } from "@/services/sftp";
+import { sftpMarkResume, onTransferProgress } from "@/services/sftp";
+import { useNotificationStore } from "@/stores/notificationStore";
 
 const skipListeners = new Map<string, (path: string) => void>();
 const { listeners, listen } = vi.hoisted(() => {
@@ -44,6 +45,28 @@ describe("runTransfer owner", () => {
     await store().runTransfer("a.txt", "→", async () => {}, undefined, undefined, owner);
     expect(store().transfers[0].owner).toEqual(owner);
   });
+});
+
+it("shows the filename and permission error when a transfer fails", async () => {
+  useNotificationStore.setState({ toasts: [] });
+  await store().runTransfer("blocked.txt", "→", async () => { throw new Error("Permission denied"); });
+  expect(store().transfers[0].status).toBe("error");
+  expect(useNotificationStore.getState().toasts[0]).toMatchObject({
+    severity: "error",
+    message: expect.stringContaining("blocked.txt — Permission denied"),
+  });
+});
+
+it("settles and reports failures while setting up transfer listeners", async () => {
+  useNotificationStore.setState({ toasts: [] });
+  vi.mocked(onTransferProgress).mockRejectedValueOnce(new Error("listener unavailable"));
+  const transfer = vi.fn();
+  await store().runTransfer("a.txt", "→", transfer);
+  expect(transfer).not.toHaveBeenCalled();
+  expect(store().transfers[0]).toMatchObject({ status: "error", settled: true });
+  expect(useNotificationStore.getState().toasts[0].message).toContain("listener unavailable");
+  expect(listeners.size).toBe(0);
+  expect(skipListeners.size).toBe(0);
 });
 
 describe("skipped names", () => {

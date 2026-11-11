@@ -6,7 +6,7 @@ use crate::commands::sftp::editor::read_capped;
 use crate::commands::sftp::resume::endpoint::Endpoint;
 use crate::commands::sftp::resume::sftp_fs::SftpFs;
 use crate::commands::sftp::{sort_listing, RemoteFile, SftpFile, TarProbe};
-use crate::error::AppError;
+use crate::error::{AppError, ErrorCode};
 use crate::sftp::attrs::{apply_mode, apply_via_shell, AttrChange};
 use crate::sftp::backend::FileBackend;
 use crate::sftp::link::{is_transport_dead, SftpLink};
@@ -132,7 +132,8 @@ impl FileBackend for RealSftp {
     async fn stat(&self, path: &str) -> Result<Option<bool>, String> {
         match retry_sftp!(self, "metadata", |s| s.metadata(path)) {
             Ok(meta) => Ok(Some(meta.is_dir())),
-            Err(_) => Ok(None),
+            Err(e) if e.code() == Some(ErrorCode::NotFound) => Ok(None),
+            Err(e) => Err(e.to_string()),
         }
     }
 

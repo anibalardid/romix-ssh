@@ -86,7 +86,7 @@ fn read_local_dir(path: &str) -> Result<Vec<RemoteFile>, String> {
                 name: e.file_name().to_string_lossy().into_owned(),
                 path: e.path().to_string_lossy().into_owned(),
                 size: meta.as_ref().map(|m| m.len()).unwrap_or(0),
-                is_dir: meta.as_ref().map(|m| m.is_dir()).unwrap_or(false),
+                is_dir: e.path().is_dir(),
                 is_symlink: false,
                 modified: meta
                     .as_ref()
@@ -259,7 +259,8 @@ pub fn fs_stat(path: String) -> Result<Option<bool>, String> {
     let p = std::path::Path::new(&path);
     match p.metadata() {
         Ok(meta) => Ok(Some(meta.is_dir())),
-        Err(_) => Ok(None),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
     }
 }
 
@@ -706,6 +707,30 @@ mod tests {
         assert_eq!(drive_root("C:\\Users"), None);
         assert_eq!(drive_root("/home"), None);
         assert_eq!(drive_root("::"), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn local_directory_symlink_is_navigable() {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::create_dir(tmp.path().join("dir")).unwrap();
+        std::os::unix::fs::symlink("dir", tmp.path().join("link")).unwrap();
+        let entries = super::read_local_dir(tmp.path().to_str().unwrap()).unwrap();
+        let link = entries.iter().find(|entry| entry.name == "link").unwrap();
+        assert!(link.is_symlink);
+        assert!(link.is_dir);
+    }
+
+    #[test]
+    fn fs_stat_does_not_hide_io_errors_as_missing_files() {
+        let tmp = tempfile::tempdir().unwrap();
+        let file = tmp.path().join("file");
+        fs::write(&file, "data").unwrap();
+        assert_eq!(
+            super::fs_stat(tmp.path().join("missing").to_string_lossy().into_owned()).unwrap(),
+            None
+        );
+        assert!(super::fs_stat(file.join("child").to_string_lossy().into_owned()).is_err());
     }
 
     #[cfg(unix)]

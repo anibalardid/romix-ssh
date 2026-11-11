@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@iconify/react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { invoke } from "@tauri-apps/api/core";
 import { useSessionStore } from "@/stores/sessionStore";
 import { usePanelSftpStore } from "@/stores/panelSftpStore";
 import { useTerminalCwdStore } from "@/stores/terminalCwdStore";
@@ -17,8 +16,8 @@ import {
 import { FilePane } from "@/components/filetransfer/FilePane";
 import { TransferQueue } from "@/components/filetransfer/TransferQueue";
 import { runIntraPaneMove } from "@/components/filetransfer/moveService";
-import { triggerOsDrop, triggerUpload, downloadToLocal } from "@/components/filetransfer/osDropPipeline";
-import { hitTestDropTarget, setExternalDragHover, clearExternalDragHover } from "@/components/filetransfer/internalDrag";
+import { triggerOsDrop, downloadToLocal } from "@/components/filetransfer/osDropPipeline";
+import { hitTestOsDropTarget, setExternalDragHover, clearExternalDragHover } from "@/components/filetransfer/internalDrag";
 import { useFileClipboardStore, type FileEndpoint } from "@/stores/fileClipboardStore";
 import { buildPasteDeps, executePaste } from "@/components/filetransfer/pasteService";
 import type { FileEntry, VisibleCols } from "@/components/filetransfer/SFTPTypes";
@@ -113,15 +112,15 @@ export default function PanelSftpSection() {
     (async () => {
       const unlisten = await getCurrentWebview().onDragDropEvent((event) => {
         const p = event.payload;
-        const dpr = window.devicePixelRatio || 1;
         if (p.type === "enter" || p.type === "over") {
           const { x, y } = p.position;
-          const hit = hitTestDropTarget(x / dpr, y / dpr, null);
+          const hit = hitTestOsDropTarget(x, y);
           if (hit.side === "panel") setExternalDragHover("panel", hit.folder);
+          else if (!hit.side) clearExternalDragHover();
         } else if (p.type === "drop") {
           clearExternalDragHover();
           const { x, y } = p.position;
-          const hit = hitTestDropTarget(x / dpr, y / dpr, null);
+          const hit = hitTestOsDropTarget(x, y);
           if (hit.side === "panel" && p.paths.length > 0 && panelState.tag === "connected") {
             void triggerOsDrop(p.paths, {
               isLocal: panelState.isLocal,
@@ -145,18 +144,7 @@ export default function PanelSftpSection() {
     if (panelState?.tag !== "connected") return;
     const paths = await pickLocalPaths({ title: t("terminal.sftp.uploadDialogTitle") });
     if (paths.length === 0) return;
-    // Use osDropPipeline so directory uploads + conflict resolution work the
-    // same way as drag-drop. Stat each path for is_dir before piping.
-    const items: FileEntry[] = [];
-    for (const path of paths) {
-      try {
-        const isDir = await invoke<boolean | null>("fs_stat", { path });
-        if (isDir === null) continue;
-        const name = path.split(/[\\/]/).filter(Boolean).pop() ?? path;
-        items.push({ name, path, size: 0, isDir });
-      } catch { /* skip */ }
-    }
-    await triggerUpload(items, {
+    await triggerOsDrop(paths, {
       isLocal: panelState.isLocal,
       sftpId: panelState.sftpId,
       cwd: panelState.cwd,

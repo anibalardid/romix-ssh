@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import i18n from "@/i18n";
 import { describeError } from "@/services/backendErrors";
+import { notifyTransferError } from "@/services/transferErrors";
 import {
   sftpCancelTransfer, sftpMarkResume,
   onTransferProgress, onTransferSkipped, onTransferResumed, onTransferWaiting, onTransferAccel,
@@ -93,7 +94,9 @@ export const useTransferQueueStore = create<TransferQueueStore>((set, get) => ({
       set((s) => ({ transfers: s.transfers.map((t) => (t.id === tid ? f(t) : t)) }));
     // Speed counts from the first progress after the start, a resume, or a wait.
     let base: { at: number; bytes: number } | null = null;
-    const unlisten = await Promise.all([
+    const unlisten: Array<() => void> = [];
+    try {
+      const registrations = await Promise.allSettled([
       onTransferProgress(tid, (p) => {
         base ??= { at: Date.now(), bytes: p.transferred };
         const elapsed = (Date.now() - base.at) / 1000;
@@ -111,8 +114,12 @@ export const useTransferQueueStore = create<TransferQueueStore>((set, get) => ({
         update((t) => ({ ...t, waiting, speed: undefined, eta: undefined }));
       }),
       onTransferAccel(tid, (a) => update((t) => ({ ...t, accel: a }))),
-    ]);
-    try {
+      ]);
+      for (const registration of registrations) {
+        if (registration.status === "fulfilled") unlisten.push(registration.value);
+      }
+      const failed = registrations.find((r) => r.status === "rejected");
+      if (failed?.status === "rejected") throw failed.reason;
       if (opts?.resume) await sftpMarkResume(tid).catch(() => {});
       await fn(tid);
       update((t) => ({ ...t, status: "done" }));
@@ -120,6 +127,7 @@ export const useTransferQueueStore = create<TransferQueueStore>((set, get) => ({
     } catch (e) {
       const msg = String(e);
       const wasCancelled = msg.toLowerCase().includes("cancel");
+      if (!wasCancelled && get().transfers.find((t) => t.id === tid)?.status !== "cancelled") notifyTransferError(label, e);
       update((t) => {
         if (t.status === "cancelled") return t;
         return wasCancelled

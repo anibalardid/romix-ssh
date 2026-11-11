@@ -10,6 +10,7 @@
 //                  crossing into a different drop target
 
 import { useSyncExternalStore } from "react";
+import { isMacShortcutPlatform } from "@/utils/platform";
 import type { FileEntry } from "./SFTPTypes";
 import { isValidMoveTarget } from "./moveTargetCore";
 
@@ -107,10 +108,18 @@ export function hitTestDropTarget(
   return { side, folder };
 }
 
+export function hitTestOsDropTarget(x: number, y: number): { side: DragSide | null; folder: string | null } {
+  // Wry's macOS drag events currently report AppKit points despite Tauri
+  // labeling them physical pixels; Windows reports physical coordinates.
+  const dpr = isMacShortcutPlatform() ? 1 : window.devicePixelRatio || 1;
+  return hitTestDropTarget(x / dpr, y / dpr, null);
+}
+
 // External (OS-originated) drag overlay control. Used by SFTPPage when
 // Tauri's onDragDropEvent fires for files dragged from the OS.
+const externalFiles: FileEntry[] = [];
 export function setExternalDragHover(hoverSide: DragSide | null, hoverFolder: string | null) {
-  setSemantic({ side: "external", files: [], hoverSide, hoverFolder });
+  setSemantic({ side: "external", files: externalFiles, hoverSide, hoverFolder });
 }
 export function clearExternalDragHover() {
   if (semantic?.side === "external") setSemantic(null);

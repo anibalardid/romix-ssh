@@ -5284,7 +5284,7 @@ dependencies = [
 
 [[package]]
 name = "romix"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "aes 0.9.0",
  "apple-native-keyring-store",

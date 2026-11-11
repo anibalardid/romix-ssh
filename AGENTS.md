@@ -12,14 +12,6 @@ Rust native commands. Use this file as the project-local agent reference.
 - Read the relevant document in `docs/` before changing the subsystem it
   describes. Keep new durable project guidance in `docs/` and link it here.
 
-## Repository navigation
-
-- If `graphify-out/graph.json` exists, run `graphify query "<question>"` for
-  focused codebase questions before broad source searches.
-- Use `graphify path "<A>" "<B>"` for relationships and
-  `graphify explain "<concept>"` for focused concepts.
-- After modifying source code, run `graphify update .` to keep the graph current.
-
 ## Implementation rules
 
 - Reuse existing helpers and patterns before adding a new abstraction.

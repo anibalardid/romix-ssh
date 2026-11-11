@@ -28,8 +28,6 @@ packaging/
 *.deb
 *.rpm
 
-graphify-out/
-
 node_modules/
 .pnpm-store/
 .pnpmrc

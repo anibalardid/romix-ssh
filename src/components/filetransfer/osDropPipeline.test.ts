@@ -6,17 +6,21 @@ const m = vi.hoisted(() => ({
   sftpUploadBatchTar: vi.fn(async (_a: unknown) => {}),
   sftpDownloadBatchTar: vi.fn(async (_a: unknown) => {}),
   transferItem: vi.fn(async (_a: unknown) => {}),
+  invoke: vi.fn(),
+  exists: vi.fn(async (_path: string) => false),
+  notify: vi.fn(),
 }));
 
-vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: m.invoke }));
 vi.mock("@/i18n", () => ({ default: { t: (k: string) => k } }));
 vi.mock("@/services/sftp", () => ({
   sftpUploadBatchTar: m.sftpUploadBatchTar,
   sftpDownloadBatchTar: m.sftpDownloadBatchTar,
-  sftpExists: vi.fn(async () => false),
+  sftpExists: (_id: string, path: string) => m.exists(path),
   fsExists: vi.fn(async () => false),
 }));
 vi.mock("@/services/sftpTransferCore", () => ({ transferItem: m.transferItem }));
+vi.mock("@/services/transferErrors", () => ({ notifyTransferError: m.notify }));
 vi.mock("./tarSupport", async (orig) => ({ ...(await orig<typeof import("./tarSupport")>()), tarMode: vi.fn(async () => (m.tar ? "tar" : "off")) }));
 vi.mock("@/stores/transferQueueStore", () => ({
   useTransferQueueStore: {
@@ -27,7 +31,7 @@ vi.mock("@/stores/transferQueueStore", () => ({
   },
 }));
 
-import { downloadToLocal, triggerUpload } from "./osDropPipeline";
+import { downloadToLocal, triggerOsDrop, triggerUpload } from "./osDropPipeline";
 
 const entry = (path: string, isDir = false): FileEntry =>
   ({ path, name: path.split(/[\\/]/).pop()!, isDir, size: 0 }) as FileEntry;
@@ -36,6 +40,31 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 beforeEach(() => {
   vi.clearAllMocks();
   m.tar = false;
+  m.exists.mockResolvedValue(false);
+});
+
+describe("Finder drop errors", () => {
+  it("reports an unreadable item and does not silently upload a partial selection", async () => {
+    m.invoke.mockResolvedValueOnce(false).mockRejectedValueOnce(new Error("Permission denied"));
+    await triggerOsDrop(["/in/ok", "/in/blocked"], { isLocal: false, sftpId: "s1", cwd: "/out" });
+    expect(m.notify).toHaveBeenCalledWith("blocked", expect.anything());
+    expect(m.transferItem).not.toHaveBeenCalled();
+  });
+
+  it("reports a conflict-check failure instead of rejecting without feedback", async () => {
+    m.invoke.mockResolvedValue(false);
+    m.exists.mockRejectedValueOnce(new Error("Permission denied"));
+    await triggerOsDrop(["/in/a"], { isLocal: false, sftpId: "s1", cwd: "/out" });
+    expect(m.notify).toHaveBeenCalledWith("a", expect.anything());
+    expect(m.transferItem).not.toHaveBeenCalled();
+  });
+
+  it("reports a missing local item instead of silently ignoring it", async () => {
+    m.invoke.mockResolvedValueOnce(null);
+    await triggerOsDrop(["/in/missing"], { isLocal: false, sftpId: "s1", cwd: "/out" });
+    expect(m.notify).toHaveBeenCalledWith("missing", expect.any(Error));
+    expect(m.transferItem).not.toHaveBeenCalled();
+  });
 });
 
 // "C:" alone is the drive's current directory, not its root: trimming the

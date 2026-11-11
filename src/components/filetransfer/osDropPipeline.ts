@@ -6,6 +6,7 @@ import {
 } from "@/services/sftp";
 import { transferItem } from "@/services/sftpTransferCore";
 import { useTransferQueueStore } from "@/stores/transferQueueStore";
+import { notifyTransferError } from "@/services/transferErrors";
 import { accelFor, tarMode } from "./tarSupport";
 import { joinPath } from "./moveTargetCore";
 import { type FileEntry } from "./SFTPTypes";
@@ -18,16 +19,19 @@ export type UploadTarget = {
   onRefresh?: () => void;
 };
 
-/** Stat raw OS paths to determine file vs directory; skips unreadable items. */
+/** Stat every path before starting, so a partial selection is never silently copied. */
 async function statOsPaths(paths: string[]): Promise<FileEntry[]> {
   const items: FileEntry[] = [];
   for (const p of paths) {
+    const name = p.split(/[\\/]/).filter(Boolean).pop() ?? p;
     try {
       const isDir = await invoke<boolean | null>("fs_stat", { path: p });
-      if (isDir === null) continue;
-      const name = p.split(/[\\/]/).filter(Boolean).pop() ?? p;
+      if (isDir === null) throw new Error(i18n.t("errors.not-found"));
       items.push({ name, path: p, size: 0, isDir });
-    } catch { /* skip unreadable */ }
+    } catch (error) {
+      notifyTransferError(name, error);
+      return [];
+    }
   }
   return items;
 }
@@ -97,13 +101,22 @@ export async function downloadToLocal(files: FileEntry[], sftpId: string, localD
  */
 export async function triggerUpload(items: FileEntry[], target: UploadTarget): Promise<void> {
   if (items.length === 0) return;
-  const conflicts = (
-    await Promise.all(items.map(async (f) => {
+  let conflicts: FileEntry[];
+  try {
+    conflicts = (
+      await Promise.all(items.map(async (f) => {
       const dstPath = joinPath(target.cwd, f.name);
-      const exists = target.isLocal ? await fsExists(dstPath) : await sftpExists(target.sftpId!, dstPath);
+      let exists: boolean;
+      try {
+        exists = target.isLocal ? await fsExists(dstPath) : await sftpExists(target.sftpId!, dstPath);
+      } catch (error) {
+        notifyTransferError(f.name, error);
+        throw error;
+      }
       return exists ? f : null;
-    }))
-  ).filter((f): f is FileEntry => f !== null);
+      }))
+    ).filter((f): f is FileEntry => f !== null);
+  } catch { return; }
 
   const conflictPaths = new Set(conflicts.map((f) => f.path));
   const toTransfer = items.filter((f) => !conflictPaths.has(f.path));
@@ -113,12 +126,12 @@ export async function triggerUpload(items: FileEntry[], target: UploadTarget): P
       conflicts,
       toTransfer,
       totalConflicts: conflicts.length,
-      execute: (files) => void uploadEntries(files, target),
+      execute: (files) => { void uploadEntries(files, target).catch((error) => notifyTransferError(batchLabel(files), error)); },
     });
     return;
   }
 
-  void uploadEntries(items, target);
+  void uploadEntries(items, target).catch((error) => notifyTransferError(batchLabel(items), error));
 }
 
 /** Entry point for OS-originated drops (Tauri onDragDropEvent). */

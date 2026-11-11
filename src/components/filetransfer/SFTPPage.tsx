@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { invoke } from "@tauri-apps/api/core";
 import { Icon } from "@iconify/react";
 import { useTranslation } from "react-i18next";
 import {
@@ -12,9 +11,10 @@ import {
   pickLocalPath, pickLocalPaths,
 } from "@/services/sftp";
 import { transferItem } from "@/services/sftpTransferCore";
+import { notifyTransferError } from "@/services/transferErrors";
 import { runIntraPaneMove } from "./moveService";
-import { hitTestDropTarget, setExternalDragHover, clearExternalDragHover } from "./internalDrag";
-import { triggerUpload, downloadToLocal, batchLabel } from "./osDropPipeline";
+import { hitTestOsDropTarget, setExternalDragHover, clearExternalDragHover } from "./internalDrag";
+import { downloadToLocal, batchLabel } from "./osDropPipeline";
 import { accelFor, tarModeForPair, type TarMode } from "./tarSupport";
 import { joinPath } from "./moveTargetCore";
 import { useTransferQueueStore } from "@/stores/transferQueueStore";
@@ -262,13 +262,22 @@ export default function SFTPPage() {
     const dstIsLocal = dstHost?.kind === "local";
     const dstBase    = targetFolder ?? dst.cwd;
 
-    const conflicts = (
-      await Promise.all(files.map(async (f) => {
+    let conflicts: FileEntry[];
+    try {
+      conflicts = (
+        await Promise.all(files.map(async (f) => {
         const dstPath = joinPath(dstBase, f.name);
-        const exists = dstIsLocal ? await fsExists(dstPath) : await sftpExists(dst.sftpId!, dstPath);
+        let exists: boolean;
+        try {
+          exists = dstIsLocal ? await fsExists(dstPath) : await sftpExists(dst.sftpId!, dstPath);
+        } catch (error) {
+          notifyTransferError(f.name, error);
+          throw error;
+        }
         return exists ? f : null;
-      }))
-    ).filter((f): f is FileEntry => f !== null);
+        }))
+      ).filter((f): f is FileEntry => f !== null);
+    } catch { return; }
 
     const conflictPaths = new Set(conflicts.map((f) => f.path));
     const toTransfer = files.filter((f) => !conflictPaths.has(f.path));
@@ -278,12 +287,12 @@ export default function SFTPPage() {
         conflicts,
         toTransfer,
         totalConflicts: conflicts.length,
-        execute: (files) => void executeFiles(files, fromSide, targetFolder),
+        execute: (files) => { void executeFiles(files, fromSide, targetFolder).catch((error) => notifyTransferError(batchLabel(files), error)); },
       });
       return;
     }
 
-    void executeFiles(files, fromSide, targetFolder);
+    void executeFiles(files, fromSide, targetFolder).catch((error) => notifyTransferError(batchLabel(files), error));
   }, [leftPhase, rightPhase, leftHost, rightHost, executeFiles, setPending]);
 
   const transfer = useCallback((direction: "LR" | "RL") => {
@@ -336,26 +345,24 @@ export default function SFTPPage() {
     void executePaste(clip, dest, deps);
   }, [runTransfer, setPending]);
 
-  // Tauri's drag-drop event delivers OS file paths once the user releases over
-  // the webview. Position is in physical pixels; elementFromPoint wants CSS
-  // pixels, so we scale by devicePixelRatio for hit-testing.
+  // Tauri's drag-drop event delivers OS paths once the user releases over
+  // the webview. Normalize platform-specific coordinates before hit-testing.
   useEffect(() => {
     let unlistenFn: (() => void) | null = null;
     let cancelled = false;
     (async () => {
       const unlisten = await getCurrentWebview().onDragDropEvent((event) => {
         const p = event.payload;
-        const dpr = window.devicePixelRatio || 1;
         if (p.type === "enter" || p.type === "over") {
           const { x, y } = p.position;
-          const hit = hitTestDropTarget(x / dpr, y / dpr, null);
+          const hit = hitTestOsDropTarget(x, y);
           if (hit.side === "left" || hit.side === "right") {
             setExternalDragHover(hit.side, hit.folder);
-          }
+          } else if (!hit.side) clearExternalDragHover();
         } else if (p.type === "drop") {
           clearExternalDragHover();
           const { x, y } = p.position;
-          const hit = hitTestDropTarget(x / dpr, y / dpr, null);
+          const hit = hitTestOsDropTarget(x, y);
           if ((hit.side === "left" || hit.side === "right") && p.paths.length > 0) {
             void triggerOsDrop(p.paths, hit.side, hit.folder ?? undefined);
           }
@@ -379,17 +386,8 @@ export default function SFTPPage() {
     if (phase.tag !== "connected") return;
     const paths = await pickLocalPaths({ title: t("fileTransfer.page.selectFilesToUpload") });
     if (paths.length === 0) return;
-    const items: FileEntry[] = [];
-    for (const path of paths) {
-      try {
-        const isDir = await invoke<boolean | null>("fs_stat", { path });
-        if (isDir === null) continue;
-        const name = path.split(/[\\/]/).filter(Boolean).pop() ?? path;
-        items.push({ name, path, size: 0, isDir });
-      } catch { /* skip */ }
-    }
     const refresh = side === "left" ? () => setLeftRefresh((n) => n + 1) : () => setRightRefresh((n) => n + 1);
-    await triggerUpload(items, { isLocal: host?.kind === "local", sftpId: phase.sftpId, cwd: phase.cwd, onRefresh: refresh });
+    await triggerOsDropPipeline(paths, { isLocal: host?.kind === "local", sftpId: phase.sftpId, cwd: phase.cwd, onRefresh: refresh });
   }, [leftPhase, rightPhase, leftHost, rightHost]);
 
   const downloadFromSide = useCallback(async (side: "left" | "right", files: FileEntry[]) => {

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-11-10
+
+### Fixed
+
+- Accept Finder drops on the correct SFTP pane on Retina displays, including the SSH sidebar.
+- Avoid repeated drag-hover updates that could trigger React errors.
+- Allow navigation into local symlinks to directories.
+- Report transfer and permission failures instead of silently skipping files or treating failed checks as missing paths.
+
 ## [2.0.0] — Stable open-source release
 
 This is the first stable public release of RoMix as an open-source project.

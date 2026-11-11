@@ -1,6 +1,6 @@
 [package]
 name = "romix"
-version = "2.0.0"
+version = "2.0.1"
 description = "Open-Source SSH & SFTP Client"
 authors = ["RoMix Contributors"]
 edition = "2021"
