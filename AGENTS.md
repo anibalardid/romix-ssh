@@ -20,6 +20,9 @@ Rust native commands. Use this file as the project-local agent reference.
 - Preserve existing unrelated work in the working tree.
 - Do not commit, push, or open a pull request unless the user explicitly asks.
 - Run focused checks for the changed area before reporting completion.
+- After implementing improvements and producing a new desktop build, suggest
+  copying the new release's `RoMix.app` to `/Applications/` so the installed
+  app stays current.
 - After using Docker for debugging or testing, remove the containers, images,
   volumes, networks, and build cache created or pulled for that work before
   reporting completion. Verify cleanup with `docker system df`; preserve
