@@ -675,7 +675,7 @@
 				);
 				MARKETING_VERSION = 2.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.romix.app;
-				PRODUCT_NAME = RoMix;
+				PRODUCT_NAME = "RoMix";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
@@ -844,7 +844,7 @@
 				);
 				MARKETING_VERSION = 2.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.romix.app;
-				PRODUCT_NAME = RoMix;
+				PRODUCT_NAME = "RoMix";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
